@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Account Suspended — {{ $brand['full_name'] ?? 'SuperMart SaaS' }}</title>
+    <title>Account Suspended — {{ $tenant->name ?? ($brand['full_name'] ?? 'Client Workspace') }}</title>
     @if(!empty($brand['favicon_url']))
         <link rel="icon" type="image/png" href="{{ $brand['favicon_url'] }}">
     @endif

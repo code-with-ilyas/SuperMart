@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    @php $brand = \App\Models\SiteSetting::brandContext(); @endphp
+    @php $brand = \App\Models\SiteSetting::brandContext($record->tenant_id ?? null); @endphp
     <title>Print — {{ $brand['full_name'] }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }

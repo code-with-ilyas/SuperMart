@@ -2,8 +2,11 @@
 <html lang="en">
 
 <head>
-    <title>ICC 2 Mart</title>
-    <link rel="icon" type="image/png" href="{{ asset('assets/images/ilyas.jpeg') }}">
+    @php $masterBrand = \App\Models\SiteSetting::brandContext(); @endphp
+    <title>{{ $masterBrand['full_name'] }}</title>
+    @if(!empty($masterBrand['favicon_url']))
+        <link rel="icon" type="image/png" href="{{ $masterBrand['favicon_url'] }}">
+    @endif
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,7 +73,7 @@
                 <div class="col-6 text-start">
                     <div class="main-logo">
                         <a href="/">
-                            <img src="{{ asset('assets/images/ilyas.jpeg') }}" alt="logo" style="width: 180px; height: auto; display: block;">
+                            @if(!empty($masterBrand['logo_url']))<img src="{{ $masterBrand['logo_url'] }}" alt="logo" style="width: 180px; height: auto; display: block;">@else<span style="font-weight:700;">{{ $masterBrand['full_name'] }}</span>@endif
                         </a>
                     </div>
                 </div>
@@ -131,7 +134,7 @@
 
                 <div class="col-lg-3 col-md-6 col-sm-6">
                     <div class="footer-menu">
-                            <img src="{{ asset('assets/images/ilyas.jpeg') }}" alt="logo" style="width: 180px; height: auto; display: block;">
+                            @if(!empty($masterBrand['logo_url']))<img src="{{ $masterBrand['logo_url'] }}" alt="logo" style="width: 180px; height: auto; display: block;">@else<span style="font-weight:700;">{{ $masterBrand['full_name'] }}</span>@endif
                         <div class="social-links mt-5">
                             <ul class="d-flex list-unstyled gap-2">
                                 <li>

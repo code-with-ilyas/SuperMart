@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:Super Admin'])
         // Clients & Subscriptions Manager
         Route::get('/tenants', [TenantController::class, 'index'])->name('tenants.index');
         Route::post('/tenants', [TenantController::class, 'store'])->name('tenants.store');
+        Route::patch('/tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
         Route::patch('/tenants/{tenant}/toggle', [TenantController::class, 'toggleStatus'])->name('tenants.toggle');
         Route::patch('/tenants/{tenant}/mode', [TenantController::class, 'updateMode'])->name('tenants.mode');
         Route::patch('/tenants/{tenant}/subscription', [TenantController::class, 'updateSubscription'])->name('tenants.subscription');

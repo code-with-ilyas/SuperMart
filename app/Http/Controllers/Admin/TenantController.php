@@ -29,7 +29,7 @@ class TenantController extends Controller
             'lifetime'  => $allTenants->where('subscription_type', 'lifetime')->count(),
         ];
 
-        $query = Tenant::with(['branches', 'users.branch'])
+        $query = Tenant::with(['branches', 'users.branch', 'settings'])
             ->withCount(['branches', 'users'])
             ->latest();
 
@@ -57,6 +57,15 @@ class TenantController extends Controller
         $tenants = $query->get();
         $modules = Tenant::AVAILABLE_MODULES;
 
+        // Current per-tenant branding values for the account edit form.
+        $tenants->each(function (Tenant $tenant) {
+            $rows = $tenant->settings->pluck('value', 'key');
+            $tenant->branding = [
+                'address' => ($rows['support_address'] ?? '') === SiteSetting::HIDE_FLAG ? '' : (string) ($rows['support_address'] ?? ''),
+                'logo'    => ($rows['brand_logo'] ?? '') === SiteSetting::HIDE_FLAG ? '' : (string) ($rows['brand_logo'] ?? ''),
+            ];
+        });
+
         return view('admin.tenants.index', compact('tenants', 'stats', 'modules'));
     }
 
@@ -68,8 +77,10 @@ class TenantController extends Controller
             'branch_name'             => ['required', 'string', 'max:150'],
             'email'                   => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone'                   => ['nullable', 'string', 'max:40'],
+            'address'                 => ['nullable', 'string', 'max:255'],
             'password'                => ['required', 'string', 'min:6'],
             'owner_photo'             => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo'                    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'mode'                    => ['required', 'in:single,multiple'],
             'branch_limit'            => ['nullable', 'integer', 'min:1', 'max:500'],
             'subscription_type'       => ['required', 'in:lifetime,expiring'],
@@ -89,14 +100,25 @@ class TenantController extends Controller
             $photoPath = 'uploads/avatars/' . $filename;
         }
 
-        DB::transaction(function () use ($validated, $photoPath) {
-            $baseSlug = Str::slug($validated['name']) ?: 'client';
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Tenant::where('slug', $slug)->exists()) {
-                $slug = "{$baseSlug}-{$counter}";
-                $counter++;
-            }
+        $baseSlug = Str::slug($validated['name']) ?: 'client';
+        $slug = $baseSlug;
+        $counter = 1;
+        while (Tenant::where('slug', $slug)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $logoPath = null;
+        if ($request->hasFile('logo')) {
+            $dir = public_path('uploads/branding');
+            File::ensureDirectoryExists($dir);
+            $file = $request->file('logo');
+            $filename = $slug . '-logo-' . time() . '-' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $logoPath = 'uploads/branding/' . $filename;
+        }
+
+        DB::transaction(function () use ($validated, $photoPath, $logoPath, $slug) {
 
             $modules = ! empty($validated['enabled_modules'])
                 ? array_values($validated['enabled_modules'])
@@ -142,16 +164,65 @@ class TenantController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            SiteSetting::setForTenant($tenant->id, [
-                'brand_name'    => $validated['name'],
-                'brand_accent'  => '',
-                'support_email' => $validated['email'],
-                'support_phone' => $validated['phone'] ?? '',
-            ]);
+            $branding = [
+                'brand_name'      => $validated['name'],
+                'brand_accent'    => '',
+                'support_email'   => $validated['email'],
+                'support_phone'   => $validated['phone'] ?? '',
+                'support_address' => $validated['address'] ?? '',
+            ];
+            if ($logoPath !== null) {
+                $branding['brand_logo'] = $logoPath;
+            }
+
+            SiteSetting::setForTenant($tenant->id, $branding);
         });
 
         return redirect()->route('admin.tenants.index')
             ->with('success', 'New client organization, main branch, and admin account created.');
+    }
+
+    public function update(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name'        => ['required', 'string', 'max:150'],
+            'owner_name'  => ['nullable', 'string', 'max:150'],
+            'phone'       => ['nullable', 'string', 'max:40'],
+            'address'     => ['nullable', 'string', 'max:255'],
+            'logo'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ]);
+
+        DB::transaction(function () use ($validated, $request, $tenant) {
+            // Slug intentionally stays unchanged so client URLs keep working.
+            $tenant->update([
+                'name'       => $validated['name'],
+                'owner_name' => $validated['owner_name'] ?? $tenant->owner_name,
+                'phone'      => $validated['phone'] ?? null,
+            ]);
+
+            $branding = [
+                'brand_name'      => $validated['name'],
+                'support_phone'   => $validated['phone'] ?? '',
+                'support_address' => $validated['address'] ?? '',
+            ];
+
+            if ($request->hasFile('logo')) {
+                $dir = public_path('uploads/branding');
+                File::ensureDirectoryExists($dir);
+                $file = $request->file('logo');
+                $filename = $tenant->slug . '-logo-' . time() . '-' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                $file->move($dir, $filename);
+                $branding['brand_logo'] = 'uploads/branding/' . $filename;
+            } elseif ($request->boolean('remove_logo')) {
+                // brand_logo is a CLEARABLE_KEY: '' stores the hide flag.
+                $branding['brand_logo'] = '';
+            }
+
+            SiteSetting::setForTenant($tenant->id, $branding);
+        });
+
+        return back()->with('success', "Account details and branding updated for {$tenant->name}.");
     }
 
     public function toggleStatus(Tenant $tenant): RedirectResponse
