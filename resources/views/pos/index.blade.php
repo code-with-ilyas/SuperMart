@@ -241,9 +241,25 @@
         <!-- Totals & Action Buttons -->
         <div class="border-t border-gray-200 p-3 bg-white">
             <!-- Total -->
-            <div class="flex justify-between items-center mb-3 px-1">
+            <div class="flex justify-between items-center mb-1 px-1">
                 <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Amount</span>
                 <span class="text-2xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
+            </div>
+
+            <!-- Received / Due (mirrors the payment modal once an amount is entered) -->
+            <div id="cartPaymentSummary" class="hidden mb-3 px-1">
+                <div class="flex justify-between items-center py-1 border-t border-dashed border-gray-200">
+                    <span class="text-xs font-semibold text-gray-500">Received (Wasool)</span>
+                    <span class="text-sm font-extrabold" style="color: #059669;" id="cartReceivedAmount">Rs 0</span>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-xs font-semibold text-gray-500">Due (Baqaya)</span>
+                    <span class="text-sm font-extrabold" id="cartDueAmount" style="color: #94a3b8;">Rs 0</span>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-xs font-semibold text-gray-500">Change (Wapas)</span>
+                    <span class="text-sm font-extrabold" id="cartChangeAmount" style="color: #94a3b8;">Rs 0</span>
+                </div>
             </div>
 
             <!-- Action Buttons -->
@@ -439,19 +455,8 @@
         </div>
 
         <div class="p-6">
-            <div class="rounded-xl p-4 mb-6" style="background: linear-gradient(135deg,#ecfdf5,#f0fdf9); border: 1.5px solid #a7e8cd;">
-                <div class="flex justify-between items-center">
-                    <span class="font-medium" style="color: #0B1F3A;">Total Amount</span>
-                    <span class="text-2xl font-extrabold" style="color: #059669;" id="modalTotal">Rs 0</span>
-                </div>
-                <div class="flex justify-between items-center mt-2" id="remainingBalanceRow">
-                    <span class="font-medium" style="color: #0B1F3A;">Remaining</span>
-                    <span class="text-xl font-bold text-red-500" id="modalRemaining">Rs 0</span>
-                </div>
-            </div>
-
             <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Amount Received</label>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Received Amount (Wasool)</label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 transform -translate-y-1/2 font-bold text-xl" style="color: #059669;">Rs</span>
                     <input type="number" id="cashReceivedInput"
@@ -460,34 +465,46 @@
                         class="w-full pl-14 pr-4 py-4 text-2xl font-bold border-2 border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300"
                         placeholder="0.00">
                 </div>
-                <div class="mt-2 text-xs text-gray-500">Minimum: Rs 0 | Maximum: Unlimited</div>
             </div>
 
             <!-- Quick cash chips -->
-            <div class="flex gap-2 mb-6">
+            <div class="flex gap-2 mb-5">
                 <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
                 <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
                 <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
                 <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
             </div>
 
-            <div class="space-y-3 mb-6" id="calculationResults">
-                <div id="changeRow" class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 flex justify-between items-center hidden">
-                    <span class="text-emerald-700 font-medium">🔄 Change</span>
-                    <span class="text-2xl font-bold text-emerald-700" id="changeAmount">Rs 0</span>
+            <!-- ✅ PAYMENT SUMMARY — always visible: Total / Received / Due / Change -->
+            <div class="rounded-xl overflow-hidden mb-3" style="border: 1.5px solid #d7e3ee;">
+                <div class="flex justify-between items-center px-4 py-3" style="background: #f6f8fb;">
+                    <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Bill</span>
+                    <span class="text-2xl font-extrabold" style="color: #0B1F3A;" id="modalTotal">Rs 0</span>
                 </div>
-                <div id="remainingRow" class="bg-red-50 border-2 border-red-200 rounded-xl p-4 flex justify-between items-center hidden">
-                    <span class="text-red-700 font-medium">⚠️ Remaining</span>
-                    <span class="text-2xl font-bold text-red-700" id="remainingAmount">Rs 0</span>
+                <div class="flex justify-between items-center px-4 py-3 border-t border-gray-100">
+                    <span class="font-semibold text-sm" style="color: #0B1F3A;">Received (Wasool)</span>
+                    <span class="text-xl font-extrabold" style="color: #059669;" id="modalReceived">Rs 0</span>
                 </div>
-                <div id="exactPaymentRow" class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 text-center hidden">
-                    <span class="text-blue-700 font-medium text-lg">✅ Exact Payment</span>
+                <div id="dueRow" class="flex justify-between items-center px-4 py-3 border-t border-gray-100 transition">
+                    <span class="font-semibold text-sm" id="dueLabel" style="color: #64748b;">Due (Baqaya)</span>
+                    <span class="text-xl font-extrabold" id="dueAmount" style="color: #94a3b8;">Rs 0</span>
                 </div>
+                <div id="changeRow" class="flex justify-between items-center px-4 py-3 border-t border-gray-100 transition">
+                    <span class="font-semibold text-sm" id="changeLabel" style="color: #64748b;">Change (Wapas)</span>
+                    <span class="text-xl font-extrabold" id="changeAmount" style="color: #94a3b8;">Rs 0</span>
+                </div>
+                <div id="paymentStatusRow" class="px-4 py-2.5 text-center text-sm font-bold" style="background: #ecfdf5; color: #047857;">
+                    ✅ Full Payment — koi baqaya nahi
+                </div>
+            </div>
+
+            <div id="dueCustomerWarning" class="hidden mb-3 rounded-xl px-4 py-3 text-sm font-semibold" style="background: #fff7ed; border: 1.5px solid #fed7aa; color: #9a3412;">
+                ⚠️ Due (baqaya) ke liye pehle customer select karen — Walk-In ka due nahi rakha ja sakta.
             </div>
 
             <div class="flex gap-3">
                 <button onclick="closePaymentModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 transition font-semibold text-gray-700">Cancel</button>
-                <button onclick="processPayment()" class="pos-btn pos-pay-btn flex-1 text-white py-3 font-bold transition">
+                <button id="payNowBtn" onclick="processPayment()" class="pos-btn pos-pay-btn flex-1 text-white py-3 font-bold transition">
                     ✅ Pay Now
                 </button>
             </div>
@@ -510,6 +527,30 @@
         }
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.focus();
+    }
+
+    // ✅ Small toast messages (no big popups for success/info/errors)
+    const posToastMixin = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2600,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+        }
+    });
+
+    function posToast(icon, title) {
+        posToastMixin.fire({ icon: icon, title: title });
+    }
+
+    function posMoney(amount) {
+        return 'Rs ' + Number(amount || 0).toLocaleString(undefined, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
     }
 
     // ✅ Global variables
@@ -577,12 +618,17 @@
         customerLabel.classList.toggle('text-gray-400', !id);
         customerLabel.classList.toggle('text-gray-900', !!id);
 
-        // Sync with Alpine's customerId
-        const alpineRoot = document.querySelector('[x-data]');
+        // Sync with Alpine's customerId (the POS component root, not the
+        // first [x-data] on the page — the layout has its own Alpine roots)
+        const alpineRoot = customerIdHidden.closest('[x-data]');
         if (alpineRoot && window.Alpine) {
             const data = Alpine.$data(alpineRoot);
             if (data) data.customerId = id;
         }
+        window.posCustomerId = id;
+
+        // Refresh the payment summary so the due warning updates immediately
+        if (typeof calculateChangeGlobal === 'function') calculateChangeGlobal();
 
         closeCustomerDropdown();
     });
@@ -729,16 +775,15 @@
             isModalOpen: false,
 
             showSuccessToast(message) {
-                Swal.fire({
-                    icon: 'success',
-                    title: '✅ Success!',
-                    text: message,
-                    confirmButtonColor: '#eab308',
-                    background: '#ffffff',
-                    color: '#111827',
-                    timer: 3000,
-                    timerProgressBar: true
-                });
+                posToast('success', message);
+            },
+
+            showErrorToast(message) {
+                posToast('error', message);
+            },
+
+            showWarningToast(message) {
+                posToast('warning', message);
             },
 
             playBeep(type) {
@@ -807,16 +852,7 @@
                         }
                     }
 
-                    Swal.fire({
-                        icon: 'info',
-                        title: '📝 Draft Loaded!',
-                        text: 'Draft order loaded successfully. You can continue or complete the order.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827',
-                        timer: 3000,
-                        timerProgressBar: true
-                    });
+                    posToast('info', 'Draft order loaded successfully. You can continue or complete the order.');
                 @endif
 
                 document.addEventListener('keydown', (e) => {
@@ -853,6 +889,13 @@
                 document.getElementById('cashReceivedInput').addEventListener('input', function() {
                     calculateChangeGlobal();
                 });
+
+                // After a completed sale (from the payment modal): clear the
+                // cart in place — no page reload, cashier stays on the POS.
+                document.addEventListener('pos-order-completed', () => {
+                    this.resetCart();
+                    resetCustomerSelection();
+                });
             },
 
             saveCart() {
@@ -864,22 +907,17 @@
                 this.cart = [];
                 this.total = 0;
                 this.items = 0;
+                this.customerId = '';
                 localStorage.removeItem('pos_cart');
                 updateGlobalVariables(this.cart, 0, 0, '');
+                resetCartPaymentSummary();
                 draftId = null;
             },
 
             addProduct(id, name, price, image, currentStock) {
                 if (currentStock <= 0) {
                     this.playBeep('error');
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Out of Stock!',
-                        text: `"${name}" is currently out of stock.`,
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', `"${name}" is currently out of stock.`);
                     return false;
                 }
 
@@ -889,14 +927,7 @@
                 if (existingItem) {
                     if (currentStock && existingItem.qty + 1 > currentStock) {
                         this.playBeep('error');
-                        Swal.fire({
-                            icon: 'warning',
-                            title: '⚠️ Stock Limit Reached!',
-                            text: `Only ${currentStock} items available in stock for "${name}".`,
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827'
-                        });
+                        posToast('warning', `Only ${currentStock} items available in stock for "${name}".`);
                         return false;
                     }
                     existingItem.qty++;
@@ -914,7 +945,7 @@
                 this.cart = [...this.cart];
                 this.recalculate();
                 this.saveCart();
-                this.showSuccessToast(`✅ ${name} added to cart!`);
+                this.showSuccessToast(`${name} added to cart`);
                 this.showSearchDropdown = false;
                 this.searchResults = [];
                 this.$refs.barcode.value = '';
@@ -945,14 +976,14 @@
                         } else {
                             this.searchResults = [];
                             this.showSearchDropdown = false;
-                            this.showSuccessToast('❌ Product not found!');
+                            this.showWarningToast('Product not found!');
                         }
                     })
                     .catch(error => {
                         console.error('Search error:', error);
                         this.searchResults = [];
                         this.showSearchDropdown = false;
-                        this.showSuccessToast('❌ Error searching for product');
+                        this.showErrorToast('Error searching for product');
                     });
             },
 
@@ -967,14 +998,7 @@
                     .then(res => {
                         if (!res || res.length === 0) {
                             this.playBeep('error');
-                            Swal.fire({
-                                icon: 'error',
-                                title: '❌ Product Not Found!',
-                                text: `No product found with barcode: ${query}`,
-                                confirmButtonColor: '#eab308',
-                                background: '#ffffff',
-                                color: '#111827'
-                            });
+                            posToast('error', `No product found with barcode: ${query}`);
                             this.$refs.barcode.value = '';
                             this.searchResults = [];
                             this.showSearchDropdown = false;
@@ -984,14 +1008,7 @@
                             const product = res[0];
                             if (product.current_stock <= 0) {
                                 this.playBeep('error');
-                                Swal.fire({
-                                    icon: 'warning',
-                                    title: '⚠️ Out of Stock!',
-                                    text: `"${product.name}" is currently out of stock.`,
-                                    confirmButtonColor: '#eab308',
-                                    background: '#ffffff',
-                                    color: '#111827'
-                                });
+                                posToast('warning', `"${product.name}" is currently out of stock.`);
                                 this.$refs.barcode.value = '';
                                 this.searchResults = [];
                                 this.showSearchDropdown = false;
@@ -1017,14 +1034,7 @@
                     .catch(error => {
                         console.error('Scan error:', error);
                         this.playBeep('error');
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: 'Error scanning product. Please try again.',
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827'
-                        });
+                        posToast('error', 'Error scanning product. Please try again.');
                         this.$refs.barcode.value = '';
                     });
             },
@@ -1032,14 +1042,7 @@
             selectSearchResult(product) {
                 if (product.current_stock <= 0) {
                     this.playBeep('error');
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Out of Stock!',
-                        text: `"${product.name}" is currently out of stock.`,
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', `"${product.name}" is currently out of stock.`);
                     this.$refs.barcode.value = '';
                     this.searchResults = [];
                     this.showSearchDropdown = false;
@@ -1059,14 +1062,7 @@
                     if (item) {
                         if (item.maxStock && newQty > item.maxStock) {
                             this.playBeep('error');
-                            Swal.fire({
-                                icon: 'warning',
-                                title: '⚠️ Stock Limit Reached!',
-                                text: `Only ${item.maxStock} items available in stock for "${item.name}".`,
-                                confirmButtonColor: '#eab308',
-                                background: '#ffffff',
-                                color: '#111827'
-                            });
+                            posToast('warning', `Only ${item.maxStock} items available in stock for "${item.name}".`);
                             return false;
                         }
                         item.qty = newQty;
@@ -1098,14 +1094,7 @@
 
             async saveDraft() {
                 if (this.cart.length === 0) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Cart is empty!',
-                        text: 'Add items to cart before saving as draft.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', 'Add items to cart before saving as draft.');
                     return;
                 }
 
@@ -1136,36 +1125,13 @@
                         customerLabel.classList.add('text-gray-400');
                         customerLabel.classList.remove('text-gray-900');
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: '✅ Draft Saved!',
-                            text: 'Order saved as draft and removed from POS. You can view it in Drafts.',
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827',
-                            timer: 3000,
-                            timerProgressBar: true
-                        });
+                        posToast('success', 'Order saved as draft and removed from POS. You can view it in Drafts.');
                     } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: '❌ Error!',
-                            text: data.message || 'Error saving draft.',
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827'
-                        });
+                        posToast('error', data.message || 'Error saving draft.');
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: '❌ Error!',
-                        text: 'Error saving draft. Please try again.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('error', 'Error saving draft. Please try again.');
                 } finally {
                     this.savingDraft = false;
                 }
@@ -1173,14 +1139,7 @@
 
             async processCashPayment() {
                 if (this.cart.length === 0) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Cart is empty!',
-                        text: 'Add items to cart before payment.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', 'Add items to cart before payment.');
                     return;
                 }
 
@@ -1188,20 +1147,9 @@
                     return;
                 }
 
+                // No loading popup — the Cash button itself shows a spinner.
                 this.processingCash = true;
                 isProcessingPayment = true;
-
-                Swal.fire({
-                    title: '⏳ Processing Payment...',
-                    text: 'Please wait while we process your payment.',
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    background: '#ffffff',
-                    color: '#111827',
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
 
                 try {
                     const response = await fetch('{{ route("pos.store") }}', {
@@ -1227,43 +1175,20 @@
                         this.resetCart();
                         draftId = null;
                         localStorage.removeItem('pos_cart');
+                        resetCustomerSelection();
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: '✅ Payment Successful!',
-                            text: `Order #${data.order_id} completed successfully.`,
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827',
-                            timer: 3000,
-                            timerProgressBar: true
-                        });
-
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 3000);
+                        // Small success toast only — no popup, no page reload.
+                        posToast('success', `Order #${data.order_id} completed — Full payment received`);
+                        this.processingCash = false;
+                        isProcessingPayment = false;
                     } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: '❌ Error!',
-                            text: data.message || 'Error processing payment.',
-                            confirmButtonColor: '#eab308',
-                            background: '#ffffff',
-                            color: '#111827'
-                        });
+                        posToast('error', data.message || 'Error processing payment.');
                         this.processingCash = false;
                         isProcessingPayment = false;
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: '❌ Error!',
-                        text: 'Error processing payment. Please try again.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('error', 'Error processing payment. Please try again.');
                     this.processingCash = false;
                     isProcessingPayment = false;
                 }
@@ -1271,14 +1196,7 @@
 
             completeOrder() {
                 if (this.cart.length === 0) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Cart is empty!',
-                        text: 'Add items to cart before completing order.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', 'Add items to cart before completing order.');
                     return;
                 }
                 const modal = document.getElementById('paymentModal');
@@ -1291,14 +1209,7 @@
 
             openPaymentModal() {
                 if (this.cart.length === 0) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '⚠️ Cart is empty!',
-                        text: 'Add items to cart before payment.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('warning', 'Add items to cart before payment.');
                     return;
                 }
 
@@ -1326,46 +1237,105 @@
         window.posCustomerId = customerId;
     }
 
+    // ✅ Back to Walk-In after a completed sale / draft save
+    function resetCustomerSelection() {
+        if (customerIdHidden) customerIdHidden.value = '';
+        if (customerLabel) {
+            customerLabel.textContent = 'Walk-In Customer';
+            customerLabel.classList.add('text-gray-400');
+            customerLabel.classList.remove('text-gray-900');
+        }
+        window.posCustomerId = '';
+    }
+
+    // ✅ Clear the Received/Due mirror rows in the cart panel
+    function resetCartPaymentSummary() {
+        const summary = document.getElementById('cartPaymentSummary');
+        if (summary) summary.classList.add('hidden');
+    }
+
     function closePaymentModal() {
         document.getElementById('paymentModal').classList.add('hidden');
         document.getElementById('cashReceivedInput').value = 0;
         isProcessingPayment = false;
     }
 
+    // ✅ Live payment summary: Received / Due (Baqaya) / Change (Wapas) —
+    // always visible in the modal and mirrored in the cart panel.
     function calculateChangeGlobal() {
         const received = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
         const total = window.posTotal || 0;
+        const due = Math.max(total - received, 0);
+        const change = Math.max(received - total, 0);
+        const hasCustomer = !!(window.posCustomerId);
 
+        const receivedEl = document.getElementById('modalReceived');
+        const dueRow = document.getElementById('dueRow');
+        const dueLabel = document.getElementById('dueLabel');
+        const dueAmountEl = document.getElementById('dueAmount');
         const changeRow = document.getElementById('changeRow');
-        const remainingRow = document.getElementById('remainingRow');
-        const exactRow = document.getElementById('exactPaymentRow');
+        const changeLabel = document.getElementById('changeLabel');
         const changeAmountEl = document.getElementById('changeAmount');
-        const remainingAmountEl = document.getElementById('remainingAmount');
-        const modalRemainingEl = document.getElementById('modalRemaining');
-        const remainingBalanceRow = document.getElementById('remainingBalanceRow');
+        const statusRow = document.getElementById('paymentStatusRow');
+        const dueWarning = document.getElementById('dueCustomerWarning');
 
-        changeRow.classList.add('hidden');
-        remainingRow.classList.add('hidden');
-        exactRow.classList.add('hidden');
+        if (receivedEl) receivedEl.textContent = posMoney(received);
 
-        if (received > 0) {
-            if (received > total) {
-                changeRow.classList.remove('hidden');
-                changeAmountEl.textContent = 'Rs ' + (received - total).toLocaleString();
-                modalRemainingEl.textContent = 'Rs 0';
-                remainingBalanceRow.style.display = 'none';
-            } else if (received < total) {
-                remainingRow.classList.remove('hidden');
-                remainingAmountEl.textContent = 'Rs ' + (total - received).toLocaleString();
-                modalRemainingEl.textContent = 'Rs ' + (total - received).toLocaleString();
-                remainingBalanceRow.style.display = 'flex';
+        // Due (Baqaya): red + highlighted when money is still to collect
+        if (dueAmountEl) {
+            dueAmountEl.textContent = posMoney(due);
+            dueAmountEl.style.color = due > 0 ? '#dc2626' : '#94a3b8';
+        }
+        if (dueLabel) dueLabel.style.color = due > 0 ? '#b91c1c' : '#64748b';
+        if (dueRow) dueRow.style.background = due > 0 ? '#fef2f2' : 'transparent';
+
+        // Change (Wapas): green + highlighted when money goes back
+        if (changeAmountEl) {
+            changeAmountEl.textContent = posMoney(change);
+            changeAmountEl.style.color = change > 0 ? '#047857' : '#94a3b8';
+        }
+        if (changeLabel) changeLabel.style.color = change > 0 ? '#047857' : '#64748b';
+        if (changeRow) changeRow.style.background = change > 0 ? '#ecfdf5' : 'transparent';
+
+        // One clear status line for the cashier
+        if (statusRow) {
+            if (due > 0) {
+                statusRow.style.background = '#fef2f2';
+                statusRow.style.color = '#b91c1c';
+                statusRow.textContent = hasCustomer
+                    ? `⚠️ Due (Baqaya): ${posMoney(due)} — customer ke ledger mein chala jayega`
+                    : `⚠️ Due (Baqaya): ${posMoney(due)} — pehle customer select karen`;
+            } else if (change > 0) {
+                statusRow.style.background = '#ecfdf5';
+                statusRow.style.color = '#047857';
+                statusRow.textContent = `🔄 Customer ko ${posMoney(change)} wapas karen`;
             } else {
-                exactRow.classList.remove('hidden');
-                modalRemainingEl.textContent = 'Rs 0';
-                remainingBalanceRow.style.display = 'none';
+                statusRow.style.background = '#ecfdf5';
+                statusRow.style.color = '#047857';
+                statusRow.textContent = '✅ Full Payment — koi baqaya nahi';
             }
-        } else {
-            remainingBalanceRow.style.display = 'none';
+        }
+
+        if (dueWarning) {
+            dueWarning.classList.toggle('hidden', !(due > 0 && !hasCustomer));
+        }
+
+        // Mirror into the cart panel summary
+        const summary = document.getElementById('cartPaymentSummary');
+        if (summary) {
+            summary.classList.remove('hidden');
+            const cartReceived = document.getElementById('cartReceivedAmount');
+            const cartDue = document.getElementById('cartDueAmount');
+            const cartChange = document.getElementById('cartChangeAmount');
+            if (cartReceived) cartReceived.textContent = posMoney(received);
+            if (cartDue) {
+                cartDue.textContent = posMoney(due);
+                cartDue.style.color = due > 0 ? '#dc2626' : '#94a3b8';
+            }
+            if (cartChange) {
+                cartChange.textContent = posMoney(change);
+                cartChange.style.color = change > 0 ? '#047857' : '#94a3b8';
+            }
         }
     }
 
@@ -1380,34 +1350,34 @@
 
         if (cart.length === 0) {
             isProcessingPayment = false;
-            Swal.fire({
-                icon: 'error',
-                title: '❌ Cart is empty!',
-                text: 'Please add items to cart before payment.',
-                confirmButtonColor: '#eab308',
-                background: '#ffffff',
-                color: '#111827'
-            });
+            posToast('error', 'Please add items to cart before payment.');
             return;
         }
 
         if (received <= 0) {
             isProcessingPayment = false;
-            Swal.fire({
-                icon: 'error',
-                title: '❌ Invalid Amount!',
-                text: 'Please enter a valid payment amount.',
-                confirmButtonColor: '#eab308',
-                background: '#ffffff',
-                color: '#111827'
-            });
+            posToast('error', 'Please enter a valid payment amount.');
             return;
         }
 
         const paidAmount = received > total ? total : received;
         const remainingBalance = received < total ? total - received : 0;
+        const changeAmount = received > total ? received - total : 0;
 
-        closePaymentModal();
+        // ✅ Due (baqaya) needs a customer — Walk-In must pay in full.
+        if (remainingBalance > 0 && !customerId) {
+            isProcessingPayment = false;
+            calculateChangeGlobal();
+            posToast('warning', 'Due ke liye pehle customer select karen');
+            return;
+        }
+
+        // Inline processing state on the button (no loading popup)
+        const payBtn = document.getElementById('payNowBtn');
+        if (payBtn) {
+            payBtn.disabled = true;
+            payBtn.innerHTML = '⏳ Processing...';
+        }
 
         fetch('{{ route("pos.store") }}', {
                 method: 'POST',
@@ -1428,7 +1398,12 @@
             .then(response => response.json())
             .then(data => {
                 isProcessingPayment = false;
+                if (payBtn) {
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = '✅ Pay Now';
+                }
                 if (data.success) {
+                    // Print receipt (unchanged behaviour)
                     const printWindow = window.open(`/pos/print/${data.order_id}`, '_blank');
                     if (printWindow) {
                         printWindow.onload = function() {
@@ -1441,43 +1416,34 @@
                         };
                     }
 
-                    Swal.fire({
-                        icon: 'success',
-                        title: '✅ Payment Successful!',
-                        text: `Order #${data.order_id} completed successfully.`,
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827',
-                        timer: 3000,
-                        timerProgressBar: true
-                    });
+                    closePaymentModal();
+
+                    // Small success toast only — no popup, no page reload.
+                    const due = parseFloat(data.remaining_balance) || 0;
+                    let message = `Order #${data.order_id} completed`;
+                    if (due > 0) {
+                        message += ` — Due (Baqaya) ${posMoney(due)}`;
+                    } else if (changeAmount > 0) {
+                        message += ` — Change (Wapas) ${posMoney(changeAmount)}`;
+                    } else {
+                        message += ' — Full payment received';
+                    }
+                    posToast('success', message);
 
                     localStorage.removeItem('pos_cart');
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 3000);
+                    document.dispatchEvent(new CustomEvent('pos-order-completed'));
                 } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: '❌ Error!',
-                        text: data.message || 'Error placing order. Please try again.',
-                        confirmButtonColor: '#eab308',
-                        background: '#ffffff',
-                        color: '#111827'
-                    });
+                    posToast('error', data.message || 'Error placing order. Please try again.');
                 }
             })
             .catch(error => {
                 isProcessingPayment = false;
+                if (payBtn) {
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = '✅ Pay Now';
+                }
                 console.error('Error:', error);
-                Swal.fire({
-                    icon: 'error',
-                    title: '❌ Error!',
-                    text: 'Error placing order. Please try again.',
-                    confirmButtonColor: '#eab308',
-                    background: '#ffffff',
-                    color: '#111827'
-                });
+                posToast('error', 'Error placing order. Please try again.');
             });
     }
 

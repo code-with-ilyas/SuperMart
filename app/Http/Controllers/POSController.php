@@ -135,13 +135,40 @@ class POSController extends Controller
 
             // ✅ Fix: Accept items as array or JSON
             $validated = $request->validate([
-                'total' => 'required|numeric',
+                'total' => 'required|numeric|min:0',
                 'items' => 'required',
                 'customer_id' => 'nullable|exists:customers,id',
-                'paid_amount' => 'required|numeric',
-                'remaining_balance' => 'required|numeric',
+                'paid_amount' => 'required|numeric|min:0',
+                'remaining_balance' => 'nullable|numeric',
                 'payment_type' => 'required|string'
             ]);
+
+            // ✅ PAYMENT MATH (server-side, never trust the client's due):
+            // paid is capped at the bill total — anything received above the
+            // total is change (wapas) returned to the customer, not "paid".
+            $billTotal = round((float) $request->total, 2);
+            $paidAmount = round(min(max((float) $request->paid_amount, 0), $billTotal), 2);
+            $remainingBalance = round(max($billTotal - $paidAmount, 0), 2);
+
+            // A customer from another tenant must never be attached to this sale.
+            $customerId = $request->customer_id ?: null;
+            if ($customerId && !Customer::find($customerId)) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Selected customer not found for this account.'
+                ], 422);
+            }
+
+            // ✅ DUE (BAQAYA) NEEDS A CUSTOMER: walk-in sales must be fully paid,
+            // otherwise the due amount would have no ledger to live in.
+            if ($remainingBalance > 0 && !$customerId) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Due (baqaya) ke liye pehle customer select karen. Walk-in customer ka due nahi rakha ja sakta.'
+                ], 422);
+            }
 
             // ✅ Handle items - if it's a string, decode it; if it's an array, use it directly
             $items = $request->items;
@@ -198,11 +225,11 @@ class POSController extends Controller
 
             // Build order data
             $orderData = [
-                'customer_id' => $request->customer_id ?? null,
+                'customer_id' => $customerId,
                 'user_id' => auth()->id(),
-                'total_amount' => $request->total,
-                'paid_amount' => $request->paid_amount,
-                'remaining_balance' => $request->remaining_balance,
+                'total_amount' => $billTotal,
+                'paid_amount' => $paidAmount,
+                'remaining_balance' => $remainingBalance,
                 'payment_type' => $request->payment_type,
                 'payment_method' => $request->payment_type,
                 'discount' => 0,
@@ -295,9 +322,18 @@ class POSController extends Controller
                 'order' => $order,
                 'paid_amount' => $order->paid_amount,
                 'remaining_balance' => $order->remaining_balance,
-                'change' => $order->paid_amount - $order->total_amount,
+                // Change (wapas) = whatever was received above the bill total.
+                'change' => round(max((float) $request->paid_amount - $billTotal, 0), 2),
                 'items_count' => $order->items->count()
             ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?: 'Invalid payment data.',
+                'errors' => $e->errors(),
+            ], 422);
         } catch (\Exception $e) {
             DB::rollBack();
 
