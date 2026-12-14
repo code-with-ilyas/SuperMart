@@ -655,9 +655,13 @@
                 <div class="nav-section-label">Relations</div>
 
                 @if($can('customers') && $mod('customers'))
-                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') && ! request()->routeIs('customers.ledger*') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-users"></i></span>
                     <span class="nav-label">Customers</span>
+                </a>
+                <a href="{{ route('customer-ledger.index') }}" class="{{ request()->routeIs('customer-ledger.*', 'customers.ledger*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-book-open"></i></span>
+                    <span class="nav-label">Customer Ledger</span>
                 </a>
                 @endif
 

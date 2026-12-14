@@ -19,8 +19,8 @@
             <a href="{{ route('customers.ledger.print', $customer) }}" target="_blank" class="btn fw-bold text-white px-3 py-2" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;">
                 <i class="fas fa-print me-1"></i> Print Ledger
             </a>
-            <a href="{{ route('customers.index') }}" class="btn fw-bold px-3 py-2" style="background: #ffffff; color: #0B1F3A; border-radius: 10px;">
-                <i class="fas fa-arrow-left me-1"></i> All Customers
+            <a href="{{ route('customer-ledger.index') }}" class="btn fw-bold px-3 py-2" style="background: #ffffff; color: #0B1F3A; border-radius: 10px;">
+                <i class="fas fa-arrow-left me-1"></i> Customer Ledger
             </a>
         </div>
     </div>

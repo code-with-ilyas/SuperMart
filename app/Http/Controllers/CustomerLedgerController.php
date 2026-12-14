@@ -13,6 +13,48 @@ use Illuminate\Support\Facades\DB;
 class CustomerLedgerController extends Controller
 {
     /**
+     * Customer Ledger overview: every customer of the current tenant with
+     * sales / received / baqaya totals, searchable live on the page.
+     */
+    public function index()
+    {
+        $tenantId = auth()->user()->tenant_id;
+
+        $tenantOrders = fn ($q) => $q->where('tenant_id', $tenantId);
+
+        $customers = Customer::query()
+            ->withCount(['orders as orders_count' => $tenantOrders])
+            ->withSum(['orders as total_sales' => $tenantOrders], 'total_amount')
+            ->withSum(['orders as total_received' => $tenantOrders], 'paid_amount')
+            ->withSum(['orders as baqaya' => $tenantOrders], 'remaining_balance')
+            ->withMax(['orders as last_order_date' => $tenantOrders], 'order_date')
+            ->orderByDesc('baqaya')
+            ->orderBy('name')
+            ->get();
+
+        $rows = $customers->map(fn (Customer $c) => [
+            'id'             => $c->id,
+            'name'           => $c->name,
+            'phone'          => $c->phone ?? '',
+            'total_sales'    => round((float) ($c->total_sales ?? 0), 2),
+            'total_received' => round((float) ($c->total_received ?? 0), 2),
+            'baqaya'         => round((float) ($c->baqaya ?? 0), 2),
+            'orders_count'   => (int) $c->orders_count,
+            'last_order'     => $c->last_order_date
+                ? \Illuminate\Support\Carbon::parse($c->last_order_date)->format('d M Y')
+                : null,
+            'ledger_url'     => route('customers.ledger', $c),
+        ])->values();
+
+        return view('customers.ledger-index', [
+            'rows'             => $rows,
+            'totalBaqaya'      => round($rows->sum('baqaya'), 2),
+            'baqayaCount'      => $rows->where('baqaya', '>', 0)->count(),
+            'totalCustomers'   => $rows->count(),
+        ]);
+    }
+
+    /**
      * Customer ledger (baqaya) page: sales, receipts and running balance.
      */
     public function ledger(Customer $customer)

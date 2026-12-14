@@ -28,7 +28,7 @@
                     ● Live Data
                 </span>
                 @if(auth()->user()->hasPermission('customers'))
-                <a href="{{ route('customers.index') }}" class="btn btn-sm fw-bold text-white px-3 py-2"
+                <a href="{{ route('customer-ledger.index') }}" class="btn btn-sm fw-bold text-white px-3 py-2"
                    style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;">
                     <i class="fas fa-book-open me-1"></i> Customer Baqaya
                 </a>
@@ -108,7 +108,7 @@
         </div>
 
         <!-- Customer Baqaya Card -->
-        <a href="{{ route('customers.index') }}" class="stat-card p-5 block no-underline" style="{{ ($totalBaqaya ?? 0) > 0 ? 'background: linear-gradient(135deg,#ffffff,#fff1f2); border-color: #fecdd3;' : '' }}">
+        <a href="{{ route('customer-ledger.index') }}" class="stat-card p-5 block no-underline" style="{{ ($totalBaqaya ?? 0) > 0 ? 'background: linear-gradient(135deg,#ffffff,#fff1f2); border-color: #fecdd3;' : '' }}">
             <div class="flex items-center justify-between mb-3">
                 <h4 class="text-xs font-bold uppercase tracking-wider" style="color: {{ ($totalBaqaya ?? 0) > 0 ? '#e11d48' : '#059669' }};">Customer Baqaya</h4>
                 <span class="stat-icon" style="background: linear-gradient(135deg,#0B1F3A,#0E2A4A); color: #34d399; box-shadow: 0 8px 18px rgba(11,31,58,.3);">
