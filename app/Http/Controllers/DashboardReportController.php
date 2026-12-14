@@ -1,0 +1,265 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Expense;
+use App\Models\SupplierPurchase;
+use App\Models\Product;
+use App\Models\Stock;
+use App\Models\SaleReturn;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
+
+class DashboardReportController extends Controller
+{
+    // 📊 DASHBOARD
+    public function dashboard(Request $request)
+    {
+        // Get pagination per page value from request (default: 10)
+        $perPage = $request->get('per_page', 1);
+
+        // ✅ Get total returns amount
+        $totalReturns = SaleReturn::where('status', 'completed')->sum('total_amount') ?? 0;
+        $totalReturnCount = SaleReturn::where('status', 'completed')->count() ?? 0;
+
+        // ✅ CURRENT MONTH CALCULATIONS (instead of total)
+        $currentMonthSales = Order::whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->sum('total_amount');
+        
+        $currentMonthReturns = SaleReturn::whereMonth('return_date', Carbon::now()->month)
+            ->whereYear('return_date', Carbon::now()->year)
+            ->where('status', 'completed')
+            ->sum('total_amount');
+        
+        $currentMonthSales = $currentMonthSales - $currentMonthReturns;
+
+        $currentMonthPurchases = SupplierPurchase::whereMonth('purchase_date', Carbon::now()->month)
+            ->whereYear('purchase_date', Carbon::now()->year)
+            ->sum('total_amount') ?? 0;
+
+        $currentMonthExpenses = Expense::whereMonth('expense_date', Carbon::now()->month)
+            ->whereYear('expense_date', Carbon::now()->year)
+            ->sum('amount') ?? 0;
+
+        $monthlyProfit = $currentMonthSales - ($currentMonthPurchases + $currentMonthExpenses);
+
+        // Previous month sales for growth calculation
+        $previousMonthSales = Order::whereMonth('created_at', Carbon::now()->subMonth()->month)
+            ->whereYear('created_at', Carbon::now()->subMonth()->year)
+            ->sum('total_amount');
+        
+        $previousMonthReturns = SaleReturn::whereMonth('return_date', Carbon::now()->subMonth()->month)
+            ->whereYear('return_date', Carbon::now()->subMonth()->year)
+            ->where('status', 'completed')
+            ->sum('total_amount');
+        
+        $previousMonthSales = $previousMonthSales - $previousMonthReturns;
+
+        $salesGrowth = $previousMonthSales > 0
+            ? (($currentMonthSales - $previousMonthSales) / $previousMonthSales) * 100
+            : 0;
+
+        // Daily sales (last 30 days) - ✅ Subtract returns for each day
+        $dailySales = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $date = Carbon::now()->subDays($i);
+            $daySales = Order::whereDate('created_at', $date)->sum('total_amount');
+            $dayReturns = SaleReturn::whereDate('return_date', $date)->where('status', 'completed')->sum('total_amount');
+
+            $dailySales[] = [
+                'date' => $date->format('Y-m-d'),
+                'label' => $date->format('M d'),
+                'sales' => $daySales - $dayReturns
+            ];
+        }
+
+        // Weekly sales (last 12 weeks) - ✅ Subtract returns for each week
+        $weeklySales = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $startOfWeek = Carbon::now()->subWeeks($i)->startOfWeek();
+            $endOfWeek = Carbon::now()->subWeeks($i)->endOfWeek();
+
+            $weekSales = Order::whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('total_amount');
+            $weekReturns = SaleReturn::whereBetween('return_date', [$startOfWeek, $endOfWeek])->where('status', 'completed')->sum('total_amount');
+
+            $weeklySales[] = [
+                'label' => 'Week ' . (12 - $i),
+                'week_range' => $startOfWeek->format('M d') . ' - ' . $endOfWeek->format('M d'),
+                'sales' => $weekSales - $weekReturns
+            ];
+        }
+
+        // Monthly sales (last 12 months) - ✅ Subtract returns for each month
+        $monthlySales = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $date = Carbon::now()->subMonths($i);
+
+            $monthSales = Order::whereMonth('created_at', $date->month)
+                ->whereYear('created_at', $date->year)
+                ->sum('total_amount');
+            $monthReturns = SaleReturn::whereMonth('return_date', $date->month)
+                ->whereYear('return_date', $date->year)
+                ->where('status', 'completed')
+                ->sum('total_amount');
+
+            $monthlySales[] = [
+                'label' => $date->format('M Y'),
+                'sales' => $monthSales - $monthReturns
+            ];
+        }
+
+        // Yearly sales (last 5 years) - ✅ Subtract returns for each year
+        $yearlySales = [];
+        for ($i = 4; $i >= 0; $i--) {
+            $year = Carbon::now()->subYears($i)->year;
+
+            $yearSales = Order::whereYear('created_at', $year)->sum('total_amount');
+            $yearReturns = SaleReturn::whereYear('return_date', $year)->where('status', 'completed')->sum('total_amount');
+
+            $yearlySales[] = [
+                'label' => (string)$year,
+                'sales' => $yearSales - $yearReturns
+            ];
+        }
+
+        // Stock Alerts with Pagination
+        $stockAlertsQuery = Stock::with('product')
+            ->where(function ($query) {
+                if (Schema::hasColumn('stocks', 'current_stock') && Schema::hasColumn('stocks', 'min_stock_level')) {
+                    $query->whereColumn('current_stock', '<=', 'min_stock_level')
+                        ->orWhere('current_stock', '<=', 10);
+                } elseif (Schema::hasColumn('stocks', 'quantity')) {
+                    $query->where('quantity', '<=', 10);
+                } else {
+                    $query->where('id', '>', 0);
+                }
+            });
+
+        $stockAlertsPaginated = $stockAlertsQuery->paginate($perPage);
+
+        $stockAlerts = $stockAlertsPaginated->getCollection()->map(function ($stock) {
+            $currentStock = $stock->current_stock ?? $stock->quantity ?? 0;
+            $minLevel = $stock->min_stock_level ?? 10;
+
+            return [
+                'product_name' => $stock->product->name ?? 'N/A',
+                'location' => $stock->location ?? 'Main Store',
+                'current_stock' => $currentStock,
+                'min_level' => $minLevel,
+                'status' => $currentStock <= 0 ? 'Out of Stock' : ($currentStock <= 5 ? 'Critical' : 'Low')
+            ];
+        });
+
+        $stockAlertsPaginated->setCollection($stockAlerts);
+
+        // Stock Expiry Alerts with Pagination
+        $expiryAlertsQuery = Stock::with('product');
+
+        if (Schema::hasColumn('stocks', 'expiry_date')) {
+            $expiryAlertsQuery->whereNotNull('expiry_date')
+                ->where('expiry_date', '<=', Carbon::now()->addDays(30))
+                ->where('expiry_date', '>=', Carbon::now())
+                ->orderBy('expiry_date', 'asc');
+        } else {
+            $expiryAlertsQuery->whereRaw('1 = 0');
+        }
+
+        $expiryAlertsPaginated = $expiryAlertsQuery->paginate($perPage);
+
+        $expiryAlerts = $expiryAlertsPaginated->getCollection()->map(function ($stock) {
+            $daysUntilExpiry = Carbon::now()->diffInDays($stock->expiry_date);
+            $currentStock = $stock->current_stock ?? $stock->quantity ?? 0;
+
+            return [
+                'product_name' => $stock->product->name ?? 'N/A',
+                'location' => $stock->location ?? 'Main Store',
+                'current_stock' => $currentStock,
+                'expiry_date' => $stock->expiry_date,
+                'days_left' => $daysUntilExpiry,
+                'status' => $daysUntilExpiry <= 7 ? 'Urgent' : ($daysUntilExpiry <= 15 ? 'Warning' : 'Notice')
+            ];
+        });
+
+        $expiryAlertsPaginated->setCollection($expiryAlerts);
+
+        // ✅ Return the correct view path
+        return view('dashboard-report.dashboard', compact(
+            'currentMonthSales',
+            'currentMonthPurchases',
+            'currentMonthExpenses',
+            'monthlyProfit',
+            'dailySales',
+            'weeklySales',
+            'monthlySales',
+            'yearlySales',
+            'salesGrowth',
+            'previousMonthSales',
+            'stockAlertsPaginated',
+            'expiryAlertsPaginated',
+            'perPage',
+            'totalReturns',
+            'totalReturnCount'
+        ));
+    }
+
+    // 📉 EXPENSE REPORT
+    public function expenseReport(Request $request)
+    {
+        $perPage = $request->get('per_page', 10);
+
+        $expenses = Expense::with(['category', 'user'])
+            ->when($request->from, fn($q) =>
+            $q->whereDate('expense_date', '>=', $request->from))
+            ->when($request->to, fn($q) =>
+            $q->whereDate('expense_date', '<=', $request->to))
+            ->latest()
+            ->paginate($perPage);
+
+        $total = Expense::when($request->from, fn($q) =>
+        $q->whereDate('expense_date', '>=', $request->from))
+            ->when($request->to, fn($q) =>
+            $q->whereDate('expense_date', '<=', $request->to))
+            ->sum('amount');
+
+        return view('dashboard-report.expenses', compact('expenses', 'total', 'perPage'));
+    }
+
+    // 📈 PROFIT REPORT
+    public function profitReport(Request $request)
+    {
+        $sales = Order::when($request->from, fn($q) =>
+        $q->whereDate('created_at', '>=', $request->from))
+            ->when($request->to, fn($q) =>
+            $q->whereDate('created_at', '<=', $request->to))
+            ->sum('total_amount');
+
+        $expenses = Expense::when($request->from, fn($q) =>
+        $q->whereDate('expense_date', '>=', $request->from))
+            ->when($request->to, fn($q) =>
+            $q->whereDate('expense_date', '<=', $request->to))
+            ->sum('amount');
+
+        $profit = $sales - $expenses;
+
+        return view('dashboard-report.profit', compact(
+            'sales',
+            'expenses',
+            'profit'
+        ));
+    }
+
+    // ✅ Get Return Stats for Dashboard
+    public function getReturnStats()
+    {
+        $totalReturnAmount = SaleReturn::where('status', 'completed')->sum('total_amount') ?? 0;
+        $totalReturnCount = SaleReturn::where('status', 'completed')->count() ?? 0;
+
+        return response()->json([
+            'total_return_amount' => $totalReturnAmount,
+            'total_return_count' => $totalReturnCount
+        ]);
+    }
+}

@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\ProductUnit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class ProductController extends Controller
+{
+    public function index(Request $request)
+    {
+        $perPage = $request->get('per_page', 2);
+
+        $query = Product::with(['category', 'unit']);
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                    ->orWhere('sku', 'LIKE', "%{$search}%")
+                    ->orWhere('barcode', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->has('category_id') && !empty($request->category_id)) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        $products = $query->latest()->paginate($perPage);
+
+        $categories = ProductCategory::where('status', 1)->get();
+
+        return view('products.index', compact('products', 'categories', 'perPage'));
+    }
+
+    public function create()
+    {
+        $categories = ProductCategory::orderBy('name')->get();
+        $units = ProductUnit::orderBy('name')->get();
+
+        return view('products.create', compact('categories', 'units'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'sku' => 'required|string|max:255|unique:products,sku',
+            'barcode' => 'nullable|string|max:255|unique:products,barcode',
+            'category_id' => 'required|exists:product_categories,id',
+            'unit_id' => 'required|exists:product_units,id',
+            'price' => 'required|numeric|min:0',
+            'cost_price' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0',    // ✅ ADDED
+            'profit_margin' => 'nullable|numeric|min:0',    // ✅ ADDED
+            'min_stock' => 'nullable|integer|min:0',
+            'tax_rate' => 'nullable|numeric|min:0',
+            'status' => 'nullable|boolean',
+            'expiry_applicable' => 'nullable|boolean',
+            'image' => 'nullable',
+        ]);
+
+        $validated['status'] = $request->boolean('status');
+        $validated['expiry_applicable'] = $request->boolean('expiry_applicable');
+
+        // ✅ Keep price and selling_price in sync
+        // (the form's "Selling Price" field is submitted as `price`)
+        if (empty($validated['selling_price'])) {
+            $validated['selling_price'] = $validated['price'];
+        }
+
+        // ✅ Auto-compute profit_margin from cost_price and selling_price
+        if (empty($validated['profit_margin'])) {
+            $cost = (float) ($validated['cost_price'] ?? 0);
+            $sell = (float) $validated['selling_price'];
+            if ($cost > 0 && $sell > 0) {
+                $validated['profit_margin'] = round((($sell - $cost) / $cost) * 100, 2);
+            }
+        }
+
+        if ($request->hasFile('image')) {
+            try {
+                $file = $request->file('image');
+
+                $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $extension = $file->getClientOriginalExtension();
+                $filename = time() . '_' . Str::slug($originalName) . '.' . $extension;
+
+                $destinationPath = storage_path('app/public/products');
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0777, true);
+                }
+
+                $file->move($destinationPath, $filename);
+                $validated['image'] = 'products/' . $filename;
+            } catch (\Exception $e) {
+                \Log::error('Image upload failed: ' . $e->getMessage());
+            }
+        }
+
+        $product = Product::create($validated);
+
+        // ✅ If we came from the purchase form, go back there with the new product preselected
+        if ($request->boolean('return_to_purchase')) {
+            return redirect()
+                ->route('supplier-purchases.create')
+                ->with('new_product_id', $product->id)
+                ->with('success', 'Product created! Now enter the purchase details below.');
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product created successfully');
+    }
+
+    public function edit(Product $product)
+    {
+        $categories = ProductCategory::orderBy('name')->get();
+        $units = ProductUnit::orderBy('name')->get();
+
+        return view('products.edit', compact('product', 'categories', 'units'));
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'sku' => 'required|string|max:255|unique:products,sku,' . $product->id,
+            'barcode' => 'nullable|string|max:255|unique:products,barcode,' . $product->id,
+            'category_id' => 'required|exists:product_categories,id',
+            'unit_id' => 'required|exists:product_units,id',
+            'price' => 'required|numeric|min:0',
+            'cost_price' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0',    // ✅ ADDED
+            'profit_margin' => 'nullable|numeric|min:0',    // ✅ ADDED
+            'min_stock' => 'nullable|integer|min:0',
+            'tax_rate' => 'nullable|numeric|min:0',
+            'status' => 'nullable|boolean',
+            'expiry_applicable' => 'nullable|boolean',
+            'image' => 'nullable',
+        ]);
+
+        $validated['status'] = $request->boolean('status');
+        $validated['expiry_applicable'] = $request->boolean('expiry_applicable');
+
+        // ✅ Keep price and selling_price in sync
+        if (empty($validated['selling_price'])) {
+            $validated['selling_price'] = $validated['price'];
+        }
+
+        // ✅ Auto-compute profit_margin from cost_price and selling_price
+        if (empty($validated['profit_margin'])) {
+            $cost = (float) ($validated['cost_price'] ?? 0);
+            $sell = (float) $validated['selling_price'];
+            if ($cost > 0 && $sell > 0) {
+                $validated['profit_margin'] = round((($sell - $cost) / $cost) * 100, 2);
+            }
+        }
+
+        if ($request->hasFile('image')) {
+            try {
+                if ($product->image) {
+                    $oldPath = storage_path('app/public/' . $product->image);
+                    if (file_exists($oldPath)) {
+                        unlink($oldPath);
+                    }
+                }
+
+                $file = $request->file('image');
+
+                $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $extension = $file->getClientOriginalExtension();
+                $filename = time() . '_' . Str::slug($originalName) . '.' . $extension;
+
+                $destinationPath = storage_path('app/public/products');
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0777, true);
+                }
+
+                $file->move($destinationPath, $filename);
+                $validated['image'] = 'products/' . $filename;
+            } catch (\Exception $e) {
+                \Log::error('Image upload failed: ' . $e->getMessage());
+            }
+        }
+
+        $product->update($validated);
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product updated successfully');
+    }
+
+    public function destroy(Product $product)
+    {
+        if ($product->image) {
+            $imagePath = storage_path('app/public/' . $product->image);
+            if (file_exists($imagePath)) {
+                unlink($imagePath);
+            }
+        }
+
+        $product->delete();
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product deleted successfully');
+    }
+
+    public function lookupByBarcode(Request $request)
+    {
+        $barcode = trim((string) $request->query('barcode', ''));
+        $selfProductId = $request->query('self_product_id');
+
+        if ($barcode === '') {
+            return response()->json([
+                'status'  => 'empty',
+                'message' => 'No barcode provided.',
+            ], 400);
+        }
+
+        $query = Product::whereNotNull('barcode')
+            ->whereRaw('LOWER(TRIM(barcode)) = ?', [strtolower($barcode)]);
+
+        if ($selfProductId) {
+            $query->where('id', '!=', $selfProductId);
+        }
+
+        $match = $query->first(['id', 'name', 'sku', 'barcode']);
+
+        if ($match) {
+            return response()->json([
+                'status'     => 'found',
+                'message'    => "This barcode is already assigned to \"{$match->name}\" (ID #{$match->id}).",
+                'product'    => [
+                    'id'      => $match->id,
+                    'name'    => $match->name,
+                    'sku'     => $match->sku,
+                    'barcode' => $match->barcode,
+                ],
+                'scanned'    => $barcode,
+            ]);
+        }
+
+        return response()->json([
+            'status'  => 'not_found',
+            'message' => 'Barcode is available.',
+            'scanned' => $barcode,
+        ]);
+    }
+}
