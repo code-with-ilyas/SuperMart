@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'           => \App\Http\Middleware\RoleMiddleware::class,
             'tenant.active'  => \App\Http\Middleware\EnsureTenantActive::class,
             'station.access' => \App\Http\Middleware\EnsureStationAccess::class,
+            'permission'     => \App\Http\Middleware\EnsurePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

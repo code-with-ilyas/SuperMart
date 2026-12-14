@@ -2,25 +2,101 @@
 
 @section('content')
 
-<div class="flex gap-5 p-5 h-screen bg-slate-50" x-data="pos()" x-init="init">
+<style>
+    /* ===== POS BUTTON DESIGN SYSTEM (deep navy + emerald) ===== */
+    [x-cloak] { display: none !important; }
+    .pos-panel-head { background: linear-gradient(90deg, #0B1F3A 0%, #0E2A4A 100%); }
+    .pos-btn { border: none; cursor: pointer; transition: all .18s ease; }
+    .pos-btn:active { transform: scale(.96); }
+    .pos-btn-complete {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        box-shadow: 0 10px 22px rgba(16,185,129,.38) !important;
+        border-radius: 12px !important; font-size: 15px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+    }
+    .pos-btn-complete:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; box-shadow: 0 14px 28px rgba(16,185,129,.45) !important; transform: translateY(-1px); }
+    .pos-btn-cash {
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
+        box-shadow: 0 8px 18px rgba(20,184,166,.32) !important;
+        border-radius: 12px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+    }
+    .pos-btn-cash:hover { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important; transform: translateY(-1px); }
+    .pos-btn-draft {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        box-shadow: 0 8px 18px rgba(245,158,11,.32) !important;
+        border-radius: 12px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+    }
+    .pos-btn-draft:hover { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; transform: translateY(-1px); }
+    .pos-btn-return { background: linear-gradient(135deg, #f43f5e, #e11d48) !important; box-shadow: 0 6px 14px rgba(244,63,94,.35) !important; border-radius: 10px !important; }
+    .pos-btn-return:hover { background: linear-gradient(135deg, #e11d48, #be123c) !important; }
+    .pos-btn-clear {
+        background: rgba(255,255,255,.08); color: #fda4af; border: 1px solid rgba(244,63,94,.45);
+        border-radius: 10px; font-size: 11px; font-weight: 700; padding: .3rem .6rem;
+    }
+    .pos-btn-clear:hover { background: rgba(244,63,94,.2); color: #fff; }
+    .pos-qty-btn {
+        width: 2rem; height: 2rem; border-radius: 9999px; font-size: 15px; font-weight: 800; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease; cursor: pointer;
+    }
+    .pos-qty-btn:active { transform: scale(.88); }
+    .pos-qty-minus { background: #fff1f2; color: #e11d48; border: 1.5px solid #fecdd3; }
+    .pos-qty-minus:hover { background: #ffe4e6; border-color: #fda4af; }
+    .pos-qty-plus { background: #ecfdf5; color: #059669; border: 1.5px solid #a7e8cd; }
+    .pos-qty-plus:hover { background: #d1fae5; border-color: #6ee7b7; }
+    .pos-add-pill {
+        display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+        background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+        font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;
+        box-shadow: 0 5px 12px rgba(16,185,129,.3); transition: all .15s ease;
+    }
+    .group:hover .pos-add-pill { box-shadow: 0 8px 16px rgba(16,185,129,.42); transform: translateY(-1px); }
+    .pos-chip-btn {
+        border-radius: 9999px; font-weight: 700; transition: all .15s ease; cursor: pointer;
+    }
+    .pos-chip-btn:active { transform: scale(.94); }
+    .pos-quick {
+        flex: 1; padding: .55rem 0; border-radius: 10px; font-size: 13px; font-weight: 800;
+        background: #ecfdf5; color: #047857; border: 1.5px solid #a7e8cd; transition: all .15s ease; cursor: pointer;
+    }
+    .pos-quick:hover { background: #d1fae5; border-color: #10b981; }
+    .pos-quick:active { transform: scale(.95); }
+    .pos-pay-btn {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        box-shadow: 0 12px 26px rgba(16,185,129,.4) !important; border-radius: 14px !important; font-size: 16px !important;
+    }
+    .pos-pay-btn:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; transform: translateY(-1px); }
+    .pos-card { border-radius: 14px !important; }
+    .pos-card:hover { border-color: #6ee7b7 !important; box-shadow: 0 12px 24px rgba(11,31,58,.12) !important; }
+    .pos-search-add { background: linear-gradient(135deg,#10b981,#059669) !important; font-weight: 700; box-shadow: 0 4px 10px rgba(16,185,129,.3); }
+    .pos-search-add:hover { background: linear-gradient(135deg,#059669,#047857) !important; }
+</style>
+
+<div class="flex gap-5 p-5 h-screen" style="background: #F6F8FB;" x-data="pos()" x-init="init">
 
     <!-- LEFT PANEL -->
     <div class="w-2/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
 
         <!-- Header - Current Order with Actions -->
-        <div class="bg-gradient-to-r from-blue-50 to-white px-4 py-2.5 border-b border-blue-100 flex items-center justify-between">
+        <div class="pos-panel-head px-4 py-2.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="bg-blue-100 rounded-full p-1 border border-blue-200">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="rounded-full p-1" style="background: rgba(16,185,129,.22); border: 1px solid rgba(16,185,129,.45);">
+                    <svg class="w-4 h-4" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6M17 13l1.5 6M9 21h6"></path>
                     </svg>
                 </div>
-                <h2 class="text-gray-900 font-semibold text-sm">Current Order</h2>
+                <h2 class="text-white font-semibold text-sm">Current Order</h2>
             </div>
             <div class="flex items-center gap-2">
-                <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-blue-200" x-text="items + ' items'"></span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);" x-text="items + ' items'"></span>
+                <button type="button" x-show="cart.length > 0" x-cloak
+                    @click="if (confirm('Clear the whole cart?')) { cart = []; }"
+                    class="pos-btn pos-btn-clear flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Clear
+                </button>
                 <a href="{{ route('sale-returns.create') }}"
-                    class="group flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-rose-600 to-red-600 text-white rounded-lg text-[11px] font-semibold shadow-md hover:shadow-lg hover:from-rose-700 hover:to-red-700 transition-all duration-200 hover:scale-105">
+                    class="pos-btn pos-btn-return group flex items-center gap-1.5 px-2.5 py-1 text-white text-[11px] font-semibold transition-all duration-200 hover:scale-105">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                     </svg>
@@ -40,7 +116,7 @@
 
                 <div class="flex-1 relative" id="customerDropdown">
                     <button type="button" onclick="toggleCustomerDropdown()" id="customerTrigger"
-                        class="w-full flex items-center justify-between border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-sm text-left focus:ring-2 focus:ring-blue-400 focus:border-transparent">
+                        class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-3 py-2 bg-white text-sm text-left shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition">
                         <span id="customerLabel" class="text-gray-400">Walk-In Customer</span>
                         <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" id="customerChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -98,7 +174,7 @@
                     @focus="if(searchResults.length > 0) showSearchDropdown = true"
                     type="text"
                     placeholder="Scan or search barcode..."
-                    class="w-full pl-8 pr-3 py-1.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent text-sm text-gray-900 placeholder:text-gray-400">
+                    class="w-full pl-8 pr-3 py-2 bg-white border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent text-sm text-gray-900 placeholder:text-gray-400">
 
                 <!-- Search Results Dropdown -->
                 <div x-show="searchResults.length > 0 && showSearchDropdown"
@@ -108,17 +184,17 @@
                     class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-60 overflow-y-auto">
                     <template x-for="product in searchResults" :key="product.id">
                         <div @click="selectSearchResult(product)"
-                            class="flex items-center gap-3 px-4 py-2 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition">
+                            class="flex items-center gap-3 px-4 py-2 hover:bg-emerald-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition">
                             <img :src="product.image" class="w-10 h-10 rounded-lg object-cover bg-gray-100">
                             <div class="flex-1">
                                 <p class="font-medium text-gray-900 text-sm" x-text="product.name"></p>
                                 <p class="text-xs text-gray-500" x-text="'Barcode: ' + product.barcode + ' | Stock: ' + product.current_stock"></p>
                             </div>
                             <div class="text-right">
-                                <p class="font-bold text-amber-600 text-sm" x-text="'Rs ' + product.price"></p>
+                                <p class="font-extrabold text-sm" style="color: #059669;" x-text="'Rs ' + product.price"></p>
                                 <button @click.stop="addProduct(product.id, product.name, product.price, product.image, product.current_stock)"
-                                    class="text-xs bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded-full transition">
-                                    Add
+                                    class="pos-search-add text-xs text-white px-3 py-1.5 rounded-full transition">
+                                    + Add
                                 </button>
                             </div>
                         </div>
@@ -138,12 +214,12 @@
                             <p class="text-xs text-gray-500" x-text="'Rs ' + item.price.toLocaleString()"></p>
                         </div>
                         <div class="flex items-center gap-1">
-                            <button @click="updateQty(item.id, item.qty - 1)" class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-200 transition text-xs font-bold text-gray-700">-</button>
-                            <span class="w-8 text-center font-medium text-sm text-gray-900" x-text="item.qty"></span>
-                            <button @click="updateQty(item.id, item.qty + 1)" class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-200 transition text-xs font-bold text-gray-700">+</button>
+                            <button @click="updateQty(item.id, item.qty - 1)" class="pos-qty-btn pos-qty-minus">−</button>
+                            <span class="w-8 text-center font-bold text-sm" style="color: #0B1F3A;" x-text="item.qty"></span>
+                            <button @click="updateQty(item.id, item.qty + 1)" class="pos-qty-btn pos-qty-plus">+</button>
                         </div>
                         <div class="text-right min-w-[65px]">
-                            <p class="font-bold text-blue-600 text-sm" x-text="'Rs ' + (item.qty * item.price).toLocaleString()"></p>
+                            <p class="font-bold text-sm" style="color: #059669;" x-text="'Rs ' + (item.qty * item.price).toLocaleString()"></p>
                         </div>
                         <button @click="remove(index)" class="text-red-500 hover:text-red-600 transition flex-shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,16 +241,16 @@
         <!-- Totals & Action Buttons -->
         <div class="border-t border-gray-200 p-3 bg-white">
             <!-- Total -->
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-gray-700 font-semibold text-sm">Total Amount</span>
-                <span class="text-xl font-bold text-blue-600" x-text="'Rs ' + total.toLocaleString()"></span>
+            <div class="flex justify-between items-center mb-3 px-1">
+                <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Amount</span>
+                <span class="text-2xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
             </div>
 
             <!-- Action Buttons -->
             <div class="flex gap-2">
                 <!-- Draft Button -->
                 <button @click="saveDraft()"
-                    class="flex-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white py-2 px-2 rounded-lg font-semibold transition flex items-center justify-center gap-2 text-sm shadow-md hover:shadow-lg">
+                    class="pos-btn pos-btn-draft flex-1 text-white py-2 px-2 font-semibold flex items-center justify-center gap-2 text-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                     </svg>
@@ -189,7 +265,7 @@
 
                 <!-- Cash Button -->
                 <button @click="processCashPayment()"
-                    class="flex-1 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white py-2 px-2 rounded-lg font-semibold transition flex items-center justify-center gap-2 text-sm shadow-md hover:shadow-lg">
+                    class="pos-btn pos-btn-cash flex-1 text-white py-2 px-2 font-semibold flex items-center justify-center gap-2 text-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
@@ -204,7 +280,7 @@
 
                 <!-- Complete Order Button -->
                 <button @click="completeOrder"
-                    class="flex-1 bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 text-white py-2 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 shadow-md hover:shadow-lg border border-slate-600">
+                    class="pos-btn pos-btn-complete flex-1 text-white py-2 font-bold flex items-center justify-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
@@ -227,32 +303,32 @@
     <div class="w-3/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
 
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-50 to-white px-5 py-3 flex justify-between items-center border-b border-blue-100">
-            <h2 class="text-gray-900 font-bold text-base flex items-center gap-2">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="pos-panel-head px-5 py-3 flex justify-between items-center">
+            <h2 class="text-white font-bold text-base flex items-center gap-2">
+                <svg class="w-5 h-5" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                 </svg>
                 Products Catalog
             </h2>
             <div class="flex items-center gap-2">
                 <a href="{{ route('pos.history') }}"
-                    class="text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-3 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    class="pos-chip-btn flex items-center gap-1.5 px-3 py-1.5 text-xs" style="background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.3);">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
                     </svg>
                     Transactions
                 </a>
                 <a href="{{ route('pos.drafts') }}"
-                    class="text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-100 px-3 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    class="pos-chip-btn flex items-center gap-1.5 px-3 py-1.5 text-xs" style="background: rgba(245,158,11,.18); color: #fcd34d; border: 1px solid rgba(245,158,11,.45);">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                     </svg>
                     Drafts
                 </a>
-                <span class="text-blue-700 text-[10px] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);">
                     {{ $products->count() }} Items
                 </span>
-                <span class="text-blue-700 text-[10px] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full font-semibold">Click to add</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: rgba(255,255,255,.1); color: #dbe7f3; border: 1px solid rgba(255,255,255,.25);">Click to add</span>
             </div>
         </div>
 
@@ -260,7 +336,7 @@
         <div class="p-3 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3">
             <div class="flex-1 relative" id="categoryDropdown">
                 <button type="button" onclick="toggleCategoryDropdown()" id="categoryTrigger"
-                    class="w-full flex items-center justify-between border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-sm text-left focus:ring-2 focus:ring-amber-400 focus:border-transparent">
+                    class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2 bg-white text-sm font-semibold text-left shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition">
                     <span id="categoryLabel" class="text-gray-900">
                         @php
                             $selectedCategoryName = 'All Categories';
@@ -283,15 +359,15 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
                             <input type="text" id="categorySearch" placeholder="Search category..." autocomplete="off"
-                                class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-amber-400 focus:border-transparent placeholder:text-gray-400">
+                                class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-400">
                         </div>
                     </div>
                     <ul id="categoryList" class="max-h-56 overflow-y-auto py-1">
-                        <li data-id="" data-name="All Categories" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-amber-50 transition">
+                        <li data-id="" data-name="All Categories" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition">
                             All Categories
                         </li>
                         @foreach($categories as $category)
-                        <li data-id="{{ $category->id }}" data-name="{{ $category->name }}" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-amber-50 transition {{ request('category_id') == $category->id ? 'bg-amber-50 font-semibold' : '' }}">
+                        <li data-id="{{ $category->id }}" data-name="{{ $category->name }}" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition {{ request('category_id') == $category->id ? 'bg-emerald-50 font-semibold' : '' }}">
                             {{ $category->name }}
                         </li>
                         @endforeach
@@ -309,7 +385,7 @@
             <div class="grid grid-cols-3 gap-3">
                 @foreach($products as $product)
                 <div @click="addProduct({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/'.$product->image) : '' }}', {{ $product->stock->current_stock ?? 0 }})"
-                    class="group bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg hover:border-blue-200 hover:-translate-y-1 transition-all duration-200 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'opacity-60' : '' }}">
+                    class="group pos-card bg-white border border-gray-200 overflow-hidden cursor-pointer hover:-translate-y-1 transition-all duration-200 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'opacity-60' : '' }}">
 
                     <div class="h-24 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
                         @if($product->image && file_exists(storage_path('app/public/'.$product->image)))
@@ -330,15 +406,16 @@
                     </div>
 
                     <div class="p-2.5">
-                        <h3 class="font-semibold text-gray-900 text-xs line-clamp-1 group-hover:text-blue-600 transition-colors">{{ $product->name }}</h3>
+                        <h3 class="font-semibold text-gray-900 text-xs line-clamp-1 group-hover:text-emerald-700 transition-colors">{{ $product->name }}</h3>
                         <p class="text-[10px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
                         <div class="flex items-center justify-between mt-1">
-                            <span class="text-sm font-bold text-amber-600">Rs {{ number_format($product->price) }}</span>
+                            <span class="text-sm font-extrabold" style="color: #059669;">Rs {{ number_format($product->price) }}</span>
                             <span class="text-[9px] {{ ($product->stock->current_stock ?? 0) <= 0 ? 'text-red-600' : 'text-emerald-600' }} font-semibold">
                                 <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'bg-red-500' : 'bg-emerald-500' }}"></span>
                                 {{ $product->stock->current_stock ?? 0 }}
                             </span>
                         </div>
+                        <span class="pos-add-pill">+ Add</span>
                     </div>
                 </div>
                 @endforeach
@@ -351,39 +428,47 @@
 <div id="paymentModal"
     class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-200">
-        <div class="bg-gradient-to-r from-blue-50 to-white px-6 py-4 border-b border-blue-100">
+        <div class="pos-panel-head px-6 py-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-gray-900 font-bold text-lg">💵 Cash Payment</h3>
-                    <p class="text-blue-600 text-xs font-medium">Enter the amount received from customer</p>
+                    <h3 class="text-white font-bold text-lg">💵 Cash Payment</h3>
+                    <p class="text-xs font-medium" style="color: #7dd3b8;">Enter the amount received from customer</p>
                 </div>
-                <button onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-700 transition text-2xl">✕</button>
+                <button onclick="closePaymentModal()" class="transition text-2xl" style="color: rgba(255,255,255,.65);">✕</button>
             </div>
         </div>
 
         <div class="p-6">
-            <div class="bg-blue-50/60 rounded-xl p-4 mb-6 border border-blue-100">
+            <div class="rounded-xl p-4 mb-6" style="background: linear-gradient(135deg,#ecfdf5,#f0fdf9); border: 1.5px solid #a7e8cd;">
                 <div class="flex justify-between items-center">
-                    <span class="text-gray-700 font-medium">Total Amount</span>
-                    <span class="text-2xl font-bold text-gray-900" id="modalTotal">Rs 0</span>
+                    <span class="font-medium" style="color: #0B1F3A;">Total Amount</span>
+                    <span class="text-2xl font-extrabold" style="color: #059669;" id="modalTotal">Rs 0</span>
                 </div>
                 <div class="flex justify-between items-center mt-2" id="remainingBalanceRow">
-                    <span class="text-gray-700 font-medium">Remaining</span>
+                    <span class="font-medium" style="color: #0B1F3A;">Remaining</span>
                     <span class="text-xl font-bold text-red-500" id="modalRemaining">Rs 0</span>
                 </div>
             </div>
 
-            <div class="mb-6">
+            <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Amount Received</label>
                 <div class="relative">
-                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-bold text-xl">Rs</span>
+                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 font-bold text-xl" style="color: #059669;">Rs</span>
                     <input type="number" id="cashReceivedInput"
                         min="0"
                         step="100"
-                        class="w-full pl-14 pr-4 py-4 text-2xl font-bold border-2 border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-transparent placeholder:text-gray-300"
+                        class="w-full pl-14 pr-4 py-4 text-2xl font-bold border-2 border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300"
                         placeholder="0.00">
                 </div>
                 <div class="mt-2 text-xs text-gray-500">Minimum: Rs 0 | Maximum: Unlimited</div>
+            </div>
+
+            <!-- Quick cash chips -->
+            <div class="flex gap-2 mb-6">
+                <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
             </div>
 
             <div class="space-y-3 mb-6" id="calculationResults">
@@ -401,8 +486,8 @@
             </div>
 
             <div class="flex gap-3">
-                <button onclick="closePaymentModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 transition font-medium text-gray-700">Cancel</button>
-                <button onclick="processPayment()" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 rounded-xl font-bold transition shadow-lg hover:shadow-xl">
+                <button onclick="closePaymentModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 transition font-semibold text-gray-700">Cancel</button>
+                <button onclick="processPayment()" class="pos-btn pos-pay-btn flex-1 text-white py-3 font-bold transition">
                     ✅ Pay Now
                 </button>
             </div>
@@ -410,10 +495,23 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{{-- Alpine comes from the Vite bundle; SweetAlert2 is vendored locally. --}}
+<script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
 <script>
+    // ✅ Quick cash chips (payment modal): set amount + trigger existing calculation
+    function posQuickCash(amount) {
+        const input = document.getElementById('cashReceivedInput');
+        if (!input) return;
+        if (amount === 'exact') {
+            input.value = posTotal;
+        } else {
+            input.value = (parseFloat(input.value) || 0) + amount;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+    }
+
     // ✅ Global variables
     let posCart = [];
     let posTotal = 0;

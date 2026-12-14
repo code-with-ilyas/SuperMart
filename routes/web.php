@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MartRecordController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\DashboardReportController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
@@ -89,12 +90,14 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'tenant.active'])->group(function () {
 
     // Dashboard & Analytics
-    Route::get('/dashboard', [DashboardReportController::class, 'dashboard'])->name('dashboard');
-    Route::get('/expense-report', [DashboardReportController::class, 'expenseReport'])->name('expense.report');
-    Route::get('/profit-report', [DashboardReportController::class, 'profitReport'])->name('profit.report');
+    Route::get('/dashboard', [DashboardReportController::class, 'dashboard'])->middleware('permission:dashboard')->name('dashboard');
+    Route::middleware('permission:reports')->group(function () {
+        Route::get('/expense-report', [DashboardReportController::class, 'expenseReport'])->name('expense.report');
+        Route::get('/profit-report', [DashboardReportController::class, 'profitReport'])->name('profit.report');
+    });
 
     // Point of Sale (Admin & Cashier)
-    Route::middleware('tenant.active:pos')->group(function () {
+    Route::middleware(['tenant.active:pos', 'permission:pos'])->group(function () {
         Route::get('/pos', [POSController::class, 'index'])->name('pos.index');
         Route::post('/pos', [POSController::class, 'store'])->name('pos.store');
         Route::post('/pos/store', [POSController::class, 'store'])->name('pos.store.legacy');
@@ -110,26 +113,36 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         Route::get('/pos/drafts', [POSController::class, 'drafts'])->name('pos.drafts');
     });
 
-    // Customers (Admin & Cashier)
-    Route::middleware('tenant.active:customers')->group(function () {
+    // Customers & Ledger (Baqaya)
+    Route::middleware(['tenant.active:customers', 'permission:customers'])->group(function () {
+        Route::get('customers/{customer}/ledger', [CustomerLedgerController::class, 'ledger'])->name('customers.ledger');
+        Route::get('customers/{customer}/ledger/print', [CustomerLedgerController::class, 'ledgerPrint'])->name('customers.ledger.print');
+        Route::post('customers/{customer}/payments', [CustomerLedgerController::class, 'storePayment'])->name('customers.payments.store');
         Route::resource('customers', CustomerController::class);
     });
 
     // Client Branch Creation (enforces Single vs Multi-Branch limit)
     Route::post('/branches', [BranchController::class, 'storeForCurrentTenant'])
-        ->middleware(['admin', 'station.access:create'])
+        ->middleware(['admin', 'permission:settings', 'station.access:create'])
         ->name('client.branches.store');
 
-    // Admin-Only Client ERP Modules
-    Route::middleware('admin')->group(function () {
+    // Role-Permission Guarded Client ERP Modules
+    // (tenant module must be enabled AND the user's role must grant it)
+    Route::group([], function () {
 
-        // Staff & Branches Management
-        Route::get('/team', [TeamController::class, 'index'])->name('team.index');
-        Route::post('/team/users', [TeamController::class, 'storeUser'])->name('team.users.store');
-        Route::delete('/team/users/{user}', [TeamController::class, 'destroyUser'])->name('team.users.destroy');
+        // Staff, Roles & Branches Management
+        Route::middleware('permission:team')->group(function () {
+            Route::get('/team', [TeamController::class, 'index'])->name('team.index');
+            Route::post('/team/users', [TeamController::class, 'storeUser'])->name('team.users.store');
+            Route::patch('/team/users/{user}', [TeamController::class, 'updateUser'])->name('team.users.update');
+            Route::delete('/team/users/{user}', [TeamController::class, 'destroyUser'])->name('team.users.destroy');
+            Route::post('/team/roles', [TeamController::class, 'storeRole'])->name('team.roles.store');
+            Route::patch('/team/roles/{role}', [TeamController::class, 'updateRole'])->name('team.roles.update');
+            Route::delete('/team/roles/{role}', [TeamController::class, 'destroyRole'])->name('team.roles.destroy');
+        });
 
         // Product Management
-        Route::middleware('tenant.active:products')->group(function () {
+        Route::middleware(['tenant.active:products', 'permission:products'])->group(function () {
             Route::resource('product-categories', ProductCategoryController::class);
             Route::resource('product-units', ProductUnitController::class);
             Route::get('products/lookup', [ProductController::class, 'lookupByBarcode'])->name('products.lookup');
@@ -137,18 +150,18 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Stock Management
-        Route::middleware('tenant.active:stocks')->group(function () {
+        Route::middleware(['tenant.active:stocks', 'permission:stocks'])->group(function () {
             Route::get('stocks/lookup', [StockController::class, 'lookupByBarcode'])->name('stocks.lookup');
             Route::resource('stocks', StockController::class);
         });
 
         // Suppliers
-        Route::middleware('tenant.active:suppliers')->group(function () {
+        Route::middleware(['tenant.active:suppliers', 'permission:suppliers'])->group(function () {
             Route::resource('suppliers', SupplierController::class);
         });
 
         // Supplier Purchases
-        Route::middleware('tenant.active:supplier_purchases')->group(function () {
+        Route::middleware(['tenant.active:supplier_purchases', 'permission:purchases'])->group(function () {
             Route::get('supplier-purchases/lookup', [SupplierPurchaseController::class, 'lookupByBarcode'])->name('supplier-purchases.lookup');
             Route::post('supplier-purchases/quick-product', [SupplierPurchaseController::class, 'storeQuickProduct'])->name('supplier-purchases.quick-product');
             Route::resource('supplier-purchases', SupplierPurchaseController::class);
@@ -163,7 +176,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Sale Returns (fixed route order: static routes before /{id})
-        Route::middleware('tenant.active:sale_returns')->prefix('sale-returns')->name('sale-returns.')->group(function () {
+        Route::middleware(['tenant.active:sale_returns', 'permission:pos'])->prefix('sale-returns')->name('sale-returns.')->group(function () {
             Route::get('/', [SaleReturnController::class, 'index'])->name('index');
             Route::get('/create', [SaleReturnController::class, 'create'])->name('create');
             Route::post('/', [SaleReturnController::class, 'store'])->name('store');
@@ -175,14 +188,14 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Mart POS Records
-        Route::middleware('tenant.active:mart_records')->group(function () {
+        Route::middleware(['tenant.active:mart_records', 'permission:reports'])->group(function () {
             Route::get('mart-records/pdf', [MartRecordController::class, 'pdf'])->name('mart-records.pdf');
             Route::get('mart-records/print', [MartRecordController::class, 'print'])->name('mart-records.print');
             Route::resource('mart-records', MartRecordController::class);
         });
 
         // Stock Reports
-        Route::middleware('tenant.active:stock_reports')->group(function () {
+        Route::middleware(['tenant.active:stock_reports', 'permission:reports'])->group(function () {
             Route::get('stock-reports', [StockReportController::class, 'index'])->name('stock-reports.index');
             Route::get('stock-reports/create', [StockReportController::class, 'create'])->name('stock-reports.create');
             Route::post('stock-reports', [StockReportController::class, 'store'])->name('stock-reports.store');
@@ -194,7 +207,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Reports
-        Route::middleware('tenant.active:reports')->prefix('reports')->group(function () {
+        Route::middleware(['tenant.active:reports', 'permission:reports'])->prefix('reports')->group(function () {
             Route::get('/sales', [ReportController::class, 'sales'])->name('reports.sales');
             Route::get('/stock', [ReportController::class, 'stock'])->name('reports.stock');
             Route::get('/expenses', [ExpenseReportController::class, 'index'])->name('reports.expenses');
@@ -204,7 +217,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Short Expiry Tracking
-        Route::middleware('tenant.active:short_expiry')->group(function () {
+        Route::middleware(['tenant.active:short_expiry', 'permission:stocks'])->group(function () {
             Route::prefix('short-expiry')->name('short-expiry.')->group(function () {
                 Route::get('/', [ShortExpiryController::class, 'index'])->name('index');
                 Route::get('/pdf', [ShortExpiryController::class, 'pdf'])->name('pdf');
@@ -219,13 +232,13 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Expenses
-        Route::middleware('tenant.active:expenses')->group(function () {
+        Route::middleware(['tenant.active:expenses', 'permission:expenses'])->group(function () {
             Route::resource('expense-categories', ExpenseCategoryController::class);
             Route::resource('expenses', ExpenseController::class)->except(['show']);
         });
 
         // Recurring Expenses
-        Route::middleware('tenant.active:recurring_expenses')->prefix('recurring-expenses')->group(function () {
+        Route::middleware(['tenant.active:recurring_expenses', 'permission:expenses'])->prefix('recurring-expenses')->group(function () {
             Route::resource('/', RecurringExpenseController::class)
                 ->names([
                     'index'   => 'recurring-expenses.index',
@@ -238,7 +251,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         });
 
         // Stock Outs
-        Route::middleware('tenant.active:stock_outs')->prefix('stock-outs')->name('stock_outs.')->group(function () {
+        Route::middleware(['tenant.active:stock_outs', 'permission:stocks'])->prefix('stock-outs')->name('stock_outs.')->group(function () {
             Route::get('/', [StockOutController::class, 'index'])->name('index');
             Route::get('/lookup', [StockOutController::class, 'lookupByBarcode'])->name('lookup');
             Route::get('/create', [StockOutController::class, 'create'])->name('create');
@@ -251,7 +264,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
         // Inventory Management
         Route::prefix('inventory')->group(function () {
-            Route::middleware('tenant.active:stock_adjustments')->group(function () {
+            Route::middleware(['tenant.active:stock_adjustments', 'permission:stocks'])->group(function () {
                 Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])->name('stock_adjustments.index');
                 Route::get('/stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('stock_adjustments.create');
                 Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock_adjustments.store');
@@ -261,11 +274,11 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
                 Route::delete('/stock-adjustments/{stockAdjustment}', [StockAdjustmentController::class, 'destroy'])->name('stock_adjustments.destroy');
             });
 
-            Route::middleware('tenant.active:low_stock')->get('/low-stock', [LowStockController::class, 'index'])->name('low_stock.index');
+            Route::middleware(['tenant.active:low_stock', 'permission:stocks'])->get('/low-stock', [LowStockController::class, 'index'])->name('low_stock.index');
         });
 
         // Trading Report
-        Route::middleware('tenant.active:trading_report')->group(function () {
+        Route::middleware(['tenant.active:trading_report', 'permission:reports'])->group(function () {
             Route::get('/trading-report', [TradingReportController::class, 'index'])->name('trading-report');
             Route::get('/trading-report/pdf', [TradingReportController::class, 'pdf'])->name('trading-report.pdf');
             Route::get('/trading-report/print', [TradingReportController::class, 'print'])->name('trading-report.print');
