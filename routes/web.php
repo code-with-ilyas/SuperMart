@@ -115,6 +115,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
     // Customers & Ledger (Baqaya)
     Route::middleware(['tenant.active:customers', 'permission:customers'])->group(function () {
+        Route::get('customer-ledger', [CustomerLedgerController::class, 'index'])->name('customer-ledger.index');
         Route::get('customers/{customer}/ledger', [CustomerLedgerController::class, 'ledger'])->name('customers.ledger');
         Route::get('customers/{customer}/ledger/print', [CustomerLedgerController::class, 'ledgerPrint'])->name('customers.ledger.print');
         Route::post('customers/{customer}/payments', [CustomerLedgerController::class, 'storePayment'])->name('customers.payments.store');
