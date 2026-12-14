@@ -199,17 +199,62 @@ class SiteSetting extends Model
 
         $name   = trim((string) ($all['brand_name'] ?? 'ICC 2'));
         $accent = trim((string) ($all['brand_accent'] ?? ''));
-        $fullName = $accent !== '' ? "{$name} {$accent}" : $name;
         $tagline  = trim((string) ($all['brand_tagline'] ?? ''));
 
         $logoRel = trim((string) ($all['brand_logo'] ?? ''));
         $favRel  = trim((string) ($all['brand_favicon'] ?? ''));
 
+        $phone   = trim((string) ($all['support_phone'] ?? ''));
+        $email   = trim((string) ($all['support_email'] ?? ''));
+        $address = trim((string) ($all['support_address'] ?? ''));
+
+        // A known tenant must always be branded with its OWN account identity.
+        // Never leak the global/default brand (e.g. "ICC 2") or global contact
+        // details into a tenant workspace or its print pages.
+        if ($tenantId) {
+            $tenant = Tenant::find($tenantId);
+            $rows = Schema::hasTable('site_settings')
+                ? self::query()->where('tenant_id', $tenantId)->pluck('value', 'key')->all()
+                : [];
+
+            $rowValue = function (string $key) use ($rows): ?string {
+                if (! array_key_exists($key, $rows)) {
+                    return null;
+                }
+
+                return $rows[$key] === self::HIDE_FLAG ? '' : trim((string) ($rows[$key] ?? ''));
+            };
+
+            $tenantBrandName = $rowValue('brand_name');
+            $name = ($tenantBrandName !== null && $tenantBrandName !== '')
+                ? $tenantBrandName
+                : trim((string) ($tenant?->name ?? $name));
+
+            // Only a tenant-level accent may extend the tenant's own name.
+            $accent = $rowValue('brand_accent') ?? '';
+
+            $logoRel = $rowValue('brand_logo') ?? '';
+            $favRel  = $rowValue('brand_favicon') ?? '';
+
+            $tenantPhone = $rowValue('support_phone');
+            $phone = ($tenantPhone !== null && $tenantPhone !== '')
+                ? $tenantPhone
+                : trim((string) ($tenant?->phone ?? ''));
+
+            $tenantEmail = $rowValue('support_email');
+            $email = ($tenantEmail !== null && $tenantEmail !== '')
+                ? $tenantEmail
+                : trim((string) ($tenant?->email ?? ''));
+
+            $address = $rowValue('support_address') ?? '';
+        }
+
+        $fullName = $accent !== '' ? "{$name} {$accent}" : $name;
+
         $logoPath = ($logoRel !== '' && file_exists(public_path($logoRel))) ? public_path($logoRel) : null;
         $logoUrl  = $logoRel !== '' ? asset($logoRel) : null;
         $favUrl   = $favRel !== '' ? asset($favRel) : null;
 
-        $phone = trim((string) ($all['support_phone'] ?? ''));
         $phoneDigits = preg_replace('/\D+/', '', $phone) ?: '';
 
         $words = preg_split('/\s+/', $fullName) ?: ['S'];
@@ -229,8 +274,8 @@ class SiteSetting extends Model
             'favicon_url'   => $favUrl,
             'phone'         => $phone,
             'phone_digits'  => $phoneDigits,
-            'email'         => trim((string) ($all['support_email'] ?? '')),
-            'address'       => trim((string) ($all['support_address'] ?? '')),
+            'email'         => $email,
+            'address'       => $address,
             'footer_title'  => $fullName . ' POS',
         ];
     }

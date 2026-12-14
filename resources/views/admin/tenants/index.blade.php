@@ -186,6 +186,14 @@
                         <label class="form-label fw-semibold small">Owner Photo</label>
                         <input type="file" name="owner_photo" accept=".jpg,.jpeg,.png,.webp" class="form-control">
                     </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold small">Shop Address (prints par aayega)</label>
+                        <input type="text" name="address" value="{{ old('address') }}" class="form-control" placeholder="e.g. Main Bazaar Road, Lahore">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Shop Logo (prints par aayega)</label>
+                        <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="form-control">
+                    </div>
                 </div>
             </div>
 
@@ -408,6 +416,58 @@
 
             {{-- Card Body Controls (Spread into Two Full-Width Rows with Primary Checkboxes) --}}
             <div class="card-body p-4">
+
+                {{-- ROW 0: Account Details & Branding (name prints har jagah isi se aata hai) --}}
+                <form method="POST" action="{{ route('admin.tenants.update', $tenant) }}" enctype="multipart/form-data"
+                      class="rounded-4 border overflow-hidden bg-white shadow-sm mb-3">
+                    @csrf
+                    @method('PATCH')
+                    <div class="px-4 py-2 d-flex justify-content-between align-items-center border-bottom" style="background: #F1F5F9;">
+                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0A2540; font-size: 13px;">
+                            <i class="fas fa-store" style="color: #0A2540;"></i> Account Details &amp; Branding
+                        </span>
+                        <span class="text-muted" style="font-size: 11px;">Ye naam poore software aur prints par aayega</span>
+                    </div>
+                    <div class="p-3 px-4">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold text-uppercase mb-1" style="font-size: 10px; color: #64748b;">Company / Mart Name *</label>
+                                <input type="text" name="name" value="{{ $tenant->name }}" required class="form-control form-control-sm" style="border-radius: 8px;">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold text-uppercase mb-1" style="font-size: 10px; color: #64748b;">Owner Name</label>
+                                <input type="text" name="owner_name" value="{{ $tenant->owner_name }}" class="form-control form-control-sm" style="border-radius: 8px;">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold text-uppercase mb-1" style="font-size: 10px; color: #64748b;">Phone / WhatsApp</label>
+                                <input type="text" name="phone" value="{{ $tenant->phone }}" class="form-control form-control-sm" style="border-radius: 8px;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-uppercase mb-1" style="font-size: 10px; color: #64748b;">Shop Address</label>
+                                <input type="text" name="address" value="{{ $tenant->branding['address'] ?? '' }}" class="form-control form-control-sm" style="border-radius: 8px;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-uppercase mb-1" style="font-size: 10px; color: #64748b;">Shop Logo</label>
+                                <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" style="border-radius: 8px;">
+                            </div>
+                            <div class="col-md-4 d-flex align-items-center gap-3">
+                                @if(!empty($tenant->branding['logo']))
+                                    <img src="{{ asset($tenant->branding['logo']) }}" alt="Logo" style="height: 36px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                    <label class="d-flex align-items-center gap-1 mb-0" style="font-size: 12px; cursor: pointer;">
+                                        <input type="checkbox" name="remove_logo" value="1" class="pro-checkbox" style="accent-color: #E11D2E;"> Logo hatayen
+                                    </label>
+                                @else
+                                    <span class="text-muted" style="font-size: 12px;">Logo set nahi hai</span>
+                                @endif
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-sm text-white w-100 fw-semibold py-2" style="background: #0A2540; border-radius: 8px;">
+                                    <i class="fas fa-save me-1"></i> Save Account &amp; Branding
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
 
                 {{-- ROW 1: Access Mode & Branch Limit --}}
                 <form method="POST" action="{{ route('admin.tenants.mode', $tenant) }}"

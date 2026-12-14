@@ -280,15 +280,20 @@
     <div class="receipt">
         <!-- HEADER -->
         <div class="header">
-            @php $brand = \App\Models\SiteSetting::brandContext(); @endphp
+            @php $brand = \App\Models\SiteSetting::brandContext($order->tenant_id ?? null); @endphp
             <div class="store-name">🏪 {{ $brand['full_name'] }}</div>
+            @if(!empty($order->user?->branch?->name))
+                <div class="store-address">{{ $order->user->branch->name }}</div>
+            @endif
             @if(!empty($brand['address']))
                 <div class="store-address"><i>📍</i> {{ $brand['address'] }}</div>
             @endif
             @if(!empty($brand['phone']))
                 <div class="store-address"><i>📞</i> {{ $brand['phone'] }}</div>
             @endif
-            <div class="store-address"><i>✉️</i> {{ $brand['email'] ?: 'info@supermart.com' }}</div>
+            @if(!empty($brand['email']))
+                <div class="store-address"><i>✉️</i> {{ $brand['email'] }}</div>
+            @endif
             <div class="receipt-title">
                 <span>🧾 SALES RECEIPT</span>
             </div>

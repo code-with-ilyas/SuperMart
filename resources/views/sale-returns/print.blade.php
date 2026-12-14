@@ -245,7 +245,7 @@
 
         <!-- FOOTER -->
         <div class="footer">
-            @php $brand = \App\Models\SiteSetting::brandContext(); @endphp
+            @php $brand = \App\Models\SiteSetting::brandContext($return->tenant_id ?? null); @endphp
             <p><strong>🏪 {{ $brand['footer_title'] }}</strong></p>
             <p>{{ now()->format('d-m-Y H:i') }}</p>
             <p style="font-size:10px; color:#999; margin-top:4px;">** Computer generated receipt **</p>

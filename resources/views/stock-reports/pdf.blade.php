@@ -139,7 +139,7 @@
     </table>
 
     <div class="footer">
-        {{ \App\Models\SiteSetting::brandContext()['full_name'] }} • Stock Report #{{ $stockReport->id }}
+        {{ \App\Models\SiteSetting::brandContext($stockReport->tenant_id ?? null)['full_name'] }} • Stock Report #{{ $stockReport->id }}
     </div>
 
 </body>

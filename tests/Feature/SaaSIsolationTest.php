@@ -3,7 +3,12 @@
 use App\Models\Branch;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Hash;
+
+beforeEach(function () {
+    $this->seed(DatabaseSeeder::class);
+});
 
 test('super admin can access admin dashboard and is blocked from client erp', function () {
     $superAdmin = User::where('email', 'net3ilyas@gmail.com')->first();
