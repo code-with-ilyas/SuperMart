@@ -9,7 +9,10 @@ class CustomerController extends Controller
 {
     public function index()
     {
-        $customers = Customer::latest()->get();
+        $customers = Customer::withSum('orders as baqaya_sum', 'remaining_balance')
+            ->latest()
+            ->get();
+
         return view('customers.index', compact('customers'));
     }
 

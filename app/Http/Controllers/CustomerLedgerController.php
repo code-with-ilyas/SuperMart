@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\CustomerPayment;
+use App\Models\Order;
+use App\Models\SiteSetting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class CustomerLedgerController extends Controller
+{
+    /**
+     * Customer ledger (baqaya) page: sales, receipts and running balance.
+     */
+    public function ledger(Customer $customer)
+    {
+        $this->ensureTenantCustomer($customer);
+
+        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver']);
+
+        return view('customers.ledger', [
+            'customer' => $customer,
+            'entries'  => $this->buildEntries($customer),
+            'summary'  => $this->summary($customer),
+        ]);
+    }
+
+    public function ledgerPrint(Customer $customer)
+    {
+        $this->ensureTenantCustomer($customer);
+
+        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver']);
+
+        return view('customers.ledger-print', [
+            'customer' => $customer,
+            'entries'  => $this->buildEntries($customer),
+            'summary'  => $this->summary($customer),
+            'brand'    => SiteSetting::brandContext($customer->tenant_id),
+        ]);
+    }
+
+    /**
+     * Receive a payment against the customer's baqaya and allocate it
+     * FIFO across open orders (oldest first).
+     */
+    public function storePayment(Request $request, Customer $customer): RedirectResponse
+    {
+        $this->ensureTenantCustomer($customer);
+
+        $data = $request->validate([
+            'amount'         => ['required', 'numeric', 'min:0.01'],
+            'payment_method' => ['required', 'in:cash,bank,card,other'],
+            'reference'      => ['nullable', 'string', 'max:100'],
+            'notes'          => ['nullable', 'string', 'max:500'],
+            'paid_at'        => ['nullable', 'date'],
+        ]);
+
+        $amount = round((float) $data['amount'], 2);
+        $baqaya = round($customer->baqayaBalance(), 2);
+
+        if ($baqaya <= 0) {
+            return back()->withErrors(['amount' => 'This customer has no outstanding baqaya.'])->withInput();
+        }
+
+        if ($amount > $baqaya + 0.001) {
+            return back()->withErrors(['amount' => 'Amount exceeds the outstanding baqaya of Rs ' . number_format($baqaya, 2) . '.'])->withInput();
+        }
+
+        $payment = DB::transaction(function () use ($customer, $data, $amount) {
+            $payment = CustomerPayment::create([
+                'tenant_id'      => $customer->tenant_id,
+                'customer_id'    => $customer->id,
+                'amount'         => $amount,
+                'payment_method' => $data['payment_method'],
+                'reference'      => $data['reference'] ?? null,
+                'notes'          => $data['notes'] ?? null,
+                'received_by'    => auth()->id(),
+                'paid_at'        => $data['paid_at'] ?? now(),
+            ]);
+
+            $openOrders = Order::where('customer_id', $customer->id)
+                ->where('remaining_balance', '>', 0)
+                ->orderBy('order_date')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            $remaining = $amount;
+            $allocations = [];
+
+            foreach ($openOrders as $order) {
+                if ($remaining <= 0) {
+                    break;
+                }
+
+                $applied = round(min($remaining, (float) $order->remaining_balance), 2);
+
+                $order->paid_amount = round((float) $order->paid_amount + $applied, 2);
+                $order->remaining_balance = round((float) $order->remaining_balance - $applied, 2);
+                $order->save();
+
+                $allocations[] = ['order_id' => $order->id, 'amount' => $applied];
+                $remaining = round($remaining - $applied, 2);
+            }
+
+            $payment->allocations = $allocations;
+            $payment->order_id = count($allocations) === 1 ? $allocations[0]['order_id'] : null;
+            $payment->save();
+
+            return $payment;
+        });
+
+        $newBaqaya = round($customer->fresh()->baqayaBalance(), 2);
+
+        return redirect()
+            ->route('customers.ledger', $customer)
+            ->with('success', 'Payment of Rs ' . number_format($amount, 2) . ' received. Remaining baqaya: Rs ' . number_format($newBaqaya, 2) . '.');
+    }
+
+    protected function ensureTenantCustomer(Customer $customer): void
+    {
+        if ($customer->tenant_id !== auth()->user()->tenant_id) {
+            abort(404);
+        }
+    }
+
+    protected function summary(Customer $customer): array
+    {
+        return [
+            'total_sales'    => $customer->totalSales(),
+            'total_received' => $customer->totalPaid(),
+            'baqaya'         => $customer->baqayaBalance(),
+        ];
+    }
+
+    /**
+     * Chronological ledger rows with a running balance.
+     * Sales add to the balance; money received at sale and later
+     * ledger payments reduce it. The final balance always equals
+     * the sum of orders.remaining_balance.
+     */
+    protected function buildEntries(Customer $customer): array
+    {
+        $events = [];
+
+        foreach ($customer->orders as $order) {
+            $date = $order->order_date ?? $order->created_at;
+            $paidAtSale = $customer->paidAtSaleFor($order);
+
+            $events[] = [
+                'sort'        => $date->timestamp . '-0-' . $order->id,
+                'date'        => $date,
+                'type'        => 'sale',
+                'description' => 'Sale #' . $order->id,
+                'debit'       => (float) $order->total_amount,
+                'credit'      => 0.0,
+                'order'       => $order,
+            ];
+
+            if ($paidAtSale > 0) {
+                $events[] = [
+                    'sort'        => $date->timestamp . '-1-' . $order->id,
+                    'date'        => $date,
+                    'type'        => 'sale_payment',
+                    'description' => 'Received at sale #' . $order->id,
+                    'debit'       => 0.0,
+                    'credit'      => $paidAtSale,
+                    'order'       => $order,
+                ];
+            }
+        }
+
+        foreach ($customer->payments as $payment) {
+            $events[] = [
+                'sort'        => $payment->paid_at->timestamp . '-2-' . $payment->id,
+                'date'        => $payment->paid_at,
+                'type'        => 'payment',
+                'description' => 'Payment received (' . ucfirst($payment->payment_method) . ')'
+                    . ($payment->reference ? ' — ' . $payment->reference : ''),
+                'debit'       => 0.0,
+                'credit'      => (float) $payment->amount,
+                'payment'     => $payment,
+            ];
+        }
+
+        usort($events, fn ($a, $b) => strcmp($a['sort'], $b['sort']));
+
+        $balance = 0.0;
+        foreach ($events as &$event) {
+            $balance = round($balance + $event['debit'] - $event['credit'], 2);
+            $event['balance'] = $balance;
+        }
+
+        return $events;
+    }
+}

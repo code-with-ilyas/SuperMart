@@ -4,129 +4,137 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- ============================================================ -->
-    <!-- DASHBOARD HEADER - CORPORATE NAVY WELCOME BANNER             -->
+    <!-- DASHBOARD HEADER - DEEP NAVY + EMERALD WELCOME BANNER        -->
     <!-- ============================================================ -->
-    <div class="rounded-4 p-4 mb-4 text-white shadow-sm"
-         style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+    <div class="page-hero p-4 mb-4 text-white">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 d-flex align-items-center justify-content-center"
-                     style="width: 52px; height: 52px; background: rgba(0,166,81,0.22); border: 1px solid rgba(0,166,81,0.45); color: #4ade80;">
+                     style="width: 52px; height: 52px; background: linear-gradient(135deg,#10b981,#059669); border: 1px solid rgba(255,255,255,0.25); color: #ffffff; box-shadow: 0 8px 20px rgba(16,185,129,0.4);">
                     <i class="fas fa-chart-line fa-lg"></i>
                 </div>
                 <div>
                     <h1 class="fw-bold mb-1 text-white" style="font-size: 24px;">
                         Welcome back, {{ Auth::user()->name ?? 'Admin' }}
                     </h1>
-                    <p class="mb-0" style="font-size: 13px; color: rgba(255,255,255,0.8);">
+                    <p class="mb-0" style="font-size: 13px; color: rgba(255,255,255,0.82);">
                         Real-time business overview for <strong>{{ \Carbon\Carbon::now()->format('F Y') }}</strong> • {{ \Carbon\Carbon::now()->format('l, d M Y • h:i A') }}
                     </p>
                 </div>
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="badge rounded-pill px-3 py-2" style="background: rgba(0,166,81,0.22); border: 1px solid rgba(0,166,81,0.45); color: #6ee7b7;">
+                <span class="badge rounded-pill px-3 py-2" style="background: rgba(16,185,129,0.22); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7;">
                     ● Live Data
                 </span>
-                <a href="{{ route('pos.index') }}" class="btn btn-sm fw-bold text-white px-3 py-2"
-                   style="background: #00A651; border-radius: 10px;">
+                @if(auth()->user()->hasPermission('customers'))
+                <a href="{{ route('customers.index') }}" class="btn btn-sm fw-bold text-white px-3 py-2"
+                   style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;">
+                    <i class="fas fa-book-open me-1"></i> Customer Baqaya
+                </a>
+                @endif
+                @if(auth()->user()->hasPermission('pos'))
+                <a href="{{ route('pos.index') }}" class="btn btn-sm btn-primary fw-bold px-3 py-2">
                     <i class="fas fa-cash-register me-1"></i> Open POS
                 </a>
+                @endif
             </div>
         </div>
     </div>
 
     <!-- ============================================================ -->
-    <!-- STATS CARDS - MODERN WHITE THEME WITH LIGHT COLOR ACCENTS -->
+    <!-- STATS CARDS - DEEP NAVY + EMERALD DESIGN SYSTEM              -->
     <!-- ============================================================ -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
 
         <!-- Current Month Sales Card -->
-        <div class="group bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl shadow-sm p-6 border border-emerald-100 hover:shadow-lg hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300">
+        <div class="stat-card p-5">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Monthly Sales</h4>
-                <div class="bg-emerald-100 rounded-full p-2 group-hover:bg-emerald-200 transition-colors border border-emerald-200">
-                    <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: #059669;">Monthly Sales</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#10b981,#059669); color: #fff; box-shadow: 0 8px 18px rgba(16,185,129,.35);">
+                    <i class="fas fa-money-bill-wave"></i>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900">RS {{ number_format($currentMonthSales ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold" style="color: #0B1F3A;">RS {{ number_format($currentMonthSales ?? 0, 2) }}</p>
             <p class="text-xs text-gray-500 mt-2 font-medium">{{ Carbon\Carbon::now()->format('F Y') }}</p>
         </div>
 
         <!-- Current Month Purchases Card -->
-        <div class="group bg-gradient-to-br from-white to-cyan-50/40 rounded-2xl shadow-sm p-6 border border-cyan-100 hover:shadow-lg hover:border-cyan-300 hover:-translate-y-1 transition-all duration-300">
+        <div class="stat-card p-5">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-xs font-bold text-cyan-700 uppercase tracking-wider">Monthly Purchases</h4>
-                <div class="bg-cyan-100 rounded-full p-2 group-hover:bg-cyan-200 transition-colors border border-cyan-200">
-                    <svg class="w-5 h-5 text-cyan-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                    </svg>
-                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: #0891b2;">Monthly Purchases</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#06b6d4,#0891b2); color: #fff; box-shadow: 0 8px 18px rgba(6,182,212,.35);">
+                    <i class="fas fa-cart-shopping"></i>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900">RS {{ number_format($currentMonthPurchases ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold" style="color: #0B1F3A;">RS {{ number_format($currentMonthPurchases ?? 0, 2) }}</p>
             <p class="text-xs text-gray-500 mt-2 font-medium">{{ Carbon\Carbon::now()->format('F Y') }}</p>
         </div>
 
         <!-- Current Month Expenses Card -->
-        <div class="group bg-gradient-to-br from-white to-rose-50/40 rounded-2xl shadow-sm p-6 border border-rose-100 hover:shadow-lg hover:border-rose-300 hover:-translate-y-1 transition-all duration-300">
+        <div class="stat-card p-5">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider">Monthly Expenses</h4>
-                <div class="bg-rose-100 rounded-full p-2 group-hover:bg-rose-200 transition-colors border border-rose-200">
-                    <svg class="w-5 h-5 text-rose-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: #e11d48;">Monthly Expenses</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#f43f5e,#e11d48); color: #fff; box-shadow: 0 8px 18px rgba(244,63,94,.35);">
+                    <i class="fas fa-wallet"></i>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900">RS {{ number_format($currentMonthExpenses ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold" style="color: #0B1F3A;">RS {{ number_format($currentMonthExpenses ?? 0, 2) }}</p>
             <p class="text-xs text-gray-500 mt-2 font-medium">{{ Carbon\Carbon::now()->format('F Y') }}</p>
         </div>
 
         <!-- Monthly Profit Card -->
-        <div class="group bg-gradient-to-br from-white to-blue-50/40 rounded-2xl shadow-sm p-6 border border-blue-100 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300">
+        <div class="stat-card p-5">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-xs font-bold text-blue-700 uppercase tracking-wider">Monthly Profit</h4>
-                <div class="bg-blue-100 rounded-full p-2 group-hover:bg-blue-200 transition-colors border border-blue-200">
-                    <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: #2563eb;">Monthly Profit</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#3b82f6,#2563eb); color: #fff; box-shadow: 0 8px 18px rgba(59,130,246,.35);">
+                    <i class="fas fa-chart-line"></i>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900">RS {{ number_format($monthlyProfit ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold" style="color: #0B1F3A;">RS {{ number_format($monthlyProfit ?? 0, 2) }}</p>
             <p class="text-xs text-gray-500 mt-2 font-medium">Sales - (Purchases + Expenses)</p>
         </div>
 
         <!-- Sales Returns Card -->
-        <div class="group bg-gradient-to-br from-white to-orange-50/40 rounded-2xl shadow-sm p-6 border border-orange-100 hover:shadow-lg hover:border-orange-300 hover:-translate-y-1 transition-all duration-300">
+        <div class="stat-card p-5">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-xs font-bold text-orange-700 uppercase tracking-wider">Sales Returns</h4>
-                <div class="bg-orange-100 rounded-full p-2 group-hover:bg-orange-200 transition-colors border border-orange-200">
-                    <svg class="w-5 h-5 text-orange-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
-                </div>
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: #d97706;">Sales Returns</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; box-shadow: 0 8px 18px rgba(245,158,11,.35);">
+                    <i class="fas fa-rotate-left"></i>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900" id="totalReturnsDisplay">RS {{ number_format($totalReturns ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold" style="color: #0B1F3A;" id="totalReturnsDisplay">RS {{ number_format($totalReturns ?? 0, 2) }}</p>
             <p class="text-xs text-gray-500 mt-2 font-medium"><span id="returnCountDisplay">{{ $totalReturnCount ?? 0 }}</span> Returns Processed</p>
         </div>
+
+        <!-- Customer Baqaya Card -->
+        <a href="{{ route('customers.index') }}" class="stat-card p-5 block no-underline" style="{{ ($totalBaqaya ?? 0) > 0 ? 'background: linear-gradient(135deg,#ffffff,#fff1f2); border-color: #fecdd3;' : '' }}">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider" style="color: {{ ($totalBaqaya ?? 0) > 0 ? '#e11d48' : '#059669' }};">Customer Baqaya</h4>
+                <span class="stat-icon" style="background: linear-gradient(135deg,#0B1F3A,#0E2A4A); color: #34d399; box-shadow: 0 8px 18px rgba(11,31,58,.3);">
+                    <i class="fas fa-book-open"></i>
+                </span>
+            </div>
+            <p class="text-2xl font-bold" style="color: {{ ($totalBaqaya ?? 0) > 0 ? '#e11d48' : '#0B1F3A' }};">RS {{ number_format($totalBaqaya ?? 0, 2) }}</p>
+            <p class="text-xs text-gray-500 mt-2 font-medium">{{ $baqayaCustomerCount ?? 0 }} {{ ($baqayaCustomerCount ?? 0) === 1 ? 'customer' : 'customers' }} with pending balance — tap to view ledgers</p>
+        </a>
     </div>
 
     <!-- ============================================================ -->
     <!-- STOCK ALERTS - MODERN WHITE THEME -->
     <!-- ============================================================ -->
-    <div class="bg-white rounded-2xl shadow-sm mb-8 overflow-hidden border border-gray-200">
-        <div class="bg-gradient-to-r from-blue-50 to-white px-6 py-4 border-b border-blue-100">
+    <div class="bg-white shadow-sm mb-8 overflow-hidden border border-gray-200" style="border-radius: 16px;">
+        <div class="px-6 py-4" style="background: linear-gradient(90deg,#0B1F3A,#0E2A4A);">
             <div class="flex items-center justify-between flex-wrap gap-3">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-blue-100 rounded-full p-2 border border-blue-200">
-                        <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="rounded-full p-2" style="background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.45);">
+                        <svg class="w-6 h-6" style="color: #fbbf24;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-900">⚠️ Products Stock Alert</h3>
+                    <h3 class="text-lg font-bold text-white">⚠️ Products Stock Alert</h3>
                 </div>
-                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold border border-blue-200">Total: {{ $stockAlertsPaginated->total() ?? 0 }} Products</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold" style="background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);">Total: {{ $stockAlertsPaginated->total() ?? 0 }} Products</span>
             </div>
         </div>
         <div class="p-6">
@@ -193,18 +201,18 @@
     <!-- ============================================================ -->
     <!-- EXPIRY ALERTS - MODERN WHITE THEME -->
     <!-- ============================================================ -->
-    <div class="bg-white rounded-2xl shadow-sm mb-8 overflow-hidden border border-gray-200">
-        <div class="bg-gradient-to-r from-amber-50 to-white px-6 py-4 border-b border-amber-100">
+    <div class="bg-white shadow-sm mb-8 overflow-hidden border border-gray-200" style="border-radius: 16px;">
+        <div class="px-6 py-4" style="background: linear-gradient(90deg,#0B1F3A,#0E2A4A);">
             <div class="flex items-center justify-between flex-wrap gap-3">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-amber-100 rounded-full p-2 border border-amber-200">
-                        <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="rounded-full p-2" style="background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.45);">
+                        <svg class="w-6 h-6" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-900">📅 Stock Expiry Alert</h3>
+                    <h3 class="text-lg font-bold text-white">📅 Stock Expiry Alert</h3>
                 </div>
-                <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-bold border border-amber-200">Total: {{ $expiryAlertsPaginated->total() ?? 0 }} Products</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold" style="background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45);">Total: {{ $expiryAlertsPaginated->total() ?? 0 }} Products</span>
             </div>
         </div>
         <div class="p-6">

@@ -22,8 +22,11 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {{-- Bootstrap + FontAwesome are vendored locally (public/vendor) so the UI
+         renders identically even when a shop's internet/CDN is unavailable. --}}
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fonts-embedded.css') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -42,21 +45,29 @@
         }
 
         :root {
-            --text-primary: #111827;
-            --text-secondary: #4b5563;
-            --text-muted: #9ca3af;
+            --text-primary: #0f1e33;
+            --text-secondary: #4b5b70;
+            --text-muted: #8fa1b5;
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --accent-soft: #ecfdf5;
             --accent-blue: #2563eb;
             --accent-blue-soft: #eff6ff;
-            --border-color: #e5e7eb;
-            --border-soft: #f3f4f6;
-            --bg-hover: #f9fafb;
+            --navy: #0b1f3a;
+            --navy-2: #0e2a4a;
+            --border-color: #e3ebf2;
+            --border-soft: #eef3f7;
+            --bg-hover: #f4f8fb;
+            --bg-app: #f6f8fb;
+            --card-shadow: 0 6px 24px rgba(11, 31, 58, 0.05);
+            --card-shadow-hover: 0 14px 34px rgba(11, 31, 58, 0.10);
         }
 
         body,
         html {
             margin: 0;
             font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #ffffff;
+            background: var(--bg-app);
             height: 100%;
             color: var(--text-primary);
             -webkit-font-smoothing: antialiased;
@@ -69,11 +80,13 @@
         }
 
         /* ============================================================ */
-        /* SIDEBAR — EXECUTIVE CORPORATE NAVY (#0A2540 -> #123A62)       */
+        /* SIDEBAR — DEEP NAVY + EMERALD (#0B1F3A -> #0E2A4A)           */
         /* ============================================================ */
         .sidebar {
             width: 268px;
-            background: linear-gradient(180deg, #0A2540 0%, #0d2f52 65%, #123A62 100%);
+            background:
+                radial-gradient(120% 60% at 0% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 55%),
+                linear-gradient(180deg, #0B1F3A 0%, #0c2442 55%, #0E2A4A 100%);
             color: #ffffff;
             position: fixed;
             top: 0;
@@ -83,8 +96,8 @@
             flex-direction: column;
             z-index: 1000;
             transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 4px 0 28px rgba(10, 37, 64, 0.16);
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 6px 0 32px rgba(11, 31, 58, 0.22);
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
         }
 
         .sidebar-header {
@@ -122,12 +135,12 @@
         .sidebar-nav::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
 
         .nav-section-label {
-            color: #93c5fd;
+            color: #7dd3b8;
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.6px;
             text-transform: uppercase;
-            padding: 14px 12px 6px 12px;
+            padding: 16px 12px 6px 12px;
             margin-top: 2px;
             position: relative;
         }
@@ -173,34 +186,35 @@
         .sidebar-nav a .nav-label { flex: 1; font-weight: 500; }
 
         .sidebar-nav a .nav-badge {
-            background: rgba(0, 166, 81, 0.22);
+            background: rgba(16, 185, 129, 0.22);
             color: #6ee7b7;
             font-size: 9px;
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 20px;
             letter-spacing: 0.5px;
-            border: 1px solid rgba(0, 166, 81, 0.45);
+            border: 1px solid rgba(16, 185, 129, 0.45);
         }
 
         .sidebar-nav a:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.07);
             color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.07);
+            transform: translateX(2px);
         }
 
-        .sidebar-nav a:hover .nav-icon { color: #4ade80; }
+        .sidebar-nav a:hover .nav-icon { color: #34d399; }
 
         .sidebar-nav a.active {
-            background: linear-gradient(90deg, rgba(0, 166, 81, 0.24) 0%, rgba(0, 166, 81, 0.08) 100%);
+            background: linear-gradient(90deg, #10b981 0%, #0ea271 60%, rgba(16, 185, 129, 0.55) 100%);
             color: #ffffff;
-            border-color: rgba(0, 166, 81, 0.38);
-            box-shadow: inset 3px 0 0 #00A651, 0 4px 12px rgba(0, 0, 0, 0.14);
+            border-color: rgba(16, 185, 129, 0.55);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
             font-weight: 600;
         }
 
-        .sidebar-nav a.active .nav-icon { color: #4ade80; }
-        .sidebar-nav a.active .nav-badge { background: #00A651; color: #ffffff; border-color: #00A651; }
+        .sidebar-nav a.active .nav-icon { color: #ffffff; }
+        .sidebar-nav a.active .nav-badge { background: rgba(255,255,255,0.22); color: #ffffff; border-color: rgba(255,255,255,0.35); }
 
         .dropdown-btn {
             display: flex;
@@ -233,7 +247,7 @@
         }
 
         .dropdown-btn:hover .dropdown-icon,
-        .dropdown-btn.dropdown-open .dropdown-icon { color: #4ade80; }
+        .dropdown-btn.dropdown-open .dropdown-icon { color: #34d399; }
 
         .dropdown-content {
             display: none;
@@ -262,12 +276,12 @@
         }
 
         .dropdown-content a .sub-icon { font-size: 12px; width: 18px; text-align: center; flex-shrink: 0; opacity: 0.75; }
-        .dropdown-content a:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .dropdown-content a:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; transform: translateX(2px); }
         .dropdown-content a.active {
-            background: rgba(0, 166, 81, 0.20);
+            background: linear-gradient(90deg, #10b981 0%, rgba(16, 185, 129, 0.55) 100%);
             color: #ffffff;
-            border-color: rgba(0, 166, 81, 0.35);
-            box-shadow: inset 2px 0 0 #00A651;
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.30);
             font-weight: 600;
         }
 
@@ -329,11 +343,153 @@
         .main-content {
             flex: 1;
             margin-left: 268px;
-            padding: 28px 32px 32px 32px;
-            background: #ffffff;
+            padding: 24px 30px 34px 30px;
+            background:
+                radial-gradient(90% 320px at 100% 0%, rgba(16, 185, 129, 0.06) 0%, rgba(16, 185, 129, 0) 60%),
+                var(--bg-app);
             min-height: 100vh;
             transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             color: var(--text-primary);
+        }
+
+        /* ============================================================ */
+        /* TOPBAR                                                        */
+        /* ============================================================ */
+        .topbar {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 10px 16px;
+            margin-bottom: 22px;
+        }
+
+        /* ============================================================ */
+        /* COMPONENTS — CARDS / BUTTONS / TABLES / FORMS                 */
+        /* ============================================================ */
+        .card {
+            border: 1px solid var(--border-color) !important;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            color: #ffffff;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .card-header :is(h1, h2, h3, h4, h5, h6) { color: #ffffff; }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        .btn:active { transform: translateY(1px) scale(0.99); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-primary:hover, .btn-primary:focus {
+            background: linear-gradient(135deg, #0ea271 0%, #047857 100%);
+            border-color: #047857;
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.34);
+        }
+
+        .btn-navy {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            border: 1px solid var(--navy-2);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(11, 31, 58, 0.22);
+        }
+
+        .btn-navy:hover { color: #ffffff; box-shadow: 0 10px 22px rgba(11, 31, 58, 0.28); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            border-color: #e11d48;
+        }
+
+        .table { --bs-table-bg: transparent; }
+
+        .table thead th {
+            background: #f1f5f9;
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+
+        .table tbody td { border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+        .table-hover tbody tr:hover { background: #f4fbf7; }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            color: var(--text-primary);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        .alert { border-radius: 12px; border: none; box-shadow: var(--card-shadow); }
+
+        .badge { border-radius: 999px; font-weight: 600; }
+
+        .page-hero {
+            background:
+                radial-gradient(80% 160% at 100% 0%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 55%),
+                linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            border-radius: 18px;
+            box-shadow: 0 14px 34px rgba(11, 31, 58, 0.18);
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
         }
 
         .menu-toggle {
@@ -459,9 +615,20 @@
                         <span class="nav-label">Home Page Settings</span>
                     </a>
                 @else
-                <!-- ============================================================ -->
-                <!-- MAIN — Both Admin & Cashier                                   -->
-                <!-- ============================================================ -->
+                {{-- ============================================================ --}}
+                {{-- TENANT NAV — links follow the user's role permissions          --}}
+                {{-- ============================================================ --}}
+                @php
+                    $can = fn (string $module) => $user->hasPermission($module);
+                    $mod = fn (string $module) => ! $activeTenant || $activeTenant->hasModule($module);
+                    $showTransactions = ($can('purchases') && $mod('supplier_purchases')) || ($can('reports') && $mod('trading_report')) || ($can('pos') && $mod('sale_returns'));
+                    $showInventory = ($can('products') && $mod('products')) || ($can('stocks') && ($mod('stocks') || $mod('stock_outs') || $mod('stock_adjustments') || $mod('low_stock') || $mod('short_expiry')));
+                    $showFinance = ($can('expenses') && ($mod('expenses') || $mod('recurring_expenses'))) || ($can('reports') && $mod('expenses'));
+                    $showAnalytics = $can('reports') && $mod('reports');
+                    $showMartRecords = $can('reports') && ($mod('mart_records') || $mod('stock_reports'));
+                    $showRelations = ($can('customers') && $mod('customers')) || ($can('suppliers') && $mod('suppliers')) || $can('team');
+                @endphp
+
                 <div class="nav-section-label">Main</div>
 
                 <a href="{{ url('/?client=' . ($activeTenant?->slug ?? '')) }}">
@@ -469,12 +636,14 @@
                     <span class="nav-label">Home Page</span>
                 </a>
 
+                @if($can('dashboard'))
                 <a href="{{ url('/dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
                     <span class="nav-label">Dashboard</span>
                 </a>
+                @endif
 
-                @if(!$activeTenant || $activeTenant->hasModule('pos'))
+                @if($can('pos') && $mod('pos'))
                 <a href="{{ route('pos.index') }}" class="{{ request()->routeIs('pos.*') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
                     <span class="nav-label">Point of Sale</span>
@@ -482,43 +651,35 @@
                 </a>
                 @endif
 
-                <!-- ============================================================ -->
-                <!-- RELATIONS — Both can view                                      -->
-                <!-- ============================================================ -->
+                @if($showRelations)
                 <div class="nav-section-label">Relations</div>
 
-                @if(!$activeTenant || $activeTenant->hasModule('customers'))
+                @if($can('customers') && $mod('customers'))
                 <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-users"></i></span>
                     <span class="nav-label">Customers</span>
                 </a>
                 @endif
 
-                @if($user->isAdmin() && (!$activeTenant || $activeTenant->hasModule('suppliers')))
+                @if($can('suppliers') && $mod('suppliers'))
                 <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-truck"></i></span>
                     <span class="nav-label">Suppliers</span>
                 </a>
                 @endif
 
-                @if($user->isAdmin())
+                @if($can('team'))
                 <a href="{{ route('team.index') }}" class="{{ request()->routeIs('team.*') ? 'active' : '' }}">
                     <span class="nav-icon"><i class="fas fa-user-shield"></i></span>
-                    <span class="nav-label">Staff &amp; Branches</span>
+                    <span class="nav-label">Staff, Roles &amp; Branches</span>
                 </a>
                 @endif
+                @endif
 
-                {{-- ============================================================ --}}
-                {{-- ADMIN-ONLY MENU BELOW                                          --}}
-                {{-- ============================================================ --}}
-                @if($user->isAdmin())
-
-                <!-- ============================================================ -->
-                <!-- TRANSACTIONS                                                   -->
-                <!-- ============================================================ -->
+                @if($showTransactions)
                 <div class="nav-section-label">Transactions</div>
 
-                @if(!$activeTenant || $activeTenant->hasModule('supplier_purchases'))
+                @if($can('purchases') && $mod('supplier_purchases'))
                 <a href="{{ route('supplier-purchases.index') }}" class="{{ request()->routeIs('supplier-purchases.*') ? 'active' : '' }}">
                     <span class="nav-icon">🧾</span>
                     <span class="nav-label">Supplier Purchases</span>
@@ -533,14 +694,14 @@
                 </a>
                 @endif
 
-                @if(!$activeTenant || $activeTenant->hasModule('trading_report'))
+                @if($can('reports') && $mod('trading_report'))
                 <a href="{{ route('trading-report') }}" class="{{ request()->routeIs('trading-report') ? 'active' : '' }}">
                     <span class="nav-icon">📊</span>
                     <span class="nav-label">Purchase &amp; Sales Report</span>
                 </a>
                 @endif
 
-                @if(!$activeTenant || $activeTenant->hasModule('sale_returns'))
+                @if($can('pos') && $mod('sale_returns'))
                 <a href="{{ route('sale-returns.index') }}" class="{{ request()->routeIs('sale-returns.*') ? 'active' : '' }}">
                     <span class="nav-icon">🔄</span>
                     <span class="nav-label">Sale Returns</span>
@@ -548,10 +709,9 @@
                 @endif
 
                 <div class="nav-divider"></div>
+                @endif
 
-                <!-- ============================================================ -->
-                <!-- INVENTORY                                                      -->
-                <!-- ============================================================ -->
+                @if($showInventory)
                 <div class="nav-section-label">Inventory</div>
 
                 <div x-data="{ open: {{ request()->is('product-categories*') || request()->is('product-units*') || request()->is('products*') || request()->is('stocks*') || request()->routeIs('stock_outs.*') || request()->routeIs('stock_adjustments.*') || request()->routeIs('low_stock.*') || request()->routeIs('short-expiry.*') ? 'true' : 'false' }} }" class="relative">
@@ -561,7 +721,7 @@
                         <span class="arrow" :class="{'rotated': open}">▾</span>
                     </button>
                     <div class="dropdown-content" :class="{'open': open}">
-                        @if(!$activeTenant || $activeTenant->hasModule('products'))
+                        @if($can('products') && $mod('products'))
                         <a href="{{ url('/product-categories') }}" class="{{ request()->is('product-categories*') ? 'active' : '' }}">
                             <span class="sub-icon">🏷️</span> Categories
                         </a>
@@ -572,27 +732,27 @@
                             <span class="sub-icon">🗂️</span> Products
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('stocks'))
+                        @if($can('stocks') && $mod('stocks'))
                         <a href="{{ url('/stocks') }}" class="{{ request()->is('stocks*') ? 'active' : '' }}">
                             <span class="sub-icon">📦</span> Stocks
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('stock_outs'))
+                        @if($can('stocks') && $mod('stock_outs'))
                         <a href="{{ route('stock_outs.index') }}" class="{{ request()->routeIs('stock_outs.*') ? 'active' : '' }}">
                             <span class="sub-icon">📤</span> Stock Out
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('stock_adjustments'))
+                        @if($can('stocks') && $mod('stock_adjustments'))
                         <a href="{{ route('stock_adjustments.index') }}" class="{{ request()->routeIs('stock_adjustments.*') ? 'active' : '' }}">
                             <span class="sub-icon">🛠️</span> Stock Adjustment
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('low_stock'))
+                        @if($can('stocks') && $mod('low_stock'))
                         <a href="{{ route('low_stock.index') }}" class="{{ request()->routeIs('low_stock.*') ? 'active' : '' }}">
                             <span class="sub-icon">⚠️</span> Low Stock Alerts
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('short_expiry'))
+                        @if($can('stocks') && $mod('short_expiry'))
                         <a href="{{ route('short-expiry.index') }}" class="{{ request()->routeIs('short-expiry.*') ? 'active' : '' }}">
                             <span class="sub-icon">⏰</span> Short Expiry
                             @php
@@ -605,11 +765,9 @@
                         @endif
                     </div>
                 </div>
+                @endif
 
-                <!-- ============================================================ -->
-                <!-- FINANCE                                                        -->
-                <!-- ============================================================ -->
-                @if(!$activeTenant || $activeTenant->hasModule('expenses') || $activeTenant->hasModule('recurring_expenses'))
+                @if($showFinance)
                 <div class="nav-section-label">Finance</div>
 
                 <div x-data="{ open: {{ request()->routeIs('expense-categories.*') || request()->routeIs('expenses.*') || request()->routeIs('reports.expenses') || request()->routeIs('recurring-expenses.*') ? 'true' : 'false' }} }" class="relative">
@@ -619,18 +777,20 @@
                         <span class="arrow" :class="{'rotated': open}">▾</span>
                     </button>
                     <div class="dropdown-content" :class="{'open': open}">
-                        @if(!$activeTenant || $activeTenant->hasModule('expenses'))
+                        @if($can('expenses') && $mod('expenses'))
                         <a href="{{ route('expense-categories.index') }}" class="{{ request()->routeIs('expense-categories.*') ? 'active' : '' }}">
                             <span class="sub-icon">📂</span> Expense Categories
                         </a>
                         <a href="{{ route('expenses.index') }}" class="{{ request()->routeIs('expenses.*') ? 'active' : '' }}">
                             <span class="sub-icon">💸</span> Expenses
                         </a>
+                        @endif
+                        @if($can('reports') && $mod('expenses'))
                         <a href="{{ route('reports.expenses') }}" class="{{ request()->routeIs('reports.expenses') ? 'active' : '' }}">
                             <span class="sub-icon">📊</span> Expense Reports
                         </a>
                         @endif
-                        @if(!$activeTenant || $activeTenant->hasModule('recurring_expenses'))
+                        @if($can('expenses') && $mod('recurring_expenses'))
                         <a href="{{ route('recurring-expenses.index') }}" class="{{ request()->routeIs('recurring-expenses.*') ? 'active' : '' }}">
                             <span class="sub-icon">🔄</span> Recurring Expenses
                         </a>
@@ -639,10 +799,7 @@
                 </div>
                 @endif
 
-                <!-- ============================================================ -->
-                <!-- ANALYTICS                                                      -->
-                <!-- ============================================================ -->
-                @if(!$activeTenant || $activeTenant->hasModule('reports'))
+                @if($showAnalytics)
                 <div class="nav-section-label">Analytics</div>
 
                 <div x-data="{ open: {{ request()->routeIs('reports.sales') || request()->routeIs('reports.stock') || request()->routeIs('reports.profit') ? 'true' : 'false' }} }" class="relative">
@@ -665,31 +822,23 @@
                 </div>
                 @endif
 
-                <!-- ============================================================ -->
-                <!-- MART RECORDS                                                   -->
-                <!-- ============================================================ -->
-                @if(!$activeTenant || $activeTenant->hasModule('mart_records') || $activeTenant->hasModule('stock_reports'))
+                @if($showMartRecords)
                 <div class="nav-section-label">Mart Records</div>
 
-                @if(!$activeTenant || $activeTenant->hasModule('mart_records'))
+                @if($mod('mart_records'))
                 <a href="{{ route('mart-records.index') }}" class="{{ request()->routeIs('mart-records.*') ? 'active' : '' }}">
                     <span class="nav-icon">📊</span>
                     <span class="nav-label">Monthly Records</span>
                 </a>
                 @endif
 
-                @if(!$activeTenant || $activeTenant->hasModule('stock_reports'))
+                @if($mod('stock_reports'))
                 <a href="{{ route('stock-reports.index') }}" class="{{ request()->routeIs('stock-reports.*') ? 'active' : '' }}">
                     <span class="nav-icon">📊</span>
                     <span class="nav-label">Stock Reports</span>
                 </a>
                 @endif
                 @endif
-
-                @endif
-                {{-- ============================================================ --}}
-                {{-- END ADMIN-ONLY                                                 --}}
-                {{-- ============================================================ --}}
 
                 @endif
 
@@ -714,14 +863,14 @@
         {{-- Main Content --}}
         <main class="main-content">
             {{-- Top Header Bar with Right Profile Dropdown --}}
-            <header class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom" style="gap: 12px;">
+            <header class="topbar d-flex justify-content-between align-items-center" style="gap: 12px;">
                 <div class="d-flex align-items-center gap-3">
                     <button class="menu-toggle mb-0" onclick="toggleSidebar()">
                         ☰ <span style="font-size:12px; font-weight:500;">Menu</span>
                     </button>
                     <div class="d-none d-sm-flex align-items-center gap-2">
                         <span class="badge px-3 py-2 rounded-pill fw-semibold"
-                              style="background: #F1F5F9; color: #0A2540; border: 1px solid #e2e8f0; font-size: 12px;">
+                              style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%); color: #ffffff; border: 1px solid rgba(16,185,129,0.4); font-size: 12px;">
                             @if($isSuperAdmin)
                                 🛡️ {{ $layoutBrand['full_name'] }} • SaaS Control
                             @else
@@ -744,14 +893,14 @@
                                      style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;">
                             @else
                                 <div class="d-flex align-items-center justify-content-center fw-bold text-white"
-                                     style="width: 34px; height: 34px; border-radius: 50%; background: #0A2540; font-size: 13px;">
+                                     style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #10b981 0%, #0E2A4A 130%); font-size: 13px;">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                                 </div>
                             @endif
                             <div class="text-start d-none d-sm-block lh-sm">
-                                <div class="fw-bold" style="font-size: 12px; color: #0A2540;">{{ auth()->user()->name }}</div>
-                                <div style="font-size: 10px; color: #00A651; font-weight: 700; text-transform: uppercase;">
-                                    {{ $isSuperAdmin ? 'Super Admin' : auth()->user()->role }}
+                                <div class="fw-bold" style="font-size: 12px; color: #0B1F3A;">{{ auth()->user()->name }}</div>
+                                <div style="font-size: 10px; color: #059669; font-weight: 700; text-transform: uppercase;">
+                                    {{ $isSuperAdmin ? 'Super Admin' : auth()->user()->roleLabel() }}
                                 </div>
                             </div>
                             <i class="fas fa-chevron-down text-muted" style="font-size: 10px;"></i>
@@ -805,7 +954,8 @@
         </main>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    {{-- Alpine is provided by the Vite bundle (resources/js/app.js); no CDN copy needed. --}}
 
     <script>
         function toggleSidebar() {

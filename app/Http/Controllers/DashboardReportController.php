@@ -185,6 +185,13 @@ class DashboardReportController extends Controller
 
         $expiryAlertsPaginated->setCollection($expiryAlerts);
 
+        // ✅ Customer baqaya (outstanding credit)
+        $totalBaqaya = Order::whereNotNull('customer_id')->sum('remaining_balance') ?? 0;
+        $baqayaCustomerCount = Order::whereNotNull('customer_id')
+            ->where('remaining_balance', '>', 0)
+            ->distinct('customer_id')
+            ->count('customer_id');
+
         // ✅ Return the correct view path
         return view('dashboard-report.dashboard', compact(
             'currentMonthSales',
@@ -201,7 +208,9 @@ class DashboardReportController extends Controller
             'expiryAlertsPaginated',
             'perPage',
             'totalReturns',
-            'totalReturnCount'
+            'totalReturnCount',
+            'totalBaqaya',
+            'baqayaCustomerCount'
         ));
     }
 
