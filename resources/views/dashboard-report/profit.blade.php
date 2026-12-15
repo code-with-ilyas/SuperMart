@@ -60,7 +60,47 @@
                     🧾 Total Sales
                 </span>
                 <span class="text-lg font-semibold text-gray-800">
-                    PKR {{ number_format($sales) }}
+                    PKR {{ number_format($sales, 2) }}
+                </span>
+            </div>
+
+            <!-- Sale Returns -->
+            <div class="flex justify-between items-center bg-orange-50 p-4 rounded-xl">
+                <span class="text-orange-600 flex items-center gap-2">
+                    ↩️ Less: Sale Returns
+                </span>
+                <span class="text-lg font-semibold text-orange-700">
+                    PKR {{ number_format($saleReturns ?? 0, 2) }}
+                </span>
+            </div>
+
+            <!-- Net Sales -->
+            <div class="flex justify-between items-center bg-gray-100 p-4 rounded-xl">
+                <span class="text-gray-700 font-semibold flex items-center gap-2">
+                    💰 Net Sales
+                </span>
+                <span class="text-lg font-bold text-gray-900">
+                    PKR {{ number_format($netSales ?? $sales, 2) }}
+                </span>
+            </div>
+
+            <!-- Cost of Goods Sold -->
+            <div class="flex justify-between items-center bg-red-50 p-4 rounded-xl">
+                <span class="text-red-600 flex items-center gap-2">
+                    📦 Cost of Goods Sold (maal ki cost)
+                </span>
+                <span class="text-lg font-semibold text-red-700">
+                    PKR {{ number_format($cogs ?? 0, 2) }}
+                </span>
+            </div>
+
+            <!-- Gross Profit -->
+            <div class="flex justify-between items-center bg-emerald-50 p-4 rounded-xl">
+                <span class="text-emerald-700 font-semibold flex items-center gap-2">
+                    📈 Gross Profit
+                </span>
+                <span class="text-lg font-bold text-emerald-800">
+                    PKR {{ number_format($grossProfit ?? 0, 2) }}
                 </span>
             </div>
 
@@ -70,7 +110,17 @@
                     💸 Total Expenses
                 </span>
                 <span class="text-lg font-semibold text-red-700">
-                    PKR {{ number_format($expenses) }}
+                    PKR {{ number_format($expenses, 2) }}
+                </span>
+            </div>
+
+            <!-- Disposal Loss -->
+            <div class="flex justify-between items-center bg-red-50 p-4 rounded-xl">
+                <span class="text-red-600 flex items-center gap-2">
+                    🗑️ Disposal Loss (expired/kharab maal)
+                </span>
+                <span class="text-lg font-semibold text-red-700">
+                    PKR {{ number_format($disposalLosses ?? 0, 2) }}
                 </span>
             </div>
 
@@ -83,9 +133,13 @@
                     ✅ Net Profit
                 </span>
                 <span class="text-2xl font-bold text-green-800">
-                    PKR {{ number_format($profit) }}
+                    PKR {{ number_format($profit, 2) }}
                 </span>
             </div>
+
+            <p class="text-center text-sm text-gray-500">
+                Profit Margin: {{ number_format($profitMargin ?? 0, 2) }}% — asal profit: sales − maal ki cost (FEFO) − expenses − disposal loss
+            </p>
 
         </div>
 

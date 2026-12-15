@@ -334,7 +334,16 @@ class POSController extends Controller
                 Log::info('Order Item Created:', ['item_id' => $orderItem->id, 'product_id' => $product->id]);
 
                 // Deduct stock (locks the stock row and fails if insufficient)
-                $this->deductStockDirect($product->id, $quantity, $order->id);
+                // and capture the FEFO cost of the batches consumed, so the
+                // sale line carries its true COGS snapshot for profit reports.
+                $cost = $this->deductStockDirect($product->id, $quantity, $order->id);
+
+                if (Schema::hasColumn('order_items', 'cost_total')) {
+                    $orderItem->update([
+                        'unit_cost'  => $cost['unit_cost'],
+                        'cost_total' => $cost['cost_total'],
+                    ]);
+                }
             }
 
             // ✅ Delete draft if exists
@@ -385,8 +394,12 @@ class POSController extends Controller
     /**
      * Deduct stock directly - updates existing row (legacy)
      * ✅ SHORT EXPIRY: also deducts FEFO from stock_batches
+     *
+     * Returns the FEFO cost snapshot of the batches consumed
+     * (['unit_cost' => ..., 'cost_total' => ...]) so the caller can
+     * store the sale line's true COGS. Deduction behaviour is unchanged.
      */
-    private function deductStockDirect($productId, $quantity, $orderId = null)
+    private function deductStockDirect($productId, $quantity, $orderId = null): array
     {
         try {
             // 1️⃣ Legacy stocks row deduction (keeps old system in sync).
@@ -433,14 +446,29 @@ class POSController extends Controller
             // 2️⃣ SHORT EXPIRY: FEFO deduction from stock_batches
             //    Sells batches with the earliest expiry date first.
             //    Skips batches already marked as expired.
-            app(StockBatchService::class)
-                ->deductFefo((int) $productId, (float) $quantity);
+            $deduction = app(StockBatchService::class)
+                ->deductFefoDetailed((int) $productId, (float) $quantity);
 
             Log::info('FEFO batch deduction completed:', [
                 'product_id' => $productId,
                 'quantity'   => $quantity,
                 'order_id'   => $orderId,
             ]);
+
+            // COGS snapshot: the real cost of the batches just consumed.
+            // Fallback: if the batches carried no cost (legacy batches
+            // created with cost 0), use the product's current cost_price
+            // so profit reports still get a sensible cost for this line.
+            $costTotal = (float) $deduction['cost_total'];
+            if ($costTotal <= 0) {
+                $fallbackUnitCost = (float) (Product::find($productId)?->cost_price ?? 0);
+                $costTotal = round($fallbackUnitCost * (float) $quantity, 2);
+            }
+
+            return [
+                'unit_cost'  => (float) $quantity > 0 ? round($costTotal / (float) $quantity, 2) : 0.0,
+                'cost_total' => $costTotal,
+            ];
 
         } catch (\Exception $e) {
             Log::error('Stock Deduction Error:', ['message' => $e->getMessage()]);

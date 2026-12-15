@@ -45,7 +45,13 @@ class DashboardReportController extends Controller
             ->whereYear('expense_date', Carbon::now()->year)
             ->sum('amount') ?? 0;
 
-        $monthlyProfit = $currentMonthSales - ($currentMonthPurchases + $currentMonthExpenses);
+        // Asal profit (Phase 1): COGS-based via the shared calculator —
+        // net sales − FEFO cost − expenses − disposal losses.
+        $monthlyProfit = app(\App\Services\ProfitCalculator::class)->forPeriod(
+            auth()->user()?->tenant_id,
+            Carbon::now()->startOfMonth(),
+            Carbon::now()->endOfMonth()
+        )['net_profit'];
 
         // Previous month sales for growth calculation
         $previousMonthSales = Order::where('status', 'completed')->whereMonth('created_at', Carbon::now()->subMonth()->month)
@@ -254,28 +260,26 @@ class DashboardReportController extends Controller
         return view('dashboard-report.expenses', compact('expenses', 'total', 'perPage'));
     }
 
-    // 📈 PROFIT REPORT
+    // 📈 PROFIT REPORT — asal profit (COGS-based, Phase 1)
     public function profitReport(Request $request)
     {
-        $sales = Order::when($request->from, fn($q) =>
-        $q->whereDate('created_at', '>=', $request->from))
-            ->when($request->to, fn($q) =>
-            $q->whereDate('created_at', '<=', $request->to))
-            ->sum('total_amount');
+        $breakdown = app(\App\Services\ProfitCalculator::class)->forPeriod(
+            auth()->user()?->tenant_id,
+            $request->from,
+            $request->to
+        );
 
-        $expenses = Expense::when($request->from, fn($q) =>
-        $q->whereDate('expense_date', '>=', $request->from))
-            ->when($request->to, fn($q) =>
-            $q->whereDate('expense_date', '<=', $request->to))
-            ->sum('amount');
-
-        $profit = $sales - $expenses;
-
-        return view('dashboard-report.profit', compact(
-            'sales',
-            'expenses',
-            'profit'
-        ));
+        return view('dashboard-report.profit', [
+            'sales'           => $breakdown['gross_sales'],
+            'saleReturns'     => $breakdown['sale_returns'],
+            'netSales'        => $breakdown['net_sales'],
+            'cogs'            => $breakdown['cogs'],
+            'grossProfit'     => $breakdown['gross_profit'],
+            'expenses'        => $breakdown['expenses'],
+            'disposalLosses'  => $breakdown['disposal_losses'],
+            'profit'          => $breakdown['net_profit'],
+            'profitMargin'    => $breakdown['profit_margin'],
+        ]);
     }
 
     // ✅ Get Return Stats for Dashboard
