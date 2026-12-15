@@ -175,6 +175,8 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
             Route::get('purchase-returns', [PurchaseReturnController::class, 'index'])->name('purchase-returns.index');
             Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->name('purchase-returns.store');
+            Route::get('purchase-returns/{purchaseReturn}/edit', [PurchaseReturnController::class, 'edit'])->name('purchase-returns.edit');
+            Route::put('purchase-returns/{purchaseReturn}', [PurchaseReturnController::class, 'update'])->name('purchase-returns.update');
             Route::delete('purchase-returns/{purchaseReturn}', [PurchaseReturnController::class, 'destroy'])->name('purchase-returns.destroy');
         });
 

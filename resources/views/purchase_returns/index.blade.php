@@ -129,11 +129,14 @@
                                         </span>
                                     </td>
                                     <td class="text-end pe-4">
-                                        <form method="POST" action="{{ route('purchase-returns.destroy', $r) }}" onsubmit="return confirm('Delete this return?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm text-white" style="background: #E11D2E; font-size: 11px;">Delete</button>
-                                        </form>
+                                        <div class="d-flex gap-1 justify-content-end">
+                                            <a href="{{ route('purchase-returns.edit', $r) }}" class="btn btn-sm text-white" style="background: #0E2A4A; font-size: 11px;">Edit</a>
+                                            <form method="POST" action="{{ route('purchase-returns.destroy', $r) }}" onsubmit="return confirm('Delete this return?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm text-white" style="background: #E11D2E; font-size: 11px;">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

@@ -6,6 +6,10 @@
     $tax = (float) ($order->tax ?? 0);
     $due = (float) $order->remaining_balance;
     $received = (float) $order->paid_amount;
+    $discountLabel = 'Discount';
+    if (($order->discount_type ?? null) === 'percent' && (float) ($order->discount_value ?? 0) > 0) {
+        $discountLabel .= ' (' . rtrim(rtrim(number_format((float) $order->discount_value, 2), '0'), '.') . '%)';
+    }
 @endphp
 <style>
     .sm-invoice { font-family: 'Segoe UI', Arial, sans-serif; color: #0B1F3A; background: #fff; width: 100%; max-width: 400px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid #e5e7eb; }
@@ -117,7 +121,7 @@
     <div class="sm-inv-totals">
         <div class="sm-inv-row"><span>Subtotal ({{ $order->items->sum('quantity') }} items)</span><span class="amt">Rs {{ number_format($itemsTotal, 2) }}</span></div>
         @if($discount > 0)
-        <div class="sm-inv-row"><span>Discount</span><span class="amt">− Rs {{ number_format($discount, 2) }}</span></div>
+        <div class="sm-inv-row"><span>{{ $discountLabel }}</span><span class="amt">− Rs {{ number_format($discount, 2) }}</span></div>
         @endif
         @if($tax > 0)
         <div class="sm-inv-row"><span>Tax</span><span class="amt">Rs {{ number_format($tax, 2) }}</span></div>
