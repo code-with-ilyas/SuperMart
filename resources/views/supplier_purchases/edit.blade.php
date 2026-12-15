@@ -116,6 +116,17 @@
                     <input type="date" name="purchase_date" value="{{ old('purchase_date', $purchase->purchase_date) }}"
                         class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                 </div>
+
+                <div>
+                    <label class="block text-gray-700 mb-1 text-[11px] font-semibold uppercase tracking-wider">Status</label>
+                    <select name="status" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
+                        <option value="received" {{ old('status', $purchase->status) == 'received' ? 'selected' : '' }}>Received — maal mil gaya, stock add ho jayega</option>
+                        <option value="pending" {{ old('status', $purchase->status) == 'pending' ? 'selected' : '' }}>Pending — stock abhi nahi aayega</option>
+                        <option value="approved" {{ old('status', $purchase->status) == 'approved' ? 'selected' : '' }}>Approved — stock abhi nahi aayega</option>
+                        <option value="cancelled" {{ old('status', $purchase->status) == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    </select>
+                    <p class="text-[10px] text-gray-400 mt-1">Stock sirf <b>Received</b> par add hota hai. Received se Pending/Cancelled karne par stock wapas chala jayega (agar bik chuka ho to change block ho jayega).</p>
+                </div>
             </div>
 
             {{-- COMPACT BARCODE SCAN BAR --}}
@@ -280,7 +291,6 @@
 {{-- ✅ FIX: use json_encode with HEX flags — never breaks on special chars --}}
 <script>
     window.__products = {!! json_encode($products->toArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
-    console.log('[BOOT] Products loaded from backend:', window.__products.length);
 </script>
 <div id="row-count" class="hidden">{{ isset($purchase) ? $purchase->items->count() : 0 }}</div>
 <input type="hidden" id="lookup-url" value="{{ route('supplier-purchases.lookup') }}">
@@ -403,7 +413,6 @@
     /* ============================================================ */
     // ✅ FIX: read from window.__products (safe JSON), not from a div's textContent
     let products = Array.isArray(window.__products) ? window.__products : [];
-    console.log('[BOOT] products in JS:', products.length);
 
     let rowCount = parseInt(document.getElementById('row-count').textContent) || 0;
     let scanCount = 0;
@@ -753,7 +762,6 @@
     /* PRODUCT DROPDOWN — LIST ONLY, NO QUICK-ADD                   */
     /* ============================================================ */
     function buildProductOptions() {
-        console.log('[BUILD] rendering', products.length, 'products');
         return products.map(p => {
             const stock = parseFloat(p.stock?.current_stock ?? p.current_stock ?? 0);
             const minStock = parseFloat(p.min_stock ?? 10);
@@ -1195,7 +1203,6 @@
     /* BOOT                                                         */
     /* ============================================================ */
     function initAllRows() {
-        console.log('[BOOT] Initializing', document.querySelectorAll('#product-table tr.product-row').length, 'rows');
         document.querySelectorAll('#product-table tr.product-row').forEach(row => {
             try {
                 initProductDropdown(row);

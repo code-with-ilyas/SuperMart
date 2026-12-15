@@ -166,6 +166,10 @@ class ProductController extends Controller
 
         $product->update($validated);
 
+        // Keep the legacy stocks.min_stock_level mirror in sync with the
+        // product's min_stock (the single low-stock rule lives on products).
+        $product->stock?->update(['min_stock_level' => (float) ($product->min_stock ?? 0)]);
+
         return redirect()
             ->route('products.index')
             ->with('success', 'Product updated successfully');

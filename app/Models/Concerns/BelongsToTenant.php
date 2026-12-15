@@ -23,6 +23,13 @@ trait BelongsToTenant
 
             if ($user->tenant_id) {
                 $builder->where($builder->getModel()->getTable() . '.tenant_id', $user->tenant_id);
+            } else {
+                // Defense-in-depth: an authenticated non-super-admin user
+                // without a tenant must never see tenant data. Middleware
+                // already blocks such users from ERP routes; this scope
+                // makes sure no query path can leak rows either. Guests
+                // (console/scheduler/public pages) returned earlier.
+                $builder->whereRaw('1 = 0');
             }
         });
 

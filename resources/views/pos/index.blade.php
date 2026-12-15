@@ -712,7 +712,6 @@
                         audioContext.close();
                     }, 500);
                 } catch (e) {
-                    console.log('Audio not supported');
                 }
             },
 
@@ -842,7 +841,7 @@
                         name: name,
                         price: price,
                         qty: 1,
-                        image: image || 'https://via.placeholder.com/48',
+                        image: image || '{{ asset('images/product-placeholder.svg') }}',
                         maxStock: currentStock || 999
                     });
                 }
@@ -875,7 +874,7 @@
                                 sku: p.sku,
                                 price: p.price,
                                 current_stock: p.current_stock || 0,
-                                image: p.image || 'https://via.placeholder.com/40'
+                                image: p.image || '{{ asset('images/product-placeholder.svg') }}'
                             }));
                             this.showSearchDropdown = true;
                         } else {
@@ -931,7 +930,7 @@
                                 sku: p.sku,
                                 price: p.price,
                                 current_stock: p.current_stock || 0,
-                                image: p.image || 'https://via.placeholder.com/40'
+                                image: p.image || '{{ asset('images/product-placeholder.svg') }}'
                             }));
                             this.showSearchDropdown = true;
                         }

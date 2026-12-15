@@ -132,31 +132,25 @@ class DashboardReportController extends Controller
             ];
         }
 
-        // Stock Alerts with Pagination
+        // Stock Alerts with Pagination — single low-stock rule everywhere:
+        // current_stock <= products.min_stock (same as the Low Stock page).
         $stockAlertsQuery = Stock::with('product')
-            ->where(function ($query) {
-                if (Schema::hasColumn('stocks', 'current_stock') && Schema::hasColumn('stocks', 'min_stock_level')) {
-                    $query->whereColumn('current_stock', '<=', 'min_stock_level')
-                        ->orWhere('current_stock', '<=', 10);
-                } elseif (Schema::hasColumn('stocks', 'quantity')) {
-                    $query->where('quantity', '<=', 10);
-                } else {
-                    $query->where('id', '>', 0);
-                }
-            });
+            ->join('products', 'products.id', '=', 'stocks.product_id')
+            ->whereColumn('stocks.current_stock', '<=', 'products.min_stock')
+            ->select('stocks.*');
 
         $stockAlertsPaginated = $stockAlertsQuery->paginate($perPage);
 
         $stockAlerts = $stockAlertsPaginated->getCollection()->map(function ($stock) {
-            $currentStock = $stock->current_stock ?? $stock->quantity ?? 0;
-            $minLevel = $stock->min_stock_level ?? 10;
+            $currentStock = (float) ($stock->current_stock ?? $stock->quantity ?? 0);
+            $minLevel = (float) ($stock->product->min_stock ?? 0);
 
             return [
                 'product_name' => $stock->product->name ?? 'N/A',
                 'location' => $stock->location ?? 'Main Store',
                 'current_stock' => $currentStock,
                 'min_level' => $minLevel,
-                'status' => $currentStock <= 0 ? 'Out of Stock' : ($currentStock <= 5 ? 'Critical' : 'Low')
+                'status' => $currentStock <= 0 ? 'Out of Stock' : (($minLevel > 0 && $currentStock <= $minLevel / 2) ? 'Critical' : 'Low')
             ];
         });
 

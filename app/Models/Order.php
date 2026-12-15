@@ -35,6 +35,18 @@ class Order extends Model
         'order_date' => 'datetime'
     ];
 
+    // Payment types are stored normalized (lowercase) so reports and
+    // filters never split 'Cash' / 'cash' / 'CASH' into separate buckets.
+    public function setPaymentTypeAttribute($value): void
+    {
+        $this->attributes['payment_type'] = $value === null ? null : strtolower(trim((string) $value));
+    }
+
+    public function setPaymentMethodAttribute($value): void
+    {
+        $this->attributes['payment_method'] = $value === null ? null : strtolower(trim((string) $value));
+    }
+
     // Relationship with Customer
     public function customer()
     {

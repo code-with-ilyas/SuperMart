@@ -83,7 +83,8 @@ class StockController extends Controller
                 $stock->quantity = $stock->current_stock;
                 $stock->stock_type = $data['stock_type'];
                 $stock->cost_per_unit = $data['cost_per_unit'];
-                $stock->min_stock_level = $data['min_stock_level'] ?? $stock->min_stock_level ?? 10;
+                // Mirror of products.min_stock — the single low-stock rule lives on the product.
+                $stock->min_stock_level = (float) ($product->min_stock ?? 0);
                 $stock->location = $data['location'] ?? $stock->location ?? 'Main Store';
                 $stock->batch_number = $data['batch_number'] ?? $stock->batch_number;
                 $stock->expiry_date = $data['expiry_date'] ?? $stock->expiry_date;
@@ -166,7 +167,8 @@ class StockController extends Controller
                 $stock->quantity = $target;
                 $stock->stock_type = $data['stock_type'];
                 $stock->cost_per_unit = $data['cost_per_unit'];
-                $stock->min_stock_level = $data['min_stock_level'] ?? $stock->min_stock_level ?? 10;
+                // Mirror of products.min_stock — the single low-stock rule lives on the product.
+                $stock->min_stock_level = (float) ($stock->product->min_stock ?? 0);
                 $stock->location = $data['location'] ?? $stock->location ?? 'Main Store';
                 $stock->batch_number = $data['batch_number'] ?? $stock->batch_number;
                 $stock->expiry_date = $data['expiry_date'] ?? null;

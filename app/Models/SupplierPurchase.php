@@ -49,6 +49,16 @@ class SupplierPurchase extends Model
         return $this->hasMany(SupplierPurchaseItem::class);
     }
 
+    /**
+     * Stock is added to inventory only when the goods are physically
+     * received. Pending/approved purchases are orders on paper — they
+     * count toward purchase due but must not make stock sellable.
+     */
+    public function isReceived(): bool
+    {
+        return $this->status === 'received';
+    }
+
     // ✅ Accessors
     public function getFormattedSubtotalAttribute()
     {

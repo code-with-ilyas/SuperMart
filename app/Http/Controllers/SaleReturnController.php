@@ -421,7 +421,8 @@ class SaleReturnController extends Controller
             Stock::create([
                 'product_id' => $productId,
                 'current_stock' => $quantity,
-                'min_stock_level' => 10,
+                // Mirror of products.min_stock (the single low-stock rule).
+                'min_stock_level' => (float) (Product::find($productId)?->min_stock ?? 0),
                 'location' => 'Main Store',
                 'stock_type' => 'in',
                 'quantity' => $quantity,

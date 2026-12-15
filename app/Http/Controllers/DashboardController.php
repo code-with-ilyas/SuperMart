@@ -21,8 +21,12 @@ class DashboardController extends Controller
         // Total products
         $totalProducts = Product::count();
 
-        // Low stock products (quantity <= 5)
-        $lowStockProducts = Stock::where('quantity', '<=', 5)->with('product')->get();
+        // Low stock products — single rule: current_stock <= products.min_stock
+        $lowStockProducts = Stock::with('product')
+            ->join('products', 'products.id', '=', 'stocks.product_id')
+            ->whereColumn('stocks.current_stock', '<=', 'products.min_stock')
+            ->select('stocks.*')
+            ->get();
 
         return view('dashboard.index', compact(
             'totalSales',
