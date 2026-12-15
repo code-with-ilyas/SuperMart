@@ -4,10 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\OrderItem;
 use App\Models\ProductUnit;
+use App\Models\PurchaseReturn;
+use App\Models\SaleReturn;
+use App\Models\StockAdjustment;
+use App\Models\StockBatch;
+use App\Models\StockDisposal;
+use App\Models\StockOut;
+use App\Models\SupplierPurchaseItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -49,10 +58,10 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'sku' => 'required|string|max:255|unique:products,sku',
-            'barcode' => 'nullable|string|max:255|unique:products,barcode',
-            'category_id' => 'required|exists:product_categories,id',
-            'unit_id' => 'required|exists:product_units,id',
+            'sku' => ['required', 'string', 'max:255', Rule::unique('products', 'sku')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'barcode' => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'category_id' => ['required', 'integer', Rule::exists('product_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'unit_id' => ['required', 'integer', Rule::exists('product_units', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'price' => 'required|numeric|min:0',
             'cost_price' => 'nullable|numeric|min:0',
             'selling_price' => 'nullable|numeric|min:0',    // ✅ ADDED
@@ -61,7 +70,7 @@ class ProductController extends Controller
             'tax_rate' => 'nullable|numeric|min:0',
             'status' => 'nullable|boolean',
             'expiry_applicable' => 'nullable|boolean',
-            'image' => 'nullable',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $validated['status'] = $request->boolean('status');
@@ -83,23 +92,9 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            try {
-                $file = $request->file('image');
-
-                $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $extension = $file->getClientOriginalExtension();
-                $filename = time() . '_' . Str::slug($originalName) . '.' . $extension;
-
-                $destinationPath = storage_path('app/public/products');
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
-
-                $file->move($destinationPath, $filename);
-                $validated['image'] = 'products/' . $filename;
-            } catch (\Exception $e) {
-                \Log::error('Image upload failed: ' . $e->getMessage());
-            }
+            // Random hash filename on the public disk; the upload is already
+            // restricted to real jpg/png/webp images by validation above.
+            $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
         $product = Product::create($validated);
@@ -129,10 +124,10 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'sku' => 'required|string|max:255|unique:products,sku,' . $product->id,
-            'barcode' => 'nullable|string|max:255|unique:products,barcode,' . $product->id,
-            'category_id' => 'required|exists:product_categories,id',
-            'unit_id' => 'required|exists:product_units,id',
+            'sku' => ['required', 'string', 'max:255', Rule::unique('products', 'sku')->ignore($product->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'barcode' => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->ignore($product->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'category_id' => ['required', 'integer', Rule::exists('product_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'unit_id' => ['required', 'integer', Rule::exists('product_units', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'price' => 'required|numeric|min:0',
             'cost_price' => 'nullable|numeric|min:0',
             'selling_price' => 'nullable|numeric|min:0',    // ✅ ADDED
@@ -141,7 +136,7 @@ class ProductController extends Controller
             'tax_rate' => 'nullable|numeric|min:0',
             'status' => 'nullable|boolean',
             'expiry_applicable' => 'nullable|boolean',
-            'image' => 'nullable',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $validated['status'] = $request->boolean('status');
@@ -162,29 +157,10 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            try {
-                if ($product->image) {
-                    $oldPath = storage_path('app/public/' . $product->image);
-                    if (file_exists($oldPath)) {
-                        unlink($oldPath);
-                    }
-                }
-
-                $file = $request->file('image');
-
-                $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $extension = $file->getClientOriginalExtension();
-                $filename = time() . '_' . Str::slug($originalName) . '.' . $extension;
-
-                $destinationPath = storage_path('app/public/products');
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
-
-                $file->move($destinationPath, $filename);
-                $validated['image'] = 'products/' . $filename;
-            } catch (\Exception $e) {
-                \Log::error('Image upload failed: ' . $e->getMessage());
+            $oldImage = $product->image;
+            $validated['image'] = $request->file('image')->store('products', 'public');
+            if ($oldImage) {
+                Storage::disk('public')->delete($oldImage);
             }
         }
 
@@ -197,11 +173,25 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        // Products with transaction history must not be deleted: the FK
+        // cascades would erase sales/purchase/return history with them.
+        $hasHistory = OrderItem::where('product_id', $product->id)->exists()
+            || SupplierPurchaseItem::where('product_id', $product->id)->exists()
+            || SaleReturn::where('product_id', $product->id)->exists()
+            || PurchaseReturn::where('product_id', $product->id)->exists()
+            || StockOut::where('product_id', $product->id)->exists()
+            || StockAdjustment::where('product_id', $product->id)->exists()
+            || StockDisposal::where('product_id', $product->id)->exists()
+            || StockBatch::where('product_id', $product->id)->where('remaining_quantity', '>', 0)->exists()
+            || (float) ($product->stock->current_stock ?? 0) > 0;
+
+        if ($hasHistory) {
+            return redirect()->route('products.index')
+                ->with('error', 'This product has stock or transaction history and cannot be deleted. Deactivate it instead.');
+        }
+
         if ($product->image) {
-            $imagePath = storage_path('app/public/' . $product->image);
-            if (file_exists($imagePath)) {
-                unlink($imagePath);
-            }
+            Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();

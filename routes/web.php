@@ -103,11 +103,11 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         Route::post('/pos/store', [POSController::class, 'store'])->name('pos.store.legacy');
         Route::get('/pos/search', [POSController::class, 'search'])->name('pos.search');
         Route::get('/pos/print/{id}', [POSController::class, 'printOrder'])->name('pos.print');
+        Route::get('/pos/invoice/{id}', [POSController::class, 'invoice'])->name('pos.invoice');
         Route::get('/pos/product-stock/{id}', [POSController::class, 'getProductStock'])->name('pos.product.stock');
         Route::get('/pos/stock/{id}', [POSController::class, 'getProductStock'])->name('pos.stock');
         Route::post('/pos/customers/store', [POSController::class, 'storeCustomer'])->name('pos.customers.store');
         Route::post('/pos/draft/store', [POSController::class, 'storeDraft'])->name('pos.draft.store');
-        Route::get('/pos/draft/load', [POSController::class, 'loadDraft'])->name('pos.draft.load');
         Route::delete('/pos/draft/{id}/delete', [POSController::class, 'deleteDraft'])->name('pos.draft.delete');
         Route::get('/pos/history', [POSController::class, 'history'])->name('pos.history');
         Route::get('/pos/drafts', [POSController::class, 'drafts'])->name('pos.drafts');
@@ -119,7 +119,8 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         Route::get('customers/{customer}/ledger', [CustomerLedgerController::class, 'ledger'])->name('customers.ledger');
         Route::get('customers/{customer}/ledger/print', [CustomerLedgerController::class, 'ledgerPrint'])->name('customers.ledger.print');
         Route::post('customers/{customer}/payments', [CustomerLedgerController::class, 'storePayment'])->name('customers.payments.store');
-        Route::resource('customers', CustomerController::class);
+        Route::delete('customers/{customer}/payments/{payment}', [CustomerLedgerController::class, 'destroyPayment'])->name('customers.payments.destroy');
+        Route::resource('customers', CustomerController::class)->except(['show']);
     });
 
     // Client Branch Creation (enforces Single vs Multi-Branch limit)
@@ -144,28 +145,28 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
         // Product Management
         Route::middleware(['tenant.active:products', 'permission:products'])->group(function () {
-            Route::resource('product-categories', ProductCategoryController::class);
-            Route::resource('product-units', ProductUnitController::class);
+            Route::resource('product-categories', ProductCategoryController::class)->except(['show']);
+            Route::resource('product-units', ProductUnitController::class)->except(['show']);
             Route::get('products/lookup', [ProductController::class, 'lookupByBarcode'])->name('products.lookup');
-            Route::resource('products', ProductController::class);
+            Route::resource('products', ProductController::class)->except(['show']);
         });
 
         // Stock Management
         Route::middleware(['tenant.active:stocks', 'permission:stocks'])->group(function () {
             Route::get('stocks/lookup', [StockController::class, 'lookupByBarcode'])->name('stocks.lookup');
-            Route::resource('stocks', StockController::class);
+            Route::resource('stocks', StockController::class)->except(['show']);
         });
 
         // Suppliers
         Route::middleware(['tenant.active:suppliers', 'permission:suppliers'])->group(function () {
-            Route::resource('suppliers', SupplierController::class);
+            Route::resource('suppliers', SupplierController::class)->except(['show']);
         });
 
         // Supplier Purchases
         Route::middleware(['tenant.active:supplier_purchases', 'permission:purchases'])->group(function () {
             Route::get('supplier-purchases/lookup', [SupplierPurchaseController::class, 'lookupByBarcode'])->name('supplier-purchases.lookup');
             Route::post('supplier-purchases/quick-product', [SupplierPurchaseController::class, 'storeQuickProduct'])->name('supplier-purchases.quick-product');
-            Route::resource('supplier-purchases', SupplierPurchaseController::class);
+            Route::resource('supplier-purchases', SupplierPurchaseController::class)->except(['show']);
 
             Route::get('supplier-payments', [SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
             Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
@@ -200,7 +201,6 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
             Route::get('stock-reports', [StockReportController::class, 'index'])->name('stock-reports.index');
             Route::get('stock-reports/create', [StockReportController::class, 'create'])->name('stock-reports.create');
             Route::post('stock-reports', [StockReportController::class, 'store'])->name('stock-reports.store');
-            Route::post('stock-reports/preview', [StockReportController::class, 'preview'])->name('stock-reports.preview');
             Route::get('stock-reports/{stockReport}', [StockReportController::class, 'show'])->name('stock-reports.show');
             Route::delete('stock-reports/{stockReport}', [StockReportController::class, 'destroy'])->name('stock-reports.destroy');
             Route::get('stock-reports/{stockReport}/pdf', [StockReportController::class, 'pdf'])->name('stock-reports.pdf');
@@ -234,13 +234,13 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
         // Expenses
         Route::middleware(['tenant.active:expenses', 'permission:expenses'])->group(function () {
-            Route::resource('expense-categories', ExpenseCategoryController::class);
+            Route::resource('expense-categories', ExpenseCategoryController::class)->except(['show']);
             Route::resource('expenses', ExpenseController::class)->except(['show']);
         });
 
         // Recurring Expenses
         Route::middleware(['tenant.active:recurring_expenses', 'permission:expenses'])->prefix('recurring-expenses')->group(function () {
-            Route::resource('/', RecurringExpenseController::class)
+            Route::resource('/', RecurringExpenseController::class)->except(['show'])
                 ->names([
                     'index'   => 'recurring-expenses.index',
                     'create'  => 'recurring-expenses.create',

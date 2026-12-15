@@ -22,45 +22,55 @@ class TradingReportController extends Controller
     private function buildSummary(string $fromDate, string $toDate): array
     {
         $range = [$fromDate . ' 00:00:00', $toDate . ' 23:59:59'];
+        $dateRange = [$fromDate, $toDate];
 
         $hasPurchaseReturns  = Schema::hasTable('purchase_returns');
         $hasSaleReturns      = Schema::hasTable('sale_returns');
-        $hasRemainingAmount  = Schema::hasColumn('supplier_purchases', 'remaining_amount');
         $hasRemainingBalance = Schema::hasColumn('orders', 'remaining_balance');
 
+        // Purchases are valued at grand_total (discount/tax/shipping included)
+        // on purchase_date; cancelled purchases never count.
         $totalPurchase = $this->scopedTable('supplier_purchases')
-            ->whereBetween('created_at', $range)
-            ->sum('total_amount') ?? 0;
+            ->where('status', '!=', 'cancelled')
+            ->whereBetween('purchase_date', $range)
+            ->sum('grand_total') ?? 0;
 
         $purchaseIncludingTax = $totalPurchase;
 
         $purchaseReturn = $hasPurchaseReturns
-            ? ($this->scopedTable('purchase_returns')->whereBetween('created_at', $range)->sum('total_amount') ?? 0)
+            ? ($this->scopedTable('purchase_returns')->where('status', 'completed')->whereBetween('return_date', $range)->sum('total_amount') ?? 0)
             : 0;
 
-        $purchaseDue = $hasRemainingAmount
-            ? ($this->scopedTable('supplier_purchases')->whereBetween('created_at', $range)->where('remaining_amount', '>', 0)->sum('remaining_amount') ?? 0)
+        $supplierPayments = Schema::hasTable('supplier_payments')
+            ? ($this->scopedTable('supplier_payments')->whereBetween('payment_date', $range)->sum('amount') ?? 0)
             : 0;
+
+        // Real supplier payable for the period: purchases - returns - payments.
+        $purchaseDue = max(0, (float) $totalPurchase - (float) $purchaseReturn - (float) $supplierPayments);
 
         $totalSale = $this->scopedTable('orders')
+            ->where('status', 'completed')
             ->whereBetween('created_at', $range)
             ->sum('total_amount') ?? 0;
 
         $saleIncludingTax = $totalSale;
 
         $saleReturn = $hasSaleReturns
-            ? ($this->scopedTable('sale_returns')->whereBetween('created_at', $range)->sum('total_amount') ?? 0)
+            ? ($this->scopedTable('sale_returns')->where('status', 'completed')->whereBetween('return_date', $range)->sum('total_amount') ?? 0)
             : 0;
 
         $saleDue = $hasRemainingBalance
-            ? ($this->scopedTable('orders')->whereBetween('created_at', $range)->where('remaining_balance', '>', 0)->sum('remaining_balance') ?? 0)
+            ? ($this->scopedTable('orders')->where('status', 'completed')->whereBetween('created_at', $range)->where('remaining_balance', '>', 0)->sum('remaining_balance') ?? 0)
             : 0;
 
-        $saleMinusPurchase  = $totalSale - $totalPurchase;
-        $overallDue         = $saleDue + $purchaseDue;
-        $profitMargin       = $totalSale > 0 ? ($saleMinusPurchase / $totalSale) * 100 : 0;
-        $totalPurchaseCount = $this->scopedTable('supplier_purchases')->whereBetween('created_at', $range)->count();
-        $totalSaleCount     = $this->scopedTable('orders')->whereBetween('created_at', $range)->count();
+        $netSale = (float) $totalSale - (float) $saleReturn;
+        $netPurchase = (float) $totalPurchase - (float) $purchaseReturn;
+        $saleMinusPurchase  = $netSale - $netPurchase;
+        // Net due position: receivable minus payable (never add the two).
+        $overallDue         = (float) $saleDue - (float) $purchaseDue;
+        $profitMargin       = $netSale > 0 ? ($saleMinusPurchase / $netSale) * 100 : 0;
+        $totalPurchaseCount = $this->scopedTable('supplier_purchases')->where('status', '!=', 'cancelled')->whereBetween('purchase_date', $range)->count();
+        $totalSaleCount     = $this->scopedTable('orders')->where('status', 'completed')->whereBetween('created_at', $range)->count();
 
         return compact(
             'fromDate',
@@ -91,9 +101,9 @@ class TradingReportController extends Controller
 
         $recentPurchases = $this->scopedTable('supplier_purchases')
             ->leftJoin('suppliers', 'supplier_purchases.supplier_id', '=', 'suppliers.id')
-            ->whereBetween('supplier_purchases.created_at', $range)
+            ->whereBetween('supplier_purchases.purchase_date', $range)
             ->select('supplier_purchases.*', 'suppliers.name as supplier_name')
-            ->orderBy('supplier_purchases.created_at', 'desc')
+            ->orderBy('supplier_purchases.purchase_date', 'desc')
             ->limit(5)
             ->get();
 
@@ -113,8 +123,8 @@ class TradingReportController extends Controller
                 $month->copy()->endOfMonth()->format('Y-m-d') . ' 23:59:59',
             ];
 
-            $monthlySales     = $this->scopedTable('orders')->whereBetween('created_at', $monthRange)->sum('total_amount') ?? 0;
-            $monthlyPurchases = $this->scopedTable('supplier_purchases')->whereBetween('created_at', $monthRange)->sum('total_amount') ?? 0;
+            $monthlySales     = $this->scopedTable('orders')->where('status', 'completed')->whereBetween('created_at', $monthRange)->sum('total_amount') ?? 0;
+            $monthlyPurchases = $this->scopedTable('supplier_purchases')->where('status', '!=', 'cancelled')->whereBetween('purchase_date', $monthRange)->sum('grand_total') ?? 0;
 
             $monthlyTrend[] = [
                 'month'      => $month->format('M'),
@@ -127,8 +137,9 @@ class TradingReportController extends Controller
 
         $topSuppliers = $this->scopedTable('supplier_purchases')
             ->leftJoin('suppliers', 'supplier_purchases.supplier_id', '=', 'suppliers.id')
-            ->whereBetween('supplier_purchases.created_at', $range)
-            ->select('suppliers.name', DB::raw('SUM(supplier_purchases.total_amount) as total'))
+            ->whereBetween('supplier_purchases.purchase_date', $range)
+            ->where('supplier_purchases.status', '!=', 'cancelled')
+            ->select('suppliers.name', DB::raw('SUM(supplier_purchases.grand_total) as total'))
             ->groupBy('suppliers.id', 'suppliers.name')
             ->orderBy('total', 'DESC')
             ->limit(5)
@@ -137,6 +148,7 @@ class TradingReportController extends Controller
         $topCustomers = $this->scopedTable('orders')
             ->leftJoin('customers', 'orders.customer_id', '=', 'customers.id')
             ->whereBetween('orders.created_at', $range)
+            ->where('orders.status', 'completed')
             ->whereNotNull('orders.customer_id')
             ->select('customers.name', DB::raw('SUM(orders.total_amount) as total'))
             ->groupBy('customers.id', 'customers.name')

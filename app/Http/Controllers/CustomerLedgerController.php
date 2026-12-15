@@ -101,65 +101,121 @@ class CustomerLedgerController extends Controller
         ]);
 
         $amount = round((float) $data['amount'], 2);
-        $baqaya = round($customer->baqayaBalance(), 2);
 
-        if ($baqaya <= 0) {
-            return back()->withErrors(['amount' => 'This customer has no outstanding baqaya.'])->withInput();
-        }
+        // The baqaya check runs INSIDE the transaction, after the open
+        // orders are locked: checking before the transaction let two
+        // concurrent payments both pass and leave one payment partially
+        // (or never) allocated while the ledger credited it in full.
+        try {
+            $payment = DB::transaction(function () use ($customer, $data, $amount) {
+                $openOrders = Order::where('customer_id', $customer->id)
+                    ->where('remaining_balance', '>', 0)
+                    ->orderBy('order_date')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
 
-        if ($amount > $baqaya + 0.001) {
-            return back()->withErrors(['amount' => 'Amount exceeds the outstanding baqaya of Rs ' . number_format($baqaya, 2) . '.'])->withInput();
-        }
+                $baqaya = round($openOrders->sum(fn ($o) => (float) $o->remaining_balance), 2);
 
-        $payment = DB::transaction(function () use ($customer, $data, $amount) {
-            $payment = CustomerPayment::create([
-                'tenant_id'      => $customer->tenant_id,
-                'customer_id'    => $customer->id,
-                'amount'         => $amount,
-                'payment_method' => $data['payment_method'],
-                'reference'      => $data['reference'] ?? null,
-                'notes'          => $data['notes'] ?? null,
-                'received_by'    => auth()->id(),
-                'paid_at'        => $data['paid_at'] ?? now(),
-            ]);
-
-            $openOrders = Order::where('customer_id', $customer->id)
-                ->where('remaining_balance', '>', 0)
-                ->orderBy('order_date')
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
-
-            $remaining = $amount;
-            $allocations = [];
-
-            foreach ($openOrders as $order) {
-                if ($remaining <= 0) {
-                    break;
+                if ($baqaya <= 0) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'amount' => 'This customer has no outstanding baqaya.',
+                    ]);
                 }
 
-                $applied = round(min($remaining, (float) $order->remaining_balance), 2);
+                if ($amount > $baqaya + 0.001) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'amount' => 'Amount exceeds the outstanding baqaya of Rs ' . number_format($baqaya, 2) . '.',
+                    ]);
+                }
 
-                $order->paid_amount = round((float) $order->paid_amount + $applied, 2);
-                $order->remaining_balance = round((float) $order->remaining_balance - $applied, 2);
-                $order->save();
+                $payment = CustomerPayment::create([
+                    'tenant_id'      => $customer->tenant_id,
+                    'customer_id'    => $customer->id,
+                    'amount'         => $amount,
+                    'payment_method' => $data['payment_method'],
+                    'reference'      => $data['reference'] ?? null,
+                    'notes'          => $data['notes'] ?? null,
+                    'received_by'    => auth()->id(),
+                    'paid_at'        => $data['paid_at'] ?? now(),
+                ]);
 
-                $allocations[] = ['order_id' => $order->id, 'amount' => $applied];
-                $remaining = round($remaining - $applied, 2);
-            }
+                $remaining = $amount;
+                $allocations = [];
 
-            $payment->allocations = $allocations;
-            $payment->order_id = count($allocations) === 1 ? $allocations[0]['order_id'] : null;
-            $payment->save();
+                foreach ($openOrders as $order) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
 
-            return $payment;
-        });
+                    $applied = round(min($remaining, (float) $order->remaining_balance), 2);
+
+                    $order->paid_amount = round((float) $order->paid_amount + $applied, 2);
+                    $order->remaining_balance = round((float) $order->remaining_balance - $applied, 2);
+                    $order->save();
+
+                    $allocations[] = ['order_id' => $order->id, 'amount' => $applied];
+                    $remaining = round($remaining - $applied, 2);
+                }
+
+                if ($remaining > 0.001) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'amount' => 'Payment could not be fully allocated against open orders. Please refresh and try again.',
+                    ]);
+                }
+
+                $payment->allocations = $allocations;
+                $payment->order_id = count($allocations) === 1 ? $allocations[0]['order_id'] : null;
+                $payment->save();
+
+                return $payment;
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
 
         $newBaqaya = round($customer->fresh()->baqayaBalance(), 2);
 
         return redirect()
             ->route('customers.ledger', $customer)
             ->with('success', 'Payment of Rs ' . number_format($amount, 2) . ' received. Remaining baqaya: Rs ' . number_format($newBaqaya, 2) . '.');
+    }
+
+    /**
+     * Reverse a ledger payment: unwind its FIFO allocations back onto the
+     * orders (paid decreases, baqaya increases) and delete the payment.
+     * Without this, a wrong entry permanently distorted order balances.
+     */
+    public function destroyPayment(Customer $customer, CustomerPayment $payment): RedirectResponse
+    {
+        $this->ensureTenantCustomer($customer);
+
+        if ($payment->customer_id !== $customer->id || $payment->tenant_id !== $customer->tenant_id) {
+            abort(404);
+        }
+
+        DB::transaction(function () use ($payment) {
+            foreach ((array) $payment->allocations as $allocation) {
+                $order = Order::where('id', $allocation['order_id'] ?? 0)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $order) {
+                    continue;
+                }
+
+                $applied = round((float) ($allocation['amount'] ?? 0), 2);
+                $order->paid_amount = round(max((float) $order->paid_amount - $applied, 0), 2);
+                $order->remaining_balance = round((float) $order->remaining_balance + $applied, 2);
+                $order->save();
+            }
+
+            $payment->delete();
+        });
+
+        return redirect()
+            ->route('customers.ledger', $customer)
+            ->with('success', 'Payment of Rs ' . number_format((float) $payment->amount, 2) . ' reversed. Baqaya restored.');
     }
 
     protected function ensureTenantCustomer(Customer $customer): void

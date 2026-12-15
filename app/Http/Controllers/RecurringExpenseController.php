@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RecurringExpense;
 use App\Models\ExpenseCategory;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RecurringExpenseController extends Controller
 {
@@ -25,8 +26,8 @@ class RecurringExpenseController extends Controller
     // Store new recurring expense
     public function store(Request $request)
     {
-        $request->validate([
-            'expense_category_id' => 'required|exists:expense_categories,id',
+        $data = $request->validate([
+            'expense_category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'amount' => 'required|numeric|min:0.01',
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
@@ -38,7 +39,8 @@ class RecurringExpenseController extends Controller
             'status' => 'boolean',
         ]);
 
-        RecurringExpense::create($request->all());
+        $data['status'] = $request->boolean('status');
+        RecurringExpense::create($data);
 
         return redirect()->route('recurring-expenses.index')->with('success', 'Recurring expense created successfully!');
     }
@@ -53,8 +55,8 @@ class RecurringExpenseController extends Controller
     // Update recurring expense
     public function update(Request $request, RecurringExpense $recurring)
     {
-        $request->validate([
-            'expense_category_id' => 'required|exists:expense_categories,id',
+        $data = $request->validate([
+            'expense_category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'amount' => 'required|numeric|min:0.01',
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
@@ -66,7 +68,8 @@ class RecurringExpenseController extends Controller
             'status' => 'boolean',
         ]);
 
-        $recurring->update($request->all());
+        $data['status'] = $request->boolean('status');
+        $recurring->update($data);
 
         return redirect()->route('recurring-expenses.index')->with('success', 'Recurring expense updated successfully!');
     }

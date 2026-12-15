@@ -22,6 +22,7 @@ class Expense extends Model
         'vendor_name',
         'reference_no',
         'status',
+        'recurring_expense_id',
     ];
 
     protected $casts = [
@@ -35,5 +36,9 @@ class Expense extends Model
 
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    public function recurringExpense() {
+        return $this->belongsTo(RecurringExpense::class);
     }
 }

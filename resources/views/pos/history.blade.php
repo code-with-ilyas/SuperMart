@@ -113,13 +113,13 @@
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->created_at->format('d M Y, h:i A') }}</td>
                             <td class="px-4 py-3">
-                                <a href="{{ route('pos.print', $order->id) }}" target="_blank"
+                                <button type="button" onclick="openInvoiceDialog({{ $order->id }})"
                                     class="text-blue-600 hover:text-blue-700 transition flex items-center gap-1 text-xs font-medium">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                     </svg>
                                     Print
-                                </a>
+                                </button>
                             </td>
                         </tr>
                         @endforeach
@@ -142,6 +142,8 @@
     </div>
 
 </div>
+
+@include('pos.partials.invoice-dialog')
 
 <style>
     .pagination {

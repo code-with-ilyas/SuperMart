@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\SaleReturn;
 use App\Models\Stock;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Services\StockBatchService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -107,9 +110,11 @@ class SaleReturnController extends Controller
 
         try {
             $products = Product::with('stock')
-                ->where('barcode', 'LIKE', "%{$q}%")
-                ->orWhere('sku', 'LIKE', "%{$q}%")
-                ->orWhere('name', 'LIKE', "%{$q}%")
+                ->where(function ($query) use ($q) {
+                    $query->where('barcode', 'LIKE', "%{$q}%")
+                        ->orWhere('sku', 'LIKE', "%{$q}%")
+                        ->orWhere('name', 'LIKE', "%{$q}%");
+                })
                 ->limit(10)
                 ->get();
 
@@ -143,46 +148,78 @@ class SaleReturnController extends Controller
         ]);
 
         try {
-            DB::beginTransaction();
-
             $items = json_decode($request->items, true);
-            $reason = $request->reason ?? 'Customer return';
-            $totalReturnAmount = 0;
-
-            // ✅ Process each item
-            foreach ($items as $item) {
-                $productId = $item['id'];
-                $quantity = $item['qty'];
-                $price = $item['price'];
-                $total = $quantity * $price;
-                $totalReturnAmount += $total;
-
-                // ✅ CREATE SALE RETURN
-                SaleReturn::create([
-                    'order_id' => null,
-                    'customer_id' => null,
-                    'product_id' => $productId,
-                    'quantity' => $quantity,
-                    'price' => $price,
-                    'total_amount' => $total,
-                    'reason' => $reason,
-                    'return_date' => now(),
-                    'status' => 'completed'
-                ]);
-
-                // ✅ ADD STOCK BACK
-                $this->addStockBack($productId, $quantity);
+            if (! is_array($items) || $items === []) {
+                throw ValidationException::withMessages(['items' => 'No return items supplied.']);
             }
 
-            DB::commit();
+            $reason = $request->reason ?? 'Customer return';
+            $totalReturnAmount = 0.0;
+
+            DB::transaction(function () use ($items, $reason, &$totalReturnAmount) {
+                // Aggregate duplicate product lines, resolve products
+                // server-side, and cap returns at the quantity actually sold.
+                $byProduct = [];
+                foreach ($items as $item) {
+                    $productId = (int) ($item['id'] ?? 0);
+                    $quantity = $item['qty'] ?? null;
+                    if ($productId <= 0 || ! is_numeric($quantity) || (float) $quantity <= 0) {
+                        throw ValidationException::withMessages(['items' => 'Each return item needs a valid product and quantity.']);
+                    }
+                    $byProduct[$productId] = ($byProduct[$productId] ?? 0) + (float) $quantity;
+                }
+
+                foreach ($byProduct as $productId => $quantity) {
+                    $product = Product::find($productId);
+                    if (! $product) {
+                        throw ValidationException::withMessages(['items' => 'One of the return products is invalid.']);
+                    }
+
+                    $soldQty = (float) OrderItem::where('product_id', $product->id)
+                        ->whereHas('order', fn ($q) => $q->where('status', 'completed'))
+                        ->sum('quantity');
+                    $alreadyReturned = (float) SaleReturn::where('product_id', $product->id)
+                        ->where('status', 'completed')
+                        ->sum('quantity');
+
+                    if ($alreadyReturned + $quantity > $soldQty) {
+                        throw ValidationException::withMessages([
+                            'items' => "Return quantity for {$product->name} exceeds sold quantity. Sold: {$soldQty}, already returned: {$alreadyReturned}.",
+                        ]);
+                    }
+
+                    $price = (float) $product->price;
+                    $total = $quantity * $price;
+                    $totalReturnAmount += $total;
+
+                    SaleReturn::create([
+                        'order_id' => null,
+                        'customer_id' => null,
+                        'product_id' => $product->id,
+                        'quantity' => $quantity,
+                        'price' => $price,
+                        'total_amount' => $total,
+                        'reason' => $reason,
+                        'return_date' => now(),
+                        'status' => 'completed'
+                    ]);
+
+                    $this->addStockBack($product->id, $quantity);
+                }
+            });
 
             return response()->json([
                 'success' => true,
                 'message' => 'Return processed successfully!',
                 'total_return' => $totalReturnAmount
             ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Invalid return.',
+                'errors' => $e->errors(),
+            ], 422);
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Sale Return Error:', ['message' => $e->getMessage()]);
 
             return response()->json([
@@ -195,36 +232,40 @@ class SaleReturnController extends Controller
     // ✅ ADD STOCK BACK
     private function addStockBack($productId, $quantity)
     {
-        try {
-            $stock = Stock::where('product_id', $productId)->first();
+        $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
 
-            if ($stock) {
-                $oldStock = $stock->current_stock;
-                $newStock = $oldStock + $quantity;
-                $stock->current_stock = $newStock;
-                $stock->save();
-
-                Log::info('Stock Added Back:', [
-                    'product_id' => $productId,
-                    'old_stock' => $oldStock,
-                    'added' => $quantity,
-                    'new_stock' => $newStock
-                ]);
-            } else {
-                // Create stock if doesn't exist
-                Stock::create([
-                    'product_id' => $productId,
-                    'current_stock' => $quantity,
-                    'min_stock_level' => 10,
-                    'location' => 'Main Store',
-                    'stock_type' => 'in',
-                    'quantity' => $quantity,
-                    'cost_per_unit' => 0,
-                ]);
-            }
-        } catch (\Exception $e) {
-            Log::error('Stock Add Back Error:', ['message' => $e->getMessage()]);
+        if ($stock) {
+            $stock->current_stock = (float) $stock->current_stock + (float) $quantity;
+            $stock->quantity = (float) $stock->quantity + (float) $quantity;
+            $stock->save();
+        } else {
+            Stock::create([
+                'product_id' => $productId,
+                'current_stock' => $quantity,
+                'min_stock_level' => 10,
+                'location' => 'Main Store',
+                'stock_type' => 'in',
+                'quantity' => $quantity,
+                'cost_per_unit' => 0,
+            ]);
         }
+
+        // Returned units must be sellable again: restore batch quantity too.
+        app(StockBatchService::class)->restoreToBatch((int) $productId, (float) $quantity);
+    }
+
+    private function removeStockBack($productId, $quantity): void
+    {
+        $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
+        if (! $stock || (float) $stock->current_stock < (float) $quantity) {
+            throw ValidationException::withMessages(['status' => 'Cannot reject this return because the returned stock has already been sold.']);
+        }
+
+        $stock->current_stock = (float) $stock->current_stock - (float) $quantity;
+        $stock->quantity = (float) $stock->quantity - (float) $quantity;
+        $stock->save();
+
+        app(StockBatchService::class)->deductForStockOut((int) $productId, (float) $quantity);
     }
 
     public function show($id)
@@ -239,17 +280,28 @@ class SaleReturnController extends Controller
             'status' => 'required|in:pending,approved,completed,rejected'
         ]);
 
-        $return = SaleReturn::findOrFail($id);
-        $oldStatus = $return->status;
-        $return->update(['status' => $request->status]);
+        try {
+            DB::transaction(function () use ($request, $id) {
+                $return = SaleReturn::lockForUpdate()->findOrFail($id);
+                $oldStatus = $return->status;
+                $newStatus = $request->status;
 
-        // If rejected, deduct stock back
-        if ($request->status == 'rejected' && $oldStatus != 'rejected') {
-            $stock = Stock::where('product_id', $return->product_id)->first();
-            if ($stock) {
-                $stock->current_stock = max(0, $stock->current_stock - $return->quantity);
-                $stock->save();
-            }
+                if ($oldStatus === $newStatus) {
+                    return;
+                }
+
+                // Stock is present for every status except rejected, so
+                // transitions across the rejected boundary move stock both ways.
+                if ($newStatus === 'rejected' && $oldStatus !== 'rejected') {
+                    $this->removeStockBack($return->product_id, (float) $return->quantity);
+                } elseif ($oldStatus === 'rejected' && $newStatus !== 'rejected') {
+                    $this->addStockBack($return->product_id, (float) $return->quantity);
+                }
+
+                $return->update(['status' => $newStatus]);
+            });
+        } catch (ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors());
         }
 
         return redirect()->back()

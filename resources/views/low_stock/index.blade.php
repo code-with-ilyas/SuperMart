@@ -57,7 +57,7 @@
                     <tbody class="divide-y divide-gray-100 bg-white">
                         @foreach($lowStocks as $product)
                             @php
-                                $current = $product->stock->quantity ?? 0;
+                                $current = $product->stock->current_stock ?? 0;
                                 $min = $product->min_stock ?? 0;
                                 $severity = $current <= 0 ? 'out' : ($current <= ($min / 2) ? 'critical' : 'low');
                             @endphp

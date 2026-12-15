@@ -106,6 +106,13 @@
                                         @if($entry['type'] === 'payment' && !empty($entry['payment']->notes))
                                             <div class="text-muted small">{{ $entry['payment']->notes }}</div>
                                         @endif
+                                        @if($entry['type'] === 'payment')
+                                            <form method="POST" action="{{ route('customers.payments.destroy', [$customer, $entry['payment']]) }}" class="d-inline" onsubmit="return confirm('Ye payment reverse kar dein? Baqaya wapas barh jayega.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-2" title="Reverse this payment">Reverse</button>
+                                            </form>
+                                        @endif
                                     </td>
                                     <td class="text-end fw-semibold" style="color: #0B1F3A;">{{ $entry['debit'] > 0 ? 'Rs ' . number_format($entry['debit'], 2) : '—' }}</td>
                                     <td class="text-end fw-semibold" style="color: #059669;">{{ $entry['credit'] > 0 ? 'Rs ' . number_format($entry['credit'], 2) : '—' }}</td>
