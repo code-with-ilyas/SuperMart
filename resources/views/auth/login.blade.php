@@ -97,6 +97,10 @@
         </button>
     </form>
 
+    <p class="text-center text-xs text-slate-400 mt-5">
+        Naya account chahiye? Account sirf Super Admin banata hai — un se rabta karen.
+    </p>
+
     <style>
         #email:focus, #password:focus {
             border-color: #10b981 !important;

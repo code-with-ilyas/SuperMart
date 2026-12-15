@@ -7,15 +7,18 @@ use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
+    // Public registration is closed (Phase 5): accounts are created by
+    // the Super Admin only. The route name stays so old links land on
+    // a clear notice instead of a 404.
+    Route::get('register', fn () => view('auth.register-closed'))
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', fn () => redirect()->route('login')
+        ->with('status', 'Public registration band hai. Account sirf Super Admin banata hai — un se rabta karen.'));
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

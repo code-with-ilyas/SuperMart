@@ -16,6 +16,7 @@ class MartRecord extends Model
         'total_expense',
         'net_cash',
         'notes',
+        'source',
     ];
 
     protected $casts = [

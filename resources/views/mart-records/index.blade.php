@@ -194,7 +194,13 @@
                 <tr class="hover:bg-emerald-50/40 transition">
                     <td class="px-6 py-4 text-sm text-slate-500">{{ $records->firstItem() + $loop->index }}</td>
                     <td class="px-6 py-4">
-                        <p class="font-semibold text-slate-900 text-sm">{{ $record->month_name }}</p>
+                        <p class="font-semibold text-slate-900 text-sm">{{ $record->month_name }}
+                            @if($record->source === 'auto')
+                                <span class="ml-1 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white">AUTO</span>
+                            @else
+                                <span class="ml-1 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-white">MANUAL</span>
+                            @endif
+                        </p>
                         <p class="text-xs text-slate-500">{{ $record->year }}</p>
                     </td>
                     <td class="px-6 py-4 text-sm text-right text-emerald-600 font-semibold">

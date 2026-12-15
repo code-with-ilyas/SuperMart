@@ -6,7 +6,13 @@
 
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <h2 class="text-lg font-bold text-gray-900 tracking-tight">📄 {{ $martRecord->label }}</h2>
+            <h2 class="text-lg font-bold text-gray-900 tracking-tight">📄 {{ $martRecord->label }}
+                @if($martRecord->source === 'auto')
+                    <span class="ml-1 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white">AUTO — SYSTEM SE</span>
+                @else
+                    <span class="ml-1 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-white">MANUAL (PURANA)</span>
+                @endif
+            </h2>
             <p class="text-[10px] text-gray-500 tracking-wider uppercase font-semibold">Monthly Record Details</p>
         </div>
         <a href="{{ route('mart-records.index') }}"
