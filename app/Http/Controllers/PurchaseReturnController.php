@@ -21,7 +21,8 @@ class PurchaseReturnController extends Controller
         $returns = PurchaseReturn::with(['supplier', 'product', 'supplierPurchase'])
             ->latest('return_date')
             ->paginate(20);
-        $purchases = SupplierPurchase::with('supplier')->latest()->limit(100)->get();
+        // Only received purchases hold stock that can be returned.
+        $purchases = SupplierPurchase::with('supplier')->where('status', 'received')->latest()->limit(100)->get();
         $suppliers = Supplier::orderBy('name')->get();
         $products  = Product::orderBy('name')->get();
         $totalReturned = PurchaseReturn::where('status', 'completed')->sum('total_amount');
@@ -60,6 +61,15 @@ class PurchaseReturnController extends Controller
 
                 if ((int) $purchase->supplier_id !== (int) $supplier->id) {
                     throw ValidationException::withMessages(['supplier_id' => 'Selected supplier does not match the selected purchase.']);
+                }
+
+                // A pending/approved purchase has no stock in inventory yet,
+                // so there is nothing to return. Completed returns deduct
+                // stock — only received purchases may be returned.
+                if ($data['status'] === 'completed' && ! $purchase->isReceived()) {
+                    throw ValidationException::withMessages([
+                        'supplier_purchase_id' => 'Only received purchases can be returned. Mark the purchase as received first.',
+                    ]);
                 }
 
                 $items = $purchase->items()->where('product_id', $product->id)->get();

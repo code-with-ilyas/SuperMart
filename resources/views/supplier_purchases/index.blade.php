@@ -37,6 +37,7 @@
                     <th class="w-[10%] px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Supplier</th>
                     <th class="w-[8%]  px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Invoice</th>
                     <th class="w-[7%]  px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Date</th>
+                    <th class="w-[9%]  px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Status</th>
                     <th class="w-[11%] px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Product</th>
                     <th class="w-[5%]  px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Qty</th>
                     <th class="w-[6%]  px-2 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Cost</th>
@@ -72,6 +73,19 @@
 
                         <td class="px-2 py-2 text-xs text-gray-700 align-top truncate">
                             @if($itemIndex === 0) {{ \Carbon\Carbon::parse($purchase->purchase_date)->format('d-m-y') }} @endif
+                        </td>
+
+                        <td class="px-2 py-2 text-xs align-top">
+                            @if($itemIndex === 0)
+                                @if($purchase->status === 'received')
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Received</span>
+                                @elseif($purchase->status === 'cancelled')
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-red-50 text-red-700 border border-red-200">Cancelled</span>
+                                @else
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">{{ ucfirst($purchase->status) }}</span>
+                                    <span class="block text-[9px] text-amber-600 mt-0.5">Stock pending</span>
+                                @endif
+                            @endif
                         </td>
 
                         <td class="px-2 py-2 text-xs text-gray-900 align-top truncate" title="{{ $item->product->name ?? 'N/A' }}">
@@ -125,6 +139,22 @@
                             @if($itemIndex === 0)
                             <div class="flex items-center justify-center gap-1">
 
+                                @if(in_array($purchase->status, ['pending', 'approved']))
+                                <form action="{{ route('supplier-purchases.mark-received', $purchase->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Mark this purchase as received? Its stock will be added to inventory.')"
+                                    class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                        class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-600 hover:text-emerald-700 border border-emerald-200 transition"
+                                        title="Mark Received (stock add hoga)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </button>
+                                </form>
+                                @endif
+
                                 <a href="{{ route('supplier-purchases.edit', $purchase->id) }}"
                                     class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-600 hover:text-amber-700 border border-amber-200 transition"
                                     title="Edit">
@@ -159,7 +189,7 @@
                 @empty
 
                 <tr>
-                    <td colspan="14" class="px-4 py-10 text-center text-gray-500">
+                    <td colspan="15" class="px-4 py-10 text-center text-gray-500">
                         <svg class="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                         </svg>

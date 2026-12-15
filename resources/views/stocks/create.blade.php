@@ -206,10 +206,11 @@
                     @error('expiry_date')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Min Stock Level -->
+                <!-- Min Stock Level (mirror of product Min Stock) -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Min Stock Alert</label>
-                    <input type="number" name="min_stock_level" value="{{ old('min_stock_level', 10) }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    <input type="number" name="min_stock_level" value="{{ old('min_stock_level', 0) }}" readonly class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-gray-500 text-sm cursor-not-allowed">
+                    <p class="text-[10px] text-gray-400 mt-0.5">Low-stock alert product ke <b>Min Stock</b> se aata hai — Product edit se badlen.</p>
                     @error('min_stock_level')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 

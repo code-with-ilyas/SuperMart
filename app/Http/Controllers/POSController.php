@@ -149,6 +149,12 @@ class POSController extends Controller
 
             Log::info('POS Store Request:', $request->all());
 
+            // Normalize payment_type before validation so 'Cash' / 'CASH'
+            // are accepted and always stored as one canonical value.
+            $request->merge([
+                'payment_type' => strtolower(trim((string) $request->input('payment_type', ''))),
+            ]);
+
             // ✅ Fix: Accept items as array or JSON
             $validated = $request->validate([
                 'total' => 'required|numeric|min:0',
@@ -156,7 +162,7 @@ class POSController extends Controller
                 'customer_id' => 'nullable|integer',
                 'paid_amount' => 'required|numeric|min:0',
                 'remaining_balance' => 'nullable|numeric',
-                'payment_type' => 'required|string'
+                'payment_type' => 'required|in:cash,card,bank,cheque,online'
             ]);
 
             // ✅ ITEMS ARE PRICED SERVER-SIDE: the client's total and item
@@ -277,8 +283,8 @@ class POSController extends Controller
                 'total_amount' => $billTotal,
                 'paid_amount' => $paidAmount,
                 'remaining_balance' => $remainingBalance,
-                'payment_type' => $request->payment_type,
-                'payment_method' => $request->payment_type,
+                'payment_type' => $validated['payment_type'],
+                'payment_method' => $validated['payment_type'],
                 'discount' => 0,
                 'tax' => 0,
                 'order_date' => now(),
@@ -433,7 +439,8 @@ class POSController extends Controller
                 $stock = Stock::create([
                     'product_id' => $productId,
                     'current_stock' => 0,
-                    'min_stock_level' => 10,
+                    // Mirror of products.min_stock (the single low-stock rule).
+                    'min_stock_level' => (float) (\App\Models\Product::find($productId)?->min_stock ?? 0),
                     'location' => 'Main Store',
                     'stock_type' => 'in',
                     'quantity' => 0,

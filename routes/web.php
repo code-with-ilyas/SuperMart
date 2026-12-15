@@ -166,6 +166,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
         Route::middleware(['tenant.active:supplier_purchases', 'permission:purchases'])->group(function () {
             Route::get('supplier-purchases/lookup', [SupplierPurchaseController::class, 'lookupByBarcode'])->name('supplier-purchases.lookup');
             Route::post('supplier-purchases/quick-product', [SupplierPurchaseController::class, 'storeQuickProduct'])->name('supplier-purchases.quick-product');
+            Route::post('supplier-purchases/{id}/mark-received', [SupplierPurchaseController::class, 'markReceived'])->name('supplier-purchases.mark-received');
             Route::resource('supplier-purchases', SupplierPurchaseController::class)->except(['show']);
 
             Route::get('supplier-payments', [SupplierPaymentController::class, 'index'])->name('supplier-payments.index');

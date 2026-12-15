@@ -143,6 +143,8 @@ class SupplierPurchaseController extends Controller
             }
             $grandTotal = $subtotal - $discount + $tax + $shippingCost;
 
+            $status = $request->status ?? 'pending';
+
             $purchase = SupplierPurchase::create([
                 'supplier_id' => $request->supplier_id,
                 'invoice_no' => $request->invoice_no,
@@ -156,15 +158,17 @@ class SupplierPurchaseController extends Controller
                 'total_profit' => $totalProfit,
                 'payment_status' => $request->payment_status ?? 'unpaid',
                 'payment_method' => $request->payment_method ?? null,
-                'status' => $request->status ?? 'pending',
-                'received_date' => $request->received_date ?? null,
+                'status' => $status,
+                'received_date' => $request->received_date ?? ($status === 'received' ? $request->purchase_date : null),
                 'notes' => $request->notes ?? null,
             ]);
 
             $purchase->load('supplier');
             foreach ($items as $itemData) {
                 $item = $purchase->items()->create($itemData);
-                if ($purchase->status !== 'cancelled') {
+                // Stock enters inventory only on receipt. Pending/approved
+                // purchases are paper orders: no stock, no batches yet.
+                if ($purchase->isReceived()) {
                     $this->sync->syncItem($purchase, $item);
                 }
             }
@@ -172,9 +176,11 @@ class SupplierPurchaseController extends Controller
             DB::commit();
 
             return redirect()->route('supplier-purchases.index')
-                ->with('success', $purchase->status === 'cancelled'
-                    ? 'Cancelled purchase recorded. No stock was added.'
-                    : 'Purchase order created successfully! Stock and batches updated.');
+                ->with('success', match ($purchase->status) {
+                    'cancelled' => 'Cancelled purchase recorded. No stock was added.',
+                    'received' => 'Purchase created and stock updated!',
+                    default => 'Purchase saved as ' . ucfirst($purchase->status) . ' — stock will be added when you mark it Received.',
+                });
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e;
@@ -320,37 +326,56 @@ class SupplierPurchaseController extends Controller
                 'expiry_date' => $i->expiry_date,
             ])->all();
 
-            $stockAffectingChange = $normalize($oldItems) !== $normalize($items)
+            // Stock enters inventory only on receipt (status = received).
+            // $wasSynced reflects reality (batches exist), which also covers
+            // legacy pending purchases whose stock was synced before this
+            // rule existed.
+            $itemsChanged = $normalize($oldItems) !== $normalize($items)
                 || (int) $purchase->supplier_id !== (int) $request->supplier_id
                 || (string) $purchase->invoice_no !== (string) $request->invoice_no
                 || round((float) $purchase->discount, 2) !== round($discount, 2)
                 || round((float) $purchase->tax, 2) !== round($tax, 2)
-                || round((float) $purchase->shipping_cost, 2) !== round($shippingCost, 2)
-                || ($purchase->status !== 'cancelled' && $newStatus === 'cancelled')
-                || ($purchase->status === 'cancelled' && $newStatus !== 'cancelled');
+                || round((float) $purchase->shipping_cost, 2) !== round($shippingCost, 2);
 
-            if ($stockAffectingChange && $this->sync->hasConsumedBatches($purchase)) {
+            $wasSynced = $this->sync->purchaseBatches($purchase)->isNotEmpty();
+            $shouldSync = $newStatus === 'received';
+            $stockRelevant = $itemsChanged || $newStatus !== $purchase->status;
+
+            // Legacy pending purchase whose stock is already in inventory,
+            // now being marked received with identical items: only the
+            // status changes — never sync twice.
+            $statusOnlySync = $wasSynced && $shouldSync && ! $itemsChanged;
+
+            if ($stockRelevant && ! $statusOnlySync && $wasSynced && $this->sync->hasConsumedBatches($purchase)) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'products' => 'This purchase cannot be edited because part of its stock has already been sold or used. Use a purchase return or stock adjustment instead.',
                 ]);
             }
 
-            if (! $stockAffectingChange) {
-                // Only non-stock fields may change once stock is consumed.
+            $receivedDate = $request->received_date
+                ?? ($shouldSync ? ($purchase->received_date ?? now()->toDateString()) : $purchase->received_date);
+
+            if (! $stockRelevant || $statusOnlySync) {
+                // Only non-stock fields change (payment, notes, or a
+                // status-only receipt of already-synced legacy stock).
                 $purchase->update([
                     'payment_status' => $request->payment_status ?? $purchase->payment_status,
                     'payment_method' => $request->payment_method ?? $purchase->payment_method,
                     'status' => $newStatus,
-                    'received_date' => $request->received_date ?? $purchase->received_date,
+                    'received_date' => $receivedDate,
                     'notes' => $request->notes ?? $purchase->notes,
                 ]);
 
                 DB::commit();
                 return redirect()->route('supplier-purchases.index')
-                    ->with('success', 'Purchase order updated successfully!');
+                    ->with('success', $statusOnlySync
+                        ? 'Purchase marked as received. Stock was already in inventory.'
+                        : 'Purchase order updated successfully!');
             }
 
-            $this->sync->reverseSync($purchase);
+            if ($wasSynced) {
+                $this->sync->reverseSync($purchase);
+            }
             $purchase->items()->delete();
 
             $purchase->update([
@@ -367,14 +392,14 @@ class SupplierPurchaseController extends Controller
                 'payment_status' => $request->payment_status ?? 'unpaid',
                 'payment_method' => $request->payment_method ?? null,
                 'status' => $newStatus,
-                'received_date' => $request->received_date ?? null,
+                'received_date' => $receivedDate,
                 'notes' => $request->notes ?? null,
             ]);
 
             $purchase->load('supplier');
             foreach ($items as $itemData) {
                 $item = $purchase->items()->create($itemData);
-                if ($newStatus !== 'cancelled') {
+                if ($shouldSync) {
                     $this->sync->syncItem($purchase, $item);
                 }
             }
@@ -382,9 +407,11 @@ class SupplierPurchaseController extends Controller
             DB::commit();
 
             return redirect()->route('supplier-purchases.index')
-                ->with('success', $newStatus === 'cancelled'
-                    ? 'Purchase cancelled. Its stock was reversed.'
-                    : 'Purchase order updated successfully! Stock and batches re-synced.');
+                ->with('success', match ($newStatus) {
+                    'cancelled' => 'Purchase cancelled. Its stock was reversed.',
+                    'received' => 'Purchase updated and stock synced!',
+                    default => 'Purchase updated as ' . ucfirst($newStatus) . ' — stock will be added when you mark it Received.',
+                });
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e;
@@ -392,6 +419,55 @@ class SupplierPurchaseController extends Controller
             DB::rollBack();
             Log::error('Purchase Update Error:', ['message' => $e->getMessage()]);
             return back()->with('error', 'Error updating purchase: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    /**
+     * Mark a pending/approved purchase as received: this is the moment its
+     * stock enters inventory. Legacy purchases whose stock was synced
+     * before the receipt rule existed only get their status updated.
+     */
+    public function markReceived($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $purchase = SupplierPurchase::with('items')->lockForUpdate()->findOrFail($id);
+
+            if ($purchase->isReceived()) {
+                DB::rollBack();
+                return back()->with('error', 'This purchase is already marked as received.');
+            }
+
+            if ($purchase->status === 'cancelled') {
+                DB::rollBack();
+                return back()->with('error', 'A cancelled purchase cannot be marked as received.');
+            }
+
+            $alreadySynced = $this->sync->purchaseBatches($purchase)->isNotEmpty();
+
+            $purchase->update([
+                'status' => 'received',
+                'received_date' => $purchase->received_date ?? now()->toDateString(),
+            ]);
+
+            if (! $alreadySynced) {
+                $purchase->load('supplier');
+                foreach ($purchase->items as $item) {
+                    $this->sync->syncItem($purchase, $item);
+                }
+            }
+
+            DB::commit();
+
+            return redirect()->route('supplier-purchases.index')
+                ->with('success', $alreadySynced
+                    ? 'Purchase marked as received. Stock was already in inventory.'
+                    : 'Purchase received! Stock and batches updated.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Purchase Mark Received Error:', ['message' => $e->getMessage()]);
+            return back()->with('error', 'Error marking purchase as received: ' . $e->getMessage());
         }
     }
 

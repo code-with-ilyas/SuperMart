@@ -57,10 +57,21 @@ class Stock extends Model
                Carbon::now()->diffInDays($this->expiry_date) <= 30;
     }
 
+    // Low-stock rule (single source of truth): a product is low when its
+    // sellable stock is at or below the product's own min_stock. The legacy
+    // stocks.min_stock_level column is only a mirror of products.min_stock
+    // and is used solely as a fallback when the product relation is absent.
+    public function lowStockThreshold(): float
+    {
+        $product = $this->relationLoaded('product') ? $this->product : $this->product()->first();
+
+        return (float) ($product->min_stock ?? $this->min_stock_level ?? 0);
+    }
+
     // Check if stock is low
     public function isLowStock()
     {
-        return $this->current_stock <= $this->min_stock_level;
+        return (float) $this->current_stock <= $this->lowStockThreshold();
     }
 
     // Get status
@@ -68,7 +79,7 @@ class Stock extends Model
     {
         if ($this->current_stock <= 0) return 'Out of Stock';
         if ($this->isExpired()) return 'Expired';
-        if ($this->current_stock <= $this->min_stock_level) return 'Low Stock';
+        if ($this->isLowStock()) return 'Low Stock';
         if ($this->isExpiringSoon()) return 'Expiring Soon';
         return 'Good';
     }

@@ -118,6 +118,18 @@
                     <input type="date" name="purchase_date" value="{{ old('purchase_date', date('Y-m-d')) }}"
                         class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                 </div>
+
+                <!-- Status -->
+                <div>
+                    <label class="block text-gray-700 mb-1 text-[11px] font-semibold uppercase tracking-wider">Status</label>
+                    <select name="status" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
+                        <option value="received" {{ old('status', 'received') == 'received' ? 'selected' : '' }}>Received — maal mil gaya, stock add ho jayega</option>
+                        <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>Pending — stock abhi nahi aayega</option>
+                        <option value="approved" {{ old('status') == 'approved' ? 'selected' : '' }}>Approved — stock abhi nahi aayega</option>
+                        <option value="cancelled" {{ old('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    </select>
+                    <p class="text-[10px] text-gray-400 mt-1">Stock sirf <b>Received</b> par add hota hai. Maal baad mein aaye to Pending rakhen, milne par list se "Received" kar dein.</p>
+                </div>
             </div>
 
             {{-- COMPACT BARCODE SCAN BAR --}}
@@ -197,7 +209,6 @@
 
 <script>
     window.__products = {!! json_encode($products->toArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
-    console.log('Products loaded:', window.__products.length);
 </script>
 <input type="hidden" id="lookup-url" value="{{ route('supplier-purchases.lookup') }}">
 {{-- ✅ ID of the just-created product (if we came back from /products/create) --}}
@@ -1211,7 +1222,6 @@
         }
 
         opt.click();
-        console.log('[AUTO-SELECT] New product selected:', opt.dataset.name);
 
         firstRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
         firstRow.style.transition = 'background 0.6s';
@@ -1229,7 +1239,6 @@
         const oldProducts = Array.isArray(window.__oldProducts) ? window.__oldProducts : [];
         if (!oldProducts.length) return false;
 
-        console.log('[RESTORE] Repopulating', oldProducts.length, 'product rows from old input.');
 
         oldProducts.forEach(function(p) {
             const pid = p.product_id || '';
@@ -1334,7 +1343,6 @@
 
             // Load products (flattened by the controller)
             products = Array.isArray(window.__products) ? window.__products : [];
-            console.log('[BOOT] Products available:', products.length);
             if (!products.length) {
                 console.error('❌ No products loaded. Check the controller create() method and DB.');
             }
@@ -1426,7 +1434,6 @@
             // ✅ Auto-select the newly-created product (if we came back from /products/create)
             const newProductId = document.getElementById('new-product-id')?.value || '';
             if (newProductId) {
-                console.log('[BOOT] Will auto-select new product ID:', newProductId);
                 tryAutoSelectNewProduct(newProductId, 0);
             }
 

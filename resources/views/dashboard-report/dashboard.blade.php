@@ -161,8 +161,8 @@
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $stockAlertsPaginated->firstItem() + $index }}</td>
                             <td class="px-4 py-3 text-sm font-semibold text-gray-900">{{ $alert['product_name'] ?? 'N/A' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $alert['location'] ?? 'Main Store' }}</td>
-                            <td class="px-4 py-3 text-sm font-bold {{ ($alert['current_stock'] ?? 0) <= 0 ? 'text-red-600' : (($alert['current_stock'] ?? 0) <= 5 ? 'text-amber-600' : 'text-emerald-600') }}">{{ $alert['current_stock'] ?? 0 }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ $alert['min_level'] ?? 10 }}</td>
+                            <td class="px-4 py-3 text-sm font-bold {{ ($alert['status'] ?? '') == 'Out of Stock' ? 'text-red-600' : (($alert['status'] ?? '') == 'Critical' ? 'text-amber-600' : 'text-emerald-600') }}">{{ $alert['current_stock'] ?? 0 }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ $alert['min_level'] ?? 0 }}</td>
                             <td class="px-4 py-3">
                                 <span class="px-2.5 py-1 text-xs font-semibold rounded-full 
                                     {{ ($alert['status'] ?? '') == 'Out of Stock' ? 'bg-red-50 text-red-700 border border-red-200' : 
@@ -175,7 +175,7 @@
                                 <div class="flex items-center gap-2">
                                     <div class="flex-1 bg-gray-200 rounded-full h-2 min-w-[60px]">
                                         @php $percentage = (($alert['current_stock'] ?? 0) / max(($alert['min_level'] ?? 1), 1)) * 100; $percentage = min($percentage, 100); @endphp
-                                        <div class="h-2 rounded-full {{ ($alert['current_stock'] ?? 0) <= 0 ? 'bg-red-500' : (($alert['current_stock'] ?? 0) <= 5 ? 'bg-amber-500' : 'bg-emerald-500') }}" style="width: {{ $percentage }}%"></div>
+                                        <div class="h-2 rounded-full {{ ($alert['status'] ?? '') == 'Out of Stock' ? 'bg-red-500' : (($alert['status'] ?? '') == 'Critical' ? 'bg-amber-500' : 'bg-emerald-500') }}" style="width: {{ $percentage }}%"></div>
                                     </div>
                                     <span class="text-xs text-gray-600 font-mono font-semibold">{{ round($percentage) }}%</span>
                                 </div>

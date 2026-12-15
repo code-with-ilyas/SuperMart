@@ -39,7 +39,8 @@ class SupplierPurchaseSyncService
             ['product_id' => $item->product_id],
             [
                 'current_stock'   => 0,
-                'min_stock_level' => 10,
+                // Mirror of products.min_stock (the single low-stock rule).
+                'min_stock_level' => (float) ($product->min_stock ?? 0),
                 'location'        => 'Main Store',
                 'stock_type'      => 'in',
                 'quantity'        => 0,

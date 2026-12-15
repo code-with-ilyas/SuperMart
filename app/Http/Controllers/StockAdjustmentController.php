@@ -75,6 +75,8 @@ class StockAdjustmentController extends Controller
     // Show single adjustment
     public function show(StockAdjustment $stockAdjustment)
     {
+        $stockAdjustment->load(['product.stock', 'user']);
+
         return view('stock_adjustments.show', compact('stockAdjustment'));
     }
 

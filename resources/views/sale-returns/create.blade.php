@@ -218,7 +218,7 @@
             <template x-for="oi in orderItems" :key="oi.product_id">
                 <div class="bg-white rounded-lg p-3 mb-2 shadow-sm border border-gray-200" :class="oi.returnable_qty <= 0 ? 'opacity-60' : ''">
                     <div class="flex items-center gap-3">
-                        <img :src="oi.image || 'https://via.placeholder.com/48'" class="w-11 h-11 rounded-lg object-cover bg-gray-100">
+                        <img :src="oi.image || '{{ asset('images/product-placeholder.svg') }}'" class="w-11 h-11 rounded-lg object-cover bg-gray-100">
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-gray-900 text-sm truncate" x-text="oi.name"></p>
                             <p class="text-xs text-gray-500" x-text="'Rs ' + oi.price.toLocaleString() + ' (order price)'"></p>
@@ -401,7 +401,7 @@ function saleReturn() {
                     name: oi.name,
                     price: oi.price,
                     qty: 1,
-                    image: oi.image || 'https://via.placeholder.com/48',
+                    image: oi.image || '{{ asset('images/product-placeholder.svg') }}',
                     maxQty: oi.returnable_qty,
                     returnable: oi.returnable_qty,
                     soldQty: oi.sold_qty,
@@ -443,7 +443,7 @@ function saleReturn() {
                             sku: p.sku,
                             price: p.price,
                             current_stock: p.current_stock || 0,
-                            image: p.image || 'https://via.placeholder.com/40'
+                            image: p.image || '{{ asset('images/product-placeholder.svg') }}'
                         }));
                         this.showSearchDropdown = true;
                     } else {
@@ -522,7 +522,7 @@ function saleReturn() {
                     name: name,
                     price: price,
                     qty: 1,
-                    image: image || 'https://via.placeholder.com/48',
+                    image: image || '{{ asset('images/product-placeholder.svg') }}',
                     maxQty: currentStock || 999
                 });
             }

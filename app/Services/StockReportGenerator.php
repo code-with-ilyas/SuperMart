@@ -113,6 +113,22 @@ class StockReportGenerator
     }
 
     /**
+     * Invoice numbers of purchases that actually hold stock batches.
+     * Used to count legacy purchases (synced before the receipt rule)
+     * as stock-in while excluding new pending orders.
+     */
+    private function syncedPurchaseInvoiceNos(int $tenantId): array
+    {
+        return StockBatch::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenantId)
+            ->whereNotNull('supplier_reference')
+            ->distinct()
+            ->pluck('supplier_reference')
+            ->filter()
+            ->all();
+    }
+
+    /**
      * Check if there is any stock movement data in the given month.
      */
     public function monthHasStockData(int $tenantId, Carbon $fromDate, Carbon $toDate): bool
@@ -132,12 +148,20 @@ class StockReportGenerator
 
         if ($hasSales) return true;
 
+        // Only purchases whose stock actually entered inventory count as
+        // stock-in: received purchases, plus legacy purchases that already
+        // hold batches. Pending orders add no stock.
+        $syncedInvoiceNos = $this->syncedPurchaseInvoiceNos($tenantId);
+
         $hasPurchases = SupplierPurchaseItem::withoutGlobalScope('tenant')
-            ->whereHas('purchase', function ($q) use ($tenantId, $fromDatetime, $toDatetime) {
+            ->whereHas('purchase', function ($q) use ($tenantId, $fromDatetime, $toDatetime, $syncedInvoiceNos) {
                 $q->withoutGlobalScope('tenant')
                     ->where('tenant_id', $tenantId)
-                    ->where('status', '!=', 'cancelled')
-                    ->whereBetween('purchase_date', [$fromDatetime, $toDatetime]);
+                    ->where(function ($w) use ($syncedInvoiceNos) {
+                        $w->where('status', 'received')
+                            ->orWhereIn('invoice_no', $syncedInvoiceNos ?: ['__none__']);
+                    })
+                    ->whereRaw('COALESCE(received_date, purchase_date) BETWEEN ? AND ?', [$fromDatetime, $toDatetime]);
             })->exists();
 
         if ($hasPurchases) return true;
@@ -190,16 +214,25 @@ class StockReportGenerator
             ->filter()
             ->all();
 
+        // Purchases whose stock actually entered inventory (received, or
+        // legacy purchases already holding batches). Pending orders are
+        // paper only and must not appear as stock-in movements.
+        $syncedInvoiceNos = $this->syncedPurchaseInvoiceNos($tenantId);
+
         $items = [];
 
         foreach ($products as $product) {
             $purchaseItems = SupplierPurchaseItem::withoutGlobalScope('tenant')
                 ->where('product_id', $product->id)
-                ->whereHas('purchase', function ($q) use ($tenantId, $fromDate, $toDate) {
+                ->whereHas('purchase', function ($q) use ($tenantId, $fromDate, $toDate, $syncedInvoiceNos) {
                     $q->withoutGlobalScope('tenant')
                         ->where('tenant_id', $tenantId)
-                        ->where('status', '!=', 'cancelled')
-                        ->whereBetween('purchase_date', [$fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
+                        ->where(function ($w) use ($syncedInvoiceNos) {
+                            $w->where('status', 'received')
+                                ->orWhereIn('invoice_no', $syncedInvoiceNos ?: ['__none__']);
+                        })
+                        // Stock arrives on the received date, not the order date.
+                        ->whereRaw('COALESCE(received_date, purchase_date) BETWEEN ? AND ?', [$fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
                 })
                 ->get(['quantity', 'subtotal']);
 
