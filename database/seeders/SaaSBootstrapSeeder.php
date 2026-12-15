@@ -42,18 +42,27 @@ class SaaSBootstrapSeeder extends Seeder
 
     public function run(): void
     {
-        // 1. Seed Super Admin (strictly tenant_id = null, branch_id = null)
-        User::updateOrCreate(
-            ['email' => 'net3ilyas@gmail.com'],
-            [
-                'tenant_id'         => null,
-                'branch_id'         => null,
-                'name'              => 'Super Admin',
-                'password'          => Hash::make('Faizan123@!'),
-                'role'              => 'super_admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        // 1. Seed Super Admin (strictly tenant_id = null, branch_id = null).
+        // Credentials come from .env (SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD)
+        // via config/saas.php — never hardcode a password in this file.
+        $superAdminEmail = config('saas.super_admin.email');
+        $superAdminPassword = config('saas.super_admin.password');
+
+        if ($superAdminEmail && $superAdminPassword) {
+            User::updateOrCreate(
+                ['email' => $superAdminEmail],
+                [
+                    'tenant_id'         => null,
+                    'branch_id'         => null,
+                    'name'              => config('saas.super_admin.name', 'Super Admin'),
+                    'password'          => Hash::make($superAdminPassword),
+                    'role'              => 'super_admin',
+                    'email_verified_at' => now(),
+                ]
+            );
+        } else {
+            $this->command?->warn('SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD not set in .env — super admin was not created. Set them and re-run this seeder.');
+        }
 
         // 2. Seed Global Default SiteSettings (tenant_id = null)
         foreach (SiteSetting::DEFAULT_SETTINGS as $key => $value) {
@@ -75,7 +84,7 @@ class SaaSBootstrapSeeder extends Seeder
             [
                 'name'                   => 'ICC 2 Mart',
                 'owner_name'             => 'Admin',
-                'email'                  => 'admin@supermart.com',
+                'email'                  => $superAdminEmail ?: 'admin@example.com',
                 'phone'                  => '+92 300 0000000',
                 'mode'                   => 'single',
                 'branch_limit'           => 1,
