@@ -55,6 +55,10 @@
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
                                     Rs {{ number_format($customer->baqaya_sum, 2) }}
                                 </span>
+                            @elseif(($customer->baqaya_sum ?? 0) < 0)
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                                    Advance Rs {{ number_format(abs($customer->baqaya_sum), 2) }}
+                                </span>
                             @else
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
                                     Clear

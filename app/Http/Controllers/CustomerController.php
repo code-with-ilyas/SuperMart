@@ -13,6 +13,28 @@ class CustomerController extends Controller
             ->latest()
             ->get();
 
+        // Phase 2: net baqaya subtracts advance sale-return credit.
+        if (\Illuminate\Support\Facades\Schema::hasColumn('customer_payments', 'type')) {
+            $credits = \App\Models\CustomerPayment::where('type', \App\Models\CustomerPayment::TYPE_RETURN_CREDIT)
+                ->whereIn('customer_id', $customers->pluck('id'))
+                ->get();
+
+            $creditByCustomer = [];
+            foreach ($credits as $credit) {
+                $creditByCustomer[$credit->customer_id] = round(
+                    ($creditByCustomer[$credit->customer_id] ?? 0) + $credit->unallocatedAmount(),
+                    2
+                );
+            }
+
+            foreach ($customers as $customer) {
+                $customer->baqaya_sum = round(
+                    (float) ($customer->baqaya_sum ?? 0) - (float) ($creditByCustomer[$customer->id] ?? 0),
+                    2
+                );
+            }
+        }
+
         return view('customers.index', compact('customers'));
     }
 

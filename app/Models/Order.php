@@ -59,6 +59,29 @@ class Order extends Model
         return $this->hasMany(Stock::class, 'order_id');
     }
 
+    // Sale returns linked to this order (Phase 2)
+    public function saleReturns()
+    {
+        return $this->hasMany(SaleReturn::class);
+    }
+
+    public function completedSaleReturns()
+    {
+        return $this->hasMany(SaleReturn::class)->where('status', 'completed');
+    }
+
+    /**
+     * Total value returned against this order (completed returns).
+     */
+    public function returnedAmount(): float
+    {
+        if (isset($this->returned_amount)) {
+            return round((float) $this->returned_amount, 2);
+        }
+
+        return round((float) $this->completedSaleReturns()->sum('total_amount'), 2);
+    }
+
     // Check if order is fully paid
     public function isFullyPaid()
     {

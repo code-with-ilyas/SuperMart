@@ -569,6 +569,7 @@ class POSController extends Controller
 
         // Get completed orders (last 20)
         $orders = Order::with('customer', 'user', 'items.product')
+            ->withSum('completedSaleReturns as returned_amount', 'total_amount')
             ->where('status', 'completed')
             ->latest()
             ->paginate($perPage);

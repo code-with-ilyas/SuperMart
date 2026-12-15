@@ -21,8 +21,59 @@
             </div>
         </div>
 
+        <!-- Order Search (Phase 2 — order-linked return, optional) -->
+        <div class="p-3 border-b border-gray-100 bg-white">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Order se Return <span class="normal-case font-medium text-gray-400">(optional — baqaya khud kam hoga)</span></div>
+
+            <div x-show="!selectedOrder" class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <input x-ref="orderSearchInput"
+                    @input.debounce.300ms="searchOrders"
+                    @focus="if(orderResults.length > 0) showOrderDropdown = true"
+                    type="text"
+                    placeholder="Order # ya customer naam / phone…"
+                    class="w-full pl-8 pr-3 py-1.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent text-sm text-gray-900 placeholder:text-gray-400">
+
+                <div x-show="orderResults.length > 0 && showOrderDropdown"
+                    class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                    <template x-for="o in orderResults" :key="o.id">
+                        <div @click="selectOrder(o)"
+                            class="flex items-center gap-3 px-4 py-2 hover:bg-rose-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition">
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium text-gray-900 text-sm" x-text="'Order #' + o.id + ' — ' + o.customer_name"></p>
+                                <p class="text-xs text-gray-500" x-text="(o.phone ? o.phone + ' · ' : '') + o.date"></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-gray-900 text-sm" x-text="'Rs ' + o.total.toLocaleString()"></p>
+                                <p class="text-xs font-semibold" :class="o.remaining > 0 ? 'text-rose-600' : 'text-emerald-600'" x-text="o.remaining > 0 ? 'Baqaya Rs ' + o.remaining.toLocaleString() : 'Paid'"></p>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-1">Order select karen to return usi order se link hoga aur customer ka baqaya kam ho jayega. Bina order ke manual return bhi ho sakta hai.</p>
+            </div>
+
+            <div x-show="selectedOrder" class="bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
+                <div class="flex items-center justify-between">
+                    <p class="font-bold text-gray-900 text-sm" x-text="'Order #' + selectedOrder?.id + ' — ' + selectedOrder?.customer_name"></p>
+                    <button @click="clearOrder" class="text-xs font-semibold text-rose-600 hover:text-rose-700">✕ Clear</button>
+                </div>
+                <div class="flex gap-3 text-xs mt-1">
+                    <span class="text-gray-600">Total <strong class="text-gray-900" x-text="'Rs ' + (selectedOrder?.total || 0).toLocaleString()"></strong></span>
+                    <span class="text-gray-600">Paid <strong class="text-emerald-700" x-text="'Rs ' + (selectedOrder?.paid || 0).toLocaleString()"></strong></span>
+                    <span class="text-gray-600">Baqaya <strong class="text-rose-600" x-text="'Rs ' + (selectedOrder?.remaining || 0).toLocaleString()"></strong></span>
+                    <span x-show="(selectedOrder?.returned || 0) > 0" class="text-gray-600">Returned <strong class="text-amber-600" x-text="'Rs ' + (selectedOrder?.returned || 0).toLocaleString()"></strong></span>
+                </div>
+                <p x-show="!selectedOrder?.customer_id" class="text-[11px] text-amber-600 mt-1">Walk-in order hai — baqaya par asar nahi hoga.</p>
+            </div>
+        </div>
+
         <!-- Search (like POS) -->
-        <div class="p-3 border-b border-gray-100 bg-gray-50/50">
+        <div x-show="!selectedOrder" class="p-3 border-b border-gray-100 bg-gray-50/50">
             <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,6 +133,7 @@
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-900 text-sm truncate" x-text="item.name"></p>
                             <p class="text-xs text-gray-500" x-text="'Rs ' + item.price.toLocaleString()"></p>
+                            <p x-show="item.returnable !== undefined" class="text-[10px] font-semibold text-rose-600" x-text="'Returnable: ' + item.returnable + ' (sold ' + item.soldQty + ', returned ' + item.returnedQty + ')'"></p>
                         </div>
                         <div class="flex items-center gap-1">
                             <button @click="updateQty(item.id, item.qty - 1)" class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-200 transition text-xs font-bold text-gray-700">-</button>
@@ -153,15 +205,41 @@
                 Products Catalog
             </h2>
             <div class="flex items-center gap-2">
-                <span class="text-rose-700 text-[10px] bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                <span x-show="!selectedOrder" class="text-rose-700 text-[10px] bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
                     {{ $products->count() }} Items
                 </span>
+                <span x-show="selectedOrder" class="text-rose-700 text-[10px] bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-semibold" x-text="'Order #' + selectedOrder?.id + ' ke items'"></span>
                 <span class="text-rose-700 text-[10px] bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-semibold">Click to return</span>
             </div>
         </div>
 
+        <!-- Order Items (Phase 2 — order mode) -->
+        <div x-show="selectedOrder" class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
+            <template x-for="oi in orderItems" :key="oi.product_id">
+                <div class="bg-white rounded-lg p-3 mb-2 shadow-sm border border-gray-200" :class="oi.returnable_qty <= 0 ? 'opacity-60' : ''">
+                    <div class="flex items-center gap-3">
+                        <img :src="oi.image || 'https://via.placeholder.com/48'" class="w-11 h-11 rounded-lg object-cover bg-gray-100">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 text-sm truncate" x-text="oi.name"></p>
+                            <p class="text-xs text-gray-500" x-text="'Rs ' + oi.price.toLocaleString() + ' (order price)'"></p>
+                            <div class="flex gap-2 mt-1">
+                                <span class="text-[10px] font-semibold bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full" x-text="'Sold: ' + oi.sold_qty"></span>
+                                <span class="text-[10px] font-semibold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full" x-text="'Returned: ' + oi.returned_qty"></span>
+                                <span class="text-[10px] font-semibold bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded-full" x-text="'Returnable: ' + oi.returnable_qty"></span>
+                            </div>
+                        </div>
+                        <button @click="addOrderItem(oi)" :disabled="oi.returnable_qty <= 0"
+                            class="text-xs bg-rose-500 hover:bg-rose-600 disabled:bg-gray-300 text-white px-3 py-1.5 rounded-full transition font-semibold">
+                            + Return
+                        </button>
+                    </div>
+                </div>
+            </template>
+            <div x-show="orderItems.length === 0" class="text-center py-8 text-gray-400 text-sm">Order items load ho rahe hain…</div>
+        </div>
+
         <!-- Products Grid -->
-        <div class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
+        <div x-show="!selectedOrder" class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
             <div class="grid grid-cols-5 2xl:grid-cols-6 gap-2">
                 @foreach($products as $product)
                 @php
@@ -215,8 +293,7 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
 <script>
 function saleReturn() {
@@ -228,6 +305,10 @@ function saleReturn() {
         showSearchDropdown: false,
         processing: false,
         reason: '',
+        orderResults: [],
+        showOrderDropdown: false,
+        selectedOrder: null,
+        orderItems: [],
 
         init() {
             // ✅ Add Enter key listener for processing return
@@ -241,7 +322,102 @@ function saleReturn() {
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('.relative')) {
                     this.showSearchDropdown = false;
+                    this.showOrderDropdown = false;
                 }
+            });
+        },
+
+        // ✅ SEARCH ORDERS (Phase 2)
+        searchOrders() {
+            const query = this.$refs.orderSearchInput.value.trim();
+
+            if (!query) {
+                this.orderResults = [];
+                this.showOrderDropdown = false;
+                return;
+            }
+
+            fetch(`/sale-returns/search-orders?query=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(res => {
+                    this.orderResults = res || [];
+                    this.showOrderDropdown = this.orderResults.length > 0;
+                })
+                .catch(error => {
+                    console.error('Order search error:', error);
+                    this.orderResults = [];
+                    this.showOrderDropdown = false;
+                });
+        },
+
+        selectOrder(order) {
+            fetch(`/sale-returns/order/${order.id}/items`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) {
+                        Swal.fire({ icon: 'error', title: 'Error!', text: data.message || 'Order load nahi hua.', confirmButtonColor: '#ef4444' });
+                        return;
+                    }
+                    this.selectedOrder = data.order;
+                    this.orderItems = data.items;
+                    this.cart = [];
+                    this.recalculate();
+                    this.orderResults = [];
+                    this.showOrderDropdown = false;
+                    if (this.$refs.orderSearchInput) this.$refs.orderSearchInput.value = '';
+                })
+                .catch(error => {
+                    console.error('Order items error:', error);
+                    Swal.fire({ icon: 'error', title: 'Error!', text: 'Order items load nahi hue.', confirmButtonColor: '#ef4444' });
+                });
+        },
+
+        clearOrder() {
+            this.selectedOrder = null;
+            this.orderItems = [];
+            this.cart = [];
+            this.recalculate();
+        },
+
+        addOrderItem(oi) {
+            if (oi.returnable_qty <= 0) return;
+
+            const existingItem = this.cart.find(p => p.id === oi.product_id);
+
+            if (existingItem) {
+                if (existingItem.qty + 1 > oi.returnable_qty) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Returnable Limit!',
+                        text: `"${oi.name}" sirf ${oi.returnable_qty} wapas ho sakta hai (sold ${oi.sold_qty}, returned ${oi.returned_qty}).`,
+                        confirmButtonColor: '#ef4444'
+                    });
+                    return;
+                }
+                existingItem.qty++;
+            } else {
+                this.cart.push({
+                    id: oi.product_id,
+                    name: oi.name,
+                    price: oi.price,
+                    qty: 1,
+                    image: oi.image || 'https://via.placeholder.com/48',
+                    maxQty: oi.returnable_qty,
+                    returnable: oi.returnable_qty,
+                    soldQty: oi.sold_qty,
+                    returnedQty: oi.returned_qty
+                });
+            }
+
+            this.cart = [...this.cart];
+            this.recalculate();
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Return',
+                text: `${oi.name} added to return list.`,
+                timer: 1200,
+                showConfirmButton: false
             });
         },
 
@@ -328,7 +504,7 @@ function saleReturn() {
             const existingItem = this.cart.find(p => p.id === id);
 
             if (existingItem) {
-                if (currentStock && existingItem.qty + 1 > currentStock) {
+                if (existingItem.maxQty && existingItem.qty + 1 > existingItem.maxQty) {
                     Swal.fire({
                         icon: 'warning',
                         title: 'Stock Limit Reached!',
@@ -347,7 +523,7 @@ function saleReturn() {
                     price: price,
                     qty: 1,
                     image: image || 'https://via.placeholder.com/48',
-                    maxStock: currentStock || 999
+                    maxQty: currentStock || 999
                 });
             }
 
@@ -375,11 +551,13 @@ function saleReturn() {
             } else {
                 const item = this.cart.find(item => item.id === id);
                 if (item) {
-                    if (item.maxStock && newQty > item.maxStock) {
+                    if (item.maxQty && newQty > item.maxQty) {
                         Swal.fire({
                             icon: 'warning',
-                            title: 'Stock Limit',
-                            text: `Only ${item.maxStock} items available in stock.`,
+                            title: this.selectedOrder ? 'Returnable Limit' : 'Stock Limit',
+                            text: this.selectedOrder
+                                ? `Sirf ${item.maxQty} wapas ho sakta hai is order se.`
+                                : `Only ${item.maxQty} items available in stock.`,
                             confirmButtonColor: '#ef4444',
                             background: '#ffffff',
                             color: '#111827'
@@ -430,6 +608,8 @@ function saleReturn() {
                     <div class="text-start">
                         <p><strong>Total Return Amount:</strong> Rs ${this.total.toLocaleString()}</p>
                         <p><strong>Items:</strong> ${this.items}</p>
+                        ${this.selectedOrder ? `<p><strong>Order:</strong> #${this.selectedOrder.id} — ${this.selectedOrder.customer_name}</p>` : ''}
+                        ${this.selectedOrder && this.selectedOrder.customer_id ? `<p><strong>Baqaya asar:</strong> Order baqaya Rs ${this.selectedOrder.remaining.toLocaleString()} se kam hoga${this.total > this.selectedOrder.remaining ? ', zyada hissa customer ke advance credit mein jayega' : ''}.</p>` : ''}
                         ${this.reason ? `<p><strong>Reason:</strong> ${this.reason}</p>` : ''}
                     </div>
                 `,
@@ -465,17 +645,25 @@ function saleReturn() {
                 },
                 body: JSON.stringify({
                     items: JSON.stringify(items),
-                    reason: this.reason
+                    reason: this.reason,
+                    order_id: this.selectedOrder ? this.selectedOrder.id : null
                 })
             })
             .then(response => response.json())
             .then(data => {
                 this.processing = false;
                 if (data.success) {
+                    let baqayaText = '';
+                    if (data.baqaya) {
+                        baqayaText = ` Order #${data.baqaya.order_id} baqaya ab Rs ${data.baqaya.order_remaining.toLocaleString()} hai.`;
+                        if (data.baqaya.advance_credit > 0) {
+                            baqayaText += ` Customer ke paas Rs ${data.baqaya.advance_credit.toLocaleString()} advance credit hai.`;
+                        }
+                    }
                     Swal.fire({
                         icon: 'success',
                         title: '✅ Return Processed!',
-                        text: `Return amount: Rs ${data.total_return.toLocaleString()}`,
+                        text: `Return amount: Rs ${data.total_return.toLocaleString()}.${baqayaText}`,
                         confirmButtonColor: '#22c55e',
                         background: '#ffffff',
                         color: '#111827'
@@ -485,6 +673,9 @@ function saleReturn() {
                     this.total = 0;
                     this.items = 0;
                     this.reason = '';
+                    if (this.selectedOrder) {
+                        this.selectOrder(this.selectedOrder);
+                    }
                 } else {
                     Swal.fire({
                         icon: 'error',

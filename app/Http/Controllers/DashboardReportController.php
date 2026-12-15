@@ -187,12 +187,38 @@ class DashboardReportController extends Controller
 
         $expiryAlertsPaginated->setCollection($expiryAlerts);
 
-        // ✅ Customer baqaya (outstanding credit)
-        $totalBaqaya = Order::whereNotNull('customer_id')->sum('remaining_balance') ?? 0;
-        $baqayaCustomerCount = Order::whereNotNull('customer_id')
-            ->where('remaining_balance', '>', 0)
-            ->distinct('customer_id')
-            ->count('customer_id');
+        // ✅ Customer baqaya (outstanding credit) — net of advance
+        // sale-return credit (Phase 2): a customer whose returns
+        // exceed their dues owes nothing collectable.
+        $remainingByCustomer = Order::whereNotNull('customer_id')
+            ->selectRaw('customer_id, SUM(remaining_balance) as remaining')
+            ->groupBy('customer_id')
+            ->pluck('remaining', 'customer_id');
+
+        $creditByCustomer = [];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('customer_payments', 'type')) {
+            $credits = \App\Models\CustomerPayment::where('type', \App\Models\CustomerPayment::TYPE_RETURN_CREDIT)
+                ->whereIn('customer_id', $remainingByCustomer->keys())
+                ->get();
+
+            foreach ($credits as $credit) {
+                $creditByCustomer[$credit->customer_id] = round(
+                    ($creditByCustomer[$credit->customer_id] ?? 0) + $credit->unallocatedAmount(),
+                    2
+                );
+            }
+        }
+
+        $totalBaqaya = 0.0;
+        $baqayaCustomerCount = 0;
+        foreach ($remainingByCustomer as $customerId => $remaining) {
+            $net = round((float) $remaining - (float) ($creditByCustomer[$customerId] ?? 0), 2);
+            if ($net > 0) {
+                $totalBaqaya += $net;
+                $baqayaCustomerCount++;
+            }
+        }
+        $totalBaqaya = round($totalBaqaya, 2);
 
         // Financial aggregates are owner-level data: only users with the
         // reports permission see them. Others still land on the dashboard

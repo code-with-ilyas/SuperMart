@@ -80,12 +80,16 @@
             <div class="value">Rs {{ number_format($summary['total_sales'], 2) }}</div>
         </div>
         <div class="box">
+            <div class="label">Sale Returns</div>
+            <div class="value">Rs {{ number_format($summary['total_returns'] ?? 0, 2) }}</div>
+        </div>
+        <div class="box">
             <div class="label">Total Received</div>
             <div class="value">Rs {{ number_format($summary['total_received'], 2) }}</div>
         </div>
         <div class="box {{ $summary['baqaya'] > 0 ? 'due' : 'clear' }}">
-            <div class="label">Baqaya Due</div>
-            <div class="value">Rs {{ number_format($summary['baqaya'], 2) }}</div>
+            <div class="label">{{ $summary['baqaya'] < 0 ? 'Advance Credit' : 'Baqaya Due' }}</div>
+            <div class="value">Rs {{ number_format(abs($summary['baqaya']), 2) }}</div>
         </div>
     </div>
 
@@ -106,7 +110,7 @@
                     <td>{{ $entry['description'] }}</td>
                     <td class="num">{{ $entry['debit'] > 0 ? number_format($entry['debit'], 2) : '—' }}</td>
                     <td class="num credit">{{ $entry['credit'] > 0 ? number_format($entry['credit'], 2) : '—' }}</td>
-                    <td class="num {{ $entry['balance'] > 0 ? 'due-amt' : '' }}"><strong>{{ number_format($entry['balance'], 2) }}</strong></td>
+                    <td class="num {{ $entry['balance'] > 0 ? 'due-amt' : '' }}"><strong>{{ number_format(abs($entry['balance']), 2) }}{{ $entry['balance'] < 0 ? ' (Advance)' : '' }}</strong></td>
                 </tr>
             @empty
                 <tr>
@@ -116,10 +120,10 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="2">Closing Balance (Baqaya)</td>
+                <td colspan="2">Closing Balance ({{ $summary['baqaya'] < 0 ? 'Advance Credit' : 'Baqaya' }})</td>
                 <td class="num">{{ number_format($summary['total_sales'], 2) }}</td>
-                <td class="num credit">{{ number_format($summary['total_received'], 2) }}</td>
-                <td class="num {{ $summary['baqaya'] > 0 ? 'due-amt' : '' }}">{{ number_format($summary['baqaya'], 2) }}</td>
+                <td class="num credit">{{ number_format($summary['total_received'] + ($summary['total_returns'] ?? 0), 2) }}</td>
+                <td class="num {{ $summary['baqaya'] > 0 ? 'due-amt' : '' }}">{{ number_format(abs($summary['baqaya']), 2) }}</td>
             </tr>
         </tfoot>
     </table>
