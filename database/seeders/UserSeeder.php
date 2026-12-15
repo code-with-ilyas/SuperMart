@@ -10,6 +10,14 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Demo accounts with a well-known password must never be created
+        // outside local development / tests.
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('UserSeeder skipped: demo accounts are only created in local/testing environments.');
+
+            return;
+        }
+
         // ----- Admin User -----
         User::updateOrCreate(
             ['email' => 'admin@supermart.com'],

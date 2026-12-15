@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Database dumps / backups must never be committed
+/*.sql
+backup_*.sql

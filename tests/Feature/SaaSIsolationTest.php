@@ -7,11 +7,16 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
+    config([
+        'saas.super_admin.email' => 'superadmin@example.com',
+        'saas.super_admin.password' => 'test-super-admin-password',
+    ]);
+
     $this->seed(DatabaseSeeder::class);
 });
 
 test('super admin can access admin dashboard and is blocked from client erp', function () {
-    $superAdmin = User::where('email', 'net3ilyas@gmail.com')->first();
+    $superAdmin = User::where('email', 'superadmin@example.com')->first();
     expect($superAdmin)->not->toBeNull();
     expect($superAdmin->isSuperAdmin())->toBeTrue();
 
