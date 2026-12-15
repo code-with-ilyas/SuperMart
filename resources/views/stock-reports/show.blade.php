@@ -55,7 +55,7 @@
     @endif
 
     {{-- Stats --}}
-    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-3">
+    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-5">
         <div class="bg-white rounded-xl border border-slate-200 p-3">
             <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Products</p>
             <p class="text-lg font-bold text-slate-900 mt-0.5">{{ number_format($stockReport->total_products) }}</p>

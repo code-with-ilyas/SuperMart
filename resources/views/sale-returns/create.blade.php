@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex gap-3" style="height:100%;min-height:0;" x-data="saleReturn()" x-init="init">
+<div class="flex gap-4" style="height: calc(100vh - 40px); min-height: 640px;" x-data="saleReturn()" x-init="init">
 
     <!-- LEFT PANEL - Return Cart -->
     <div class="w-2/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">

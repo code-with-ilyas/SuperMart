@@ -35,16 +35,16 @@
     </div>
 
     <!-- Filter Bar -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 mb-3">
-        <form method="GET" action="{{ route('reports.profit') }}" id="filterForm" class="p-2.5">
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
+        <form method="GET" action="{{ route('reports.profit') }}" id="filterForm" class="p-4">
 
             <!-- Range Selector Row -->
-            <div class="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-gray-100">
+            <div class="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-gray-100">
                 <span class="text-xs font-bold text-gray-600 uppercase tracking-wider mr-1">Range:</span>
 
                 {{-- Month --}}
                 <a href="{{ route('reports.profit', ['range' => 'month', 'month' => $month ?? now()->month, 'year' => $year ?? now()->year]) }}"
-                   class="px-3 py-1 rounded-lg text-xs font-semibold border transition
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition
                           {{ ($range ?? 'month') === 'month'
                                 ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
                                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' }}">
@@ -53,7 +53,7 @@
 
                 {{-- Year --}}
                 <a href="{{ route('reports.profit', ['range' => 'year', 'year' => $year ?? now()->year]) }}"
-                   class="px-3 py-1 rounded-lg text-xs font-semibold border transition
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition
                           {{ ($range ?? '') === 'year'
                                 ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
                                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' }}">
@@ -62,7 +62,7 @@
 
                 {{-- Lifetime --}}
                 <a href="{{ route('reports.profit', ['range' => 'lifetime']) }}"
-                   class="px-3 py-1 rounded-lg text-xs font-semibold border transition
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition
                           {{ ($range ?? '') === 'lifetime'
                                 ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
                                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' }}">
@@ -79,13 +79,13 @@
             <input type="hidden" name="range" value="{{ $range ?? 'month' }}">
 
             <!-- Filters Row -->
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-end">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
 
                 {{-- Month Dropdown --}}
                 <div class="{{ in_array(($range ?? 'month'), ['year', 'lifetime']) ? 'opacity-50 pointer-events-none' : '' }}">
-                    <label class="block text-gray-700 mb-1 text-xs font-semibold uppercase tracking-wider">📅 Month</label>
+                    <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">📅 Month</label>
                     <select name="month" onchange="document.getElementById('filterForm').submit()"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         @for($m = 1; $m <= 12; $m++)
                         <option value="{{ $m }}" {{ ($month ?? now()->month) == $m ? 'selected' : '' }}>
                             {{ \Carbon\Carbon::create()->month($m)->format('F') }}
@@ -96,9 +96,9 @@
 
                 {{-- Year Dropdown --}}
                 <div class="{{ ($range ?? '') === 'lifetime' ? 'opacity-50 pointer-events-none' : '' }}">
-                    <label class="block text-gray-700 mb-1 text-xs font-semibold uppercase tracking-wider">📆 Year</label>
+                    <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">📆 Year</label>
                     <select name="year" onchange="document.getElementById('filterForm').submit()"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         @for($y = now()->year; $y >= now()->year - 5; $y--)
                         <option value="{{ $y }}" {{ ($year ?? now()->year) == $y ? 'selected' : '' }}>
                             {{ $y }}
@@ -109,18 +109,18 @@
 
                 {{-- Live Search --}}
                 <div>
-                    <label class="block text-gray-700 mb-1 text-xs font-semibold uppercase tracking-wider">🔍 Live Search</label>
+                    <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">🔍 Live Search</label>
                     <input type="text" id="liveSearch"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Order #, customer, amount..."
                         value="{{ $search }}">
                 </div>
 
                 {{-- Order Value --}}
                 <div>
-                    <label class="block text-gray-700 mb-1 text-xs font-semibold uppercase tracking-wider">💰 Order Value</label>
+                    <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">💰 Order Value</label>
                     <select id="statusFilter"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <option value="">All Orders</option>
                         <option value="high" {{ $status == 'high' ? 'selected' : '' }}>High (&gt; Rs 5,000)</option>
                         <option value="medium" {{ $status == 'medium' ? 'selected' : '' }}>Medium (Rs 1,000 - 5,000)</option>
@@ -131,7 +131,7 @@
                 {{-- Reset --}}
                 <div>
                     <button type="button" onclick="resetFilters()"
-                        class="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-xl transition-all duration-200 text-xs font-semibold border border-gray-200 hover:border-gray-300 shadow-sm">
+                        class="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white hover:bg-gray-50 text-gray-700 rounded-xl transition-all duration-200 text-xs font-semibold border border-gray-200 hover:border-gray-300 shadow-sm">
                         <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
@@ -143,18 +143,16 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3" style="flex:1;min-height:0;">
-        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;">
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
         <!-- Total Revenue -->
-        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 shadow-sm p-3">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 shadow-sm p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Revenue</p>
-                    <p class="text-xl font-bold text-gray-900 mt-0.5">Rs {{ number_format($totalSales, 0) }}</p>
+                    <p class="text-2xl font-bold text-gray-900 mt-1">Rs {{ number_format($totalSales, 0) }}</p>
                 </div>
-                <div class="bg-emerald-100 p-2 rounded-xl border border-emerald-200">
+                <div class="bg-emerald-100 p-2.5 rounded-xl border border-emerald-200">
                     <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                     </svg>
@@ -163,13 +161,13 @@
         </div>
 
         <!-- Total Expenses -->
-        <div class="bg-gradient-to-br from-white to-red-50/40 rounded-2xl border border-red-100 shadow-sm p-3">
+        <div class="bg-gradient-to-br from-white to-red-50/40 rounded-2xl border border-red-100 shadow-sm p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs text-red-700 font-bold uppercase tracking-wider">Total Expenses</p>
-                    <p class="text-xl font-bold text-gray-900 mt-0.5">Rs {{ number_format($totalExpenses, 0) }}</p>
+                    <p class="text-2xl font-bold text-gray-900 mt-1">Rs {{ number_format($totalExpenses, 0) }}</p>
                 </div>
-                <div class="bg-red-100 p-2 rounded-xl border border-red-200">
+                <div class="bg-red-100 p-2.5 rounded-xl border border-red-200">
                     <svg class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                     </svg>
@@ -178,7 +176,7 @@
         </div>
 
         <!-- Net Profit -->
-        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 shadow-sm p-3">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 shadow-sm p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Net Profit</p>
@@ -186,7 +184,7 @@
                         Rs {{ number_format($netProfit, 0) }}
                     </p>
                 </div>
-                <div class="{{ $netProfit >= 0 ? 'bg-emerald-100 border-emerald-200' : 'bg-orange-100 border-orange-200' }} p-2 rounded-xl border">
+                <div class="{{ $netProfit >= 0 ? 'bg-emerald-100 border-emerald-200' : 'bg-orange-100 border-orange-200' }} p-2.5 rounded-xl border">
                     <svg class="w-5 h-5 {{ $netProfit >= 0 ? 'text-emerald-700' : 'text-orange-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         @if($netProfit >= 0)
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
@@ -202,13 +200,13 @@
         </div>
 
         <!-- Total Orders -->
-        <div class="bg-gradient-to-br from-white to-cyan-50/40 rounded-2xl border border-cyan-100 shadow-sm p-3">
+        <div class="bg-gradient-to-br from-white to-cyan-50/40 rounded-2xl border border-cyan-100 shadow-sm p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs text-cyan-700 font-bold uppercase tracking-wider">Total Orders</p>
-                    <p class="text-xl font-bold text-gray-900 mt-0.5">{{ number_format($totalOrders) }}</p>
+                    <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($totalOrders) }}</p>
                 </div>
-                <div class="bg-cyan-100 p-2 rounded-xl border border-cyan-200">
+                <div class="bg-cyan-100 p-2.5 rounded-xl border border-cyan-200">
                     <svg class="w-5 h-5 text-cyan-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6M17 13l1.5 6M9 21h6"></path>
                     </svg>
@@ -221,8 +219,10 @@
     </div>
 
     <!-- Charts Row -->
-        <div class="bg-white rounded-2xl shadow-lg border border-gray-200">
-            <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-2">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <!-- Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg border border-gray-200">
+            <div class="px-5 pt-5 pb-3 border-b border-gray-100 flex items-center gap-2">
                 <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
@@ -230,18 +230,16 @@
                 </div>
                 <h3 class="text-sm font-bold text-gray-900">📊 Monthly Performance</h3>
             </div>
-            <div class="p-3">
-                <div style="height: 130px;">
+            <div class="p-5">
+                <div style="height: 300px;">
                     <canvas id="profitChart"></canvas>
                 </div>
             </div>
         </div>
 
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;">
         <!-- Top Customers -->
-        <div class="bg-white rounded-2xl shadow-lg border border-gray-200" style="display:flex;flex-direction:column;min-height:0;height:200px;flex-shrink:0;">
-            <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-2">
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200">
+            <div class="px-5 pt-5 pb-3 border-b border-gray-100 flex items-center gap-2">
                 <div class="bg-amber-50 rounded-xl p-2 border border-amber-100">
                     <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
@@ -249,9 +247,9 @@
                 </div>
                 <h3 class="text-sm font-bold text-gray-900">🏆 Top Customers</h3>
             </div>
-            <div class="p-3" style="overflow:auto;min-height:0;flex:1;">
+            <div class="p-5">
                 @forelse($topCustomers as $customer)
-                <div class="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-b-0">
+                <div class="flex justify-between items-center py-2.5 border-b border-gray-100 last:border-b-0">
                     <div>
                         <p class="font-semibold text-gray-900 text-sm">{{ $customer->name }}</p>
                         <p class="text-xs text-gray-500">{{ $customer->phone ?? 'No phone' }}</p>
@@ -265,36 +263,11 @@
                 @endforelse
             </div>
         </div>
-    
-    <!-- Orders Table with Live Search -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-        <div class="px-4 py-2 border-b border-gray-100 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-                <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-gray-900">🕐 Recent Orders</h3>
-                    <p class="text-[10px] text-gray-500 tracking-wider uppercase font-semibold" id="orderCount">
-                        Total: {{ $orders->total() }} orders
-                    </p>
-                </div>
-            </div>
-            <span class="px-2.5 py-1 bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-full text-xs font-bold">
-                Live Search Active
-            </span>
-        </div>
-        <div class="p-3" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-            <div id="ordersTableContainer" style="flex:1;min-height:0;overflow:auto;">
-                @include('reports.partials.orders_table', ['orders' => $orders])
-            </div>
-        </div>
     </div>
+
     <!-- Expense Breakdown -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200" style="display:flex;flex-direction:column;flex-shrink:0;">
-        <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-2">
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
+        <div class="px-5 pt-5 pb-3 border-b border-gray-100 flex items-center gap-2">
             <div class="bg-rose-50 rounded-xl p-2 border border-rose-100">
                 <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -302,10 +275,10 @@
             </div>
             <h3 class="text-sm font-bold text-gray-900">🧾 Expense Breakdown</h3>
         </div>
-        <div class="p-3" style="overflow:auto;max-height:84px;">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="p-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 @forelse($expenseBreakdown as $expense)
-                <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
+                <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-xs text-gray-600 font-medium">{{ $expense->category->name ?? 'Uncategorized' }}</span>
                         <span class="text-xs font-bold text-gray-900">Rs {{ number_format($expense->total, 0) }}</span>
@@ -323,6 +296,30 @@
         </div>
     </div>
 
+    <!-- Orders Table with Live Search -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200">
+        <div class="px-5 pt-5 pb-3 border-b border-gray-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900">🕐 Recent Orders</h3>
+                    <p class="text-[10px] text-gray-500 tracking-wider uppercase font-semibold" id="orderCount">
+                        Total: {{ $orders->total() }} orders
+                    </p>
+                </div>
+            </div>
+            <span class="px-2.5 py-1 bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-full text-xs font-bold">
+                Live Search Active
+            </span>
+        </div>
+        <div class="p-5">
+            <div id="ordersTableContainer">
+                @include('reports.partials.orders_table', ['orders' => $orders])
+            </div>
         </div>
     </div>
 </div>
@@ -362,14 +359,14 @@
                     {
                         label: 'Profit',
                         data: monthlyData.map(d => d.profit),
-                        backgroundColor: 'rgba(37, 99, 235, 0.15)',
-                        borderColor: 'rgba(37, 99, 235, 1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
                         borderWidth: 3,
                         borderRadius: 6,
                         type: 'line',
                         fill: true,
                         tension: 0.4,
-                        pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                        pointBackgroundColor: 'rgba(16, 185, 129, 1)',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2,
                         pointRadius: 5
@@ -393,7 +390,7 @@
                         backgroundColor: 'rgba(17, 24, 39, 0.95)',
                         titleColor: '#ffffff',
                         bodyColor: '#e5e7eb',
-                        borderColor: '#2563eb',
+                        borderColor: '#059669',
                         borderWidth: 1,
                         padding: 12,
                         cornerRadius: 8,
@@ -536,8 +533,8 @@
         background: #fff; color: #1e293b; text-decoration: none;
         transition: all 0.2s ease; border: 1px solid #dbeafe;
     }
-    .pagination li a:hover { background: #eff6ff; color: #2563eb; border-color: #93c5fd; }
-    .pagination li.active span { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 700; }
+    .pagination li a:hover { background: #eff6ff; color: #059669; border-color: #93c5fd; }
+    .pagination li.active span { background: #059669; color: #fff; border-color: #059669; font-weight: 700; }
     .pagination li.disabled span { opacity: 0.4; cursor: not-allowed; background: #fff; color: #93c5fd; border-color: #eff6ff; }
     .pagination svg { width: 14px; height: 14px; color: currentColor; }
 </style>
