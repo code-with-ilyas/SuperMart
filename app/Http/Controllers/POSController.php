@@ -46,7 +46,9 @@ class POSController extends Controller
                     'id' => $draft->id,
                     'customer_id' => $draft->customer_id,
                     'items' => json_decode($draft->items, true),
-                    'total' => $draft->total
+                    'total' => $draft->total,
+                    'discount_type' => $draft->discount_type ?? 'amount',
+                    'discount_value' => (float) ($draft->discount_value ?? 0),
                 ];
 
                 $draft->delete();
@@ -73,7 +75,9 @@ class POSController extends Controller
 
             $validated = $request->validate([
                 'customer_id' => 'nullable|integer',
-                'total' => 'required|numeric'
+                'total' => 'required|numeric',
+                'discount_type' => 'nullable|in:amount,percent',
+                'discount_value' => 'nullable|numeric|min:0',
             ]);
 
             // exists:customers,id would bypass tenant scoping; resolve the
@@ -88,13 +92,22 @@ class POSController extends Controller
             // Delete existing draft for this user if any
             DraftOrder::where('user_id', auth()->id())->delete();
 
-            $draft = DraftOrder::create([
+            $draftData = [
                 'user_id' => auth()->id(),
                 'customer_id' => $request->customer_id,
                 'items' => json_encode($items), // ✅ Encode to JSON for storage
                 'total' => $request->total,
                 'status' => 'draft'
-            ]);
+            ];
+
+            // Phase 4: keep the bill discount with the draft so loading
+            // it restores the exact same bill.
+            if (Schema::hasColumn('draft_orders', 'discount_type')) {
+                $draftData['discount_type'] = $validated['discount_type'] ?? 'amount';
+                $draftData['discount_value'] = round((float) ($validated['discount_value'] ?? 0), 2);
+            }
+
+            $draft = DraftOrder::create($draftData);
 
             return response()->json([
                 'success' => true,
@@ -162,7 +175,11 @@ class POSController extends Controller
                 'customer_id' => 'nullable|integer',
                 'paid_amount' => 'required|numeric|min:0',
                 'remaining_balance' => 'nullable|numeric',
-                'payment_type' => 'required|in:cash,card,bank,cheque,online'
+                'payment_type' => 'required|in:cash,card,bank,cheque,online',
+                // Phase 4 bill discount: the client only says HOW the
+                // discount was entered; the amount is computed below.
+                'discount_type' => 'nullable|in:amount,percent',
+                'discount_value' => 'nullable|numeric|min:0',
             ]);
 
             // ✅ ITEMS ARE PRICED SERVER-SIDE: the client's total and item
@@ -219,6 +236,36 @@ class POSController extends Controller
                     'total'    => $lineTotal,
                 ];
             }
+
+            // ✅ BILL DISCOUNT (Phase 4, server-side): $billTotal is the
+            // subtotal of server-priced items. The discount amount is
+            // computed here from discount_type + discount_value — any
+            // discount amount the client claims is ignored. Percent
+            // above 100 is rejected; a fixed amount is capped at the
+            // subtotal so the bill can never go negative.
+            $subtotal = $billTotal;
+            $discountType = $validated['discount_type'] ?? 'amount';
+            $discountValue = round((float) ($validated['discount_value'] ?? 0), 2);
+
+            if ($discountType === 'percent' && $discountValue > 100) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Discount percent 100 se zyada nahi ho sakta.'
+                ], 422);
+            }
+
+            $discountAmount = $discountType === 'percent'
+                ? round($subtotal * $discountValue / 100, 2)
+                : $discountValue;
+            $discountAmount = round(min(max($discountAmount, 0), $subtotal), 2);
+
+            if ($discountAmount <= 0) {
+                $discountType = 'amount';
+                $discountValue = 0.0;
+            }
+
+            $billTotal = round($subtotal - $discountAmount, 2);
 
             // ✅ PAYMENT MATH (server-side, never trust the client's due):
             // paid is capped at the bill total — anything received above the
@@ -285,7 +332,9 @@ class POSController extends Controller
                 'remaining_balance' => $remainingBalance,
                 'payment_type' => $validated['payment_type'],
                 'payment_method' => $validated['payment_type'],
-                'discount' => 0,
+                'discount' => $discountAmount,
+                'discount_type' => $discountType,
+                'discount_value' => $discountValue,
                 'tax' => 0,
                 'order_date' => now(),
                 'created_at' => now(),
@@ -307,6 +356,10 @@ class POSController extends Controller
 
             if (!Schema::hasColumn('orders', 'discount')) {
                 unset($orderData['discount']);
+            }
+
+            if (!Schema::hasColumn('orders', 'discount_type')) {
+                unset($orderData['discount_type'], $orderData['discount_value']);
             }
 
             if (!Schema::hasColumn('orders', 'tax')) {
@@ -368,6 +421,10 @@ class POSController extends Controller
                 'success' => true,
                 'order_id' => $order->id,
                 'order' => $order,
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountAmount,
+                'discount_type' => $discountType,
+                'discount_value' => $discountValue,
                 'paid_amount' => $order->paid_amount,
                 'remaining_balance' => $order->remaining_balance,
                 // Change (wapas) = whatever was received above the bill total.

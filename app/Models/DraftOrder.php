@@ -17,12 +17,15 @@ class DraftOrder extends Model
         'customer_id',
         'items',
         'total',
+        'discount_type',
+        'discount_value',
         'status'
     ];
 
     protected $casts = [
         'items' => 'array',
-        'total' => 'decimal:2'
+        'total' => 'decimal:2',
+        'discount_value' => 'decimal:2'
     ];
 
     public function user()

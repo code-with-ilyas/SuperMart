@@ -175,6 +175,7 @@ class SaleReturnController extends Controller
             'total'         => (float) $o->total_amount,
             'paid'          => (float) $o->paid_amount,
             'remaining'     => (float) $o->remaining_balance,
+            'discount'      => (float) ($o->discount ?? 0),
         ]));
     }
 
@@ -197,18 +198,26 @@ class SaleReturnController extends Controller
             ->groupBy('product_id')
             ->pluck('qty', 'product_id');
 
+        // Phase 4: on a discounted bill the customer effectively paid
+        // list price × discount factor per item, so the return credit
+        // uses that effective price — never more than was paid.
+        $factor = $order->discountFactor();
+        $subtotal = $order->itemsSubtotal();
+
         $items = [];
         foreach ($order->items->groupBy('product_id') as $productId => $lines) {
             $soldQty = (float) $lines->sum('quantity');
             $returnedQty = (float) ($returnedByProduct[$productId] ?? 0);
             $lineTotal = (float) $lines->sum('total');
             $product = $lines->first()->product;
+            $listPrice = $soldQty > 0 ? round($lineTotal / $soldQty, 2) : 0.0;
 
             $items[] = [
                 'product_id'     => (int) $productId,
                 'name'           => $product->name ?? 'Product #' . $productId,
                 'image'          => $product && $product->image ? asset('storage/' . $product->image) : null,
-                'price'          => $soldQty > 0 ? round($lineTotal / $soldQty, 2) : 0.0,
+                'price'          => round($listPrice * $factor, 2),
+                'list_price'     => $listPrice,
                 'sold_qty'       => $soldQty,
                 'returned_qty'   => $returnedQty,
                 'returnable_qty' => max($soldQty - $returnedQty, 0),
@@ -218,15 +227,18 @@ class SaleReturnController extends Controller
         return response()->json([
             'success' => true,
             'order'   => [
-                'id'            => $order->id,
-                'customer_id'   => $order->customer_id,
-                'customer_name' => $order->customer->name ?? 'Walk-In',
-                'phone'         => $order->customer->phone ?? '',
-                'date'          => optional($order->order_date ?? $order->created_at)->format('d M Y'),
-                'total'         => (float) $order->total_amount,
-                'paid'          => (float) $order->paid_amount,
-                'remaining'     => (float) $order->remaining_balance,
-                'returned'      => $order->returnedAmount(),
+                'id'               => $order->id,
+                'customer_id'      => $order->customer_id,
+                'customer_name'    => $order->customer->name ?? 'Walk-In',
+                'phone'            => $order->customer->phone ?? '',
+                'date'             => optional($order->order_date ?? $order->created_at)->format('d M Y'),
+                'subtotal'         => $subtotal,
+                'discount'         => (float) ($order->discount ?? 0),
+                'discount_percent' => $factor < 1 ? round((1 - $factor) * 100, 2) : 0.0,
+                'total'            => (float) $order->total_amount,
+                'paid'             => (float) $order->paid_amount,
+                'remaining'        => (float) $order->remaining_balance,
+                'returned'         => $order->returnedAmount(),
             ],
             'items' => $items,
         ]);
@@ -283,11 +295,20 @@ class SaleReturnController extends Controller
                         throw ValidationException::withMessages(['order_id' => 'Only completed orders can be returned against.']);
                     }
 
+                    // Phase 4: return credit is discount-adjusted. The
+                    // customer effectively paid list price × factor
+                    // (order total after discount ÷ subtotal), so the
+                    // credit uses that effective price — returning a
+                    // Rs 500 item from a 10%-discounted bill credits
+                    // Rs 450, never more than was actually paid.
+                    $discountFactor = $order->discountFactor();
+
                     foreach ($order->items->groupBy('product_id') as $pid => $lines) {
                         $soldQty = (float) $lines->sum('quantity');
+                        $listPrice = $soldQty > 0 ? round((float) $lines->sum('total') / $soldQty, 2) : 0.0;
                         $orderLines[(int) $pid] = [
                             'sold_qty' => $soldQty,
-                            'price'    => $soldQty > 0 ? round((float) $lines->sum('total') / $soldQty, 2) : 0.0,
+                            'price'    => round($listPrice * $discountFactor, 2),
                         ];
                     }
                 }
@@ -335,7 +356,8 @@ class SaleReturnController extends Controller
                             ]);
                         }
 
-                        // Actual sale price from the order, not the
+                        // Effective sale price from the order (list
+                        // price × bill-discount factor), not the
                         // product's current price.
                         $price = $orderLines[$productId]['price'];
                     }

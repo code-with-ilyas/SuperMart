@@ -83,7 +83,7 @@
             <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);" x-text="items + ' items'"></span>
                 <button type="button" x-show="cart.length > 0" x-cloak
-                    @click="if (confirm('Clear the whole cart?')) { cart = []; recalculate(); saveCart(); }"
+                    @click="if (confirm('Clear the whole cart?')) { cart = []; discountValue = 0; recalculate(); saveCart(); }"
                     class="pos-btn pos-btn-clear">Clear Cart</button>
                 <a href="{{ route('sale-returns.create') }}"
                     class="pos-btn pos-btn-return px-2.5 py-1 text-white text-[11px] font-semibold">Sales Return</a>
@@ -224,6 +224,23 @@
                 <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Bill</span>
                 <span class="text-xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
             </div>
+            <div x-show="discountAmount > 0" x-cloak class="text-right px-1 -mt-1 mb-1.5 text-[11px] font-semibold" style="color: #64748b;">
+                Subtotal <span x-text="'Rs ' + subtotal.toLocaleString()"></span> − Discount <span style="color: #dc2626;" x-text="'Rs ' + discountAmount.toLocaleString()"></span>
+            </div>
+
+            {{-- Bill discount (Phase 4): Rs ya % — amount server khud ginta hai --}}
+            <div class="flex items-center gap-2 mb-1.5">
+                <label for="discountInput" class="text-xs font-bold whitespace-nowrap" style="color: #0B1F3A;">Discount<br><span class="font-semibold text-gray-400">(Riaayat)</span></label>
+                <div class="flex rounded-lg overflow-hidden border-2 border-gray-200 flex-shrink-0">
+                    <button type="button" @click="discountType = 'amount'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'amount' ? 'background: #0B1F3A; color: #fff;' : 'background: #fff; color: #64748b;'">Rs</button>
+                    <button type="button" @click="discountType = 'percent'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'percent' ? 'background: #0B1F3A; color: #fff;' : 'background: #fff; color: #64748b;'">%</button>
+                </div>
+                <div class="relative flex-1">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #dc2626;" x-text="discountType === 'percent' ? '%' : 'Rs'"></span>
+                    <input type="number" id="discountInput" min="0" step="any" placeholder="0" x-model.number="discountValue" @input="recalculate()"
+                        class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-gray-300">
+                </div>
+            </div>
 
             {{-- Received (Wasool) — inline in the cart panel; walk-in change shows here too --}}
             <div class="flex items-center gap-2 mb-1.5">
@@ -241,9 +258,17 @@
                 <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
             </div>
 
-            {{-- Always-visible payment summary: Total / Received / Due / Change --}}
+            {{-- Always-visible payment summary: Subtotal / Discount / Total / Received / Due / Change --}}
             <div class="rounded-lg overflow-hidden mb-2" style="border: 1.5px solid #d7e3ee;">
-                <div class="flex justify-between items-center px-3 py-1.5" style="background: #f6f8fb;">
+                <div class="flex justify-between items-center px-3 py-1.5">
+                    <span class="text-xs font-semibold" style="color: #64748b;">Subtotal</span>
+                    <span class="text-sm font-bold" style="color: #64748b;" id="inlineSubtotal">Rs 0</span>
+                </div>
+                <div id="discountRow" class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100" style="display: none; background: #fef2f2;">
+                    <span class="text-xs font-semibold" id="discountLabel" style="color: #b91c1c;">Discount</span>
+                    <span class="text-sm font-extrabold" style="color: #dc2626;" id="inlineDiscount">− Rs 0</span>
+                </div>
+                <div class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100" style="background: #f6f8fb;">
                     <span class="text-xs font-semibold" style="color: #0B1F3A;">Total Bill</span>
                     <span class="text-sm font-extrabold" style="color: #0B1F3A;" id="inlineTotal">Rs 0</span>
                 </div>
@@ -456,6 +481,10 @@
     // ✅ Global variables
     let posCart = [];
     let posTotal = 0;
+    let posSubtotal = 0;
+    let posDiscountAmount = 0;
+    let posDiscountType = 'amount';
+    let posDiscountValue = 0;
     let posItems = 0;
     let posCustomerId = '';
     let isProcessingPayment = false;
@@ -663,6 +692,10 @@
         return {
             cart: [],
             total: 0,
+            subtotal: 0,
+            discountType: 'amount',
+            discountValue: 0,
+            discountAmount: 0,
             items: 0,
             searchResults: [],
             showSearchDropdown: false,
@@ -716,6 +749,15 @@
             },
 
             init() {
+                const savedDiscount = localStorage.getItem('pos_discount');
+                if (savedDiscount) {
+                    try {
+                        const d = JSON.parse(savedDiscount);
+                        this.discountType = d.type === 'percent' ? 'percent' : 'amount';
+                        this.discountValue = parseFloat(d.value) || 0;
+                    } catch (e) {}
+                }
+
                 const savedCart = localStorage.getItem('pos_cart');
                 if (savedCart) {
                     this.cart = JSON.parse(savedCart);
@@ -738,6 +780,8 @@
                     const draftData = @json($draftData);
                     this.cart = draftData.items;
                     this.customerId = draftData.customer_id || '';
+                    this.discountType = draftData.discount_type === 'percent' ? 'percent' : 'amount';
+                    this.discountValue = parseFloat(draftData.discount_value) || 0;
                     this.recalculate();
                     this.saveCart();
 
@@ -762,6 +806,14 @@
                     if (e.key === 'Enter' && e.target && e.target.id === 'cashReceivedInput') {
                         e.preventDefault();
                         this.completeOrder();
+                        return;
+                    }
+
+                    // Enter inside the Discount box just moves to Received.
+                    if (e.key === 'Enter' && e.target && e.target.id === 'discountInput') {
+                        e.preventDefault();
+                        this.recalculate();
+                        document.getElementById('cashReceivedInput')?.focus();
                         return;
                     }
 
@@ -803,15 +855,24 @@
 
             saveCart() {
                 localStorage.setItem('pos_cart', JSON.stringify(this.cart));
+                localStorage.setItem('pos_discount', JSON.stringify({
+                    type: this.discountType,
+                    value: parseFloat(this.discountValue) || 0
+                }));
                 updateGlobalVariables(this.cart, this.total, this.items, this.customerId);
             },
 
             resetCart() {
                 this.cart = [];
                 this.total = 0;
+                this.subtotal = 0;
+                this.discountType = 'amount';
+                this.discountValue = 0;
+                this.discountAmount = 0;
                 this.items = 0;
                 this.customerId = '';
                 localStorage.removeItem('pos_cart');
+                localStorage.removeItem('pos_discount');
                 updateGlobalVariables(this.cart, 0, 0, '');
                 this.receivedTouched = false;
                 resetInlinePayment();
@@ -985,14 +1046,26 @@
             },
 
             recalculate() {
-                this.total = 0;
+                this.subtotal = 0;
                 this.items = 0;
                 if (this.cart && this.cart.length > 0) {
                     this.cart.forEach(i => {
-                        this.total += (i.qty || 0) * (i.price || 0);
+                        this.subtotal += (i.qty || 0) * (i.price || 0);
                         this.items += (i.qty || 0);
                     });
                 }
+                this.subtotal = Math.round(this.subtotal * 100) / 100;
+
+                // Bill discount (Phase 4): % capped at 100, amount capped
+                // at the subtotal — the server recomputes the same way.
+                let dv = parseFloat(this.discountValue) || 0;
+                if (dv < 0) dv = 0;
+                let da = this.discountType === 'percent'
+                    ? this.subtotal * Math.min(dv, 100) / 100
+                    : dv;
+                this.discountAmount = Math.round(Math.min(Math.max(da, 0), this.subtotal) * 100) / 100;
+                this.total = Math.round((this.subtotal - this.discountAmount) * 100) / 100;
+
                 updateGlobalVariables(this.cart, this.total, this.items, this.customerId);
                 this.syncReceivedInput();
                 calculateChangeGlobal();
@@ -1024,7 +1097,9 @@
                         body: JSON.stringify({
                             items: this.cart,
                             customer_id: this.customerId,
-                            total: this.total
+                            total: this.total,
+                            discount_type: this.discountType,
+                            discount_value: parseFloat(this.discountValue) || 0
                         })
                     });
 
@@ -1090,9 +1165,13 @@
                             total: this.total,
                             items: JSON.stringify(this.cart),
                             customer_id: this.customerId,
-                            paid_amount: this.total,
+                            // Send the amount actually received; the server
+                            // caps paid at the bill total and reports change.
+                            paid_amount: received,
                             remaining_balance: 0,
                             payment_type: 'cash',
+                            discount_type: this.discountType,
+                            discount_value: parseFloat(this.discountValue) || 0,
                             draft_id: draftId || null
                         })
                     });
@@ -1107,9 +1186,13 @@
 
                         // Invoice dialog (in-page, no new tab) + small success toast.
                         openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || change });
-                        posToast('success', change > 0
-                            ? `Order #${data.order_id} completed — Change (Wapas) ${posMoney(change)}`
-                            : `Order #${data.order_id} completed — Full payment received`);
+                        const discountAmt = parseFloat(data.discount_amount) || 0;
+                        let cashMessage = `Order #${data.order_id} completed`;
+                        if (discountAmt > 0) cashMessage += ` — Discount ${posMoney(discountAmt)}`;
+                        cashMessage += change > 0
+                            ? ` — Change (Wapas) ${posMoney(change)}`
+                            : ' — Full payment received';
+                        posToast('success', cashMessage);
                         this.processingCash = false;
                         isProcessingPayment = false;
                     } else {
@@ -1141,6 +1224,11 @@
         window.posTotal = total;
         window.posItems = items;
         window.posCustomerId = customerId;
+        const data = posAlpineData();
+        window.posSubtotal = data ? data.subtotal : total;
+        window.posDiscountAmount = data ? data.discountAmount : 0;
+        window.posDiscountType = data ? data.discountType : 'amount';
+        window.posDiscountValue = data ? (parseFloat(data.discountValue) || 0) : 0;
     }
 
     // ✅ Back to Walk-In after a completed sale / draft save
@@ -1178,6 +1266,10 @@
         const hasCustomer = !!(window.posCustomerId);
 
         const totalEl = document.getElementById('inlineTotal');
+        const subtotalEl = document.getElementById('inlineSubtotal');
+        const discountRow = document.getElementById('discountRow');
+        const discountLabel = document.getElementById('discountLabel');
+        const discountEl = document.getElementById('inlineDiscount');
         const receivedEl = document.getElementById('inlineReceived');
         const dueRow = document.getElementById('dueRow');
         const dueLabel = document.getElementById('dueLabel');
@@ -1189,6 +1281,18 @@
         const dueWarning = document.getElementById('dueCustomerWarning');
 
         if (totalEl) totalEl.textContent = posMoney(total);
+        if (subtotalEl) subtotalEl.textContent = posMoney(window.posSubtotal ?? total);
+
+        // Discount row: visible only when a discount is applied
+        const discount = window.posDiscountAmount || 0;
+        if (discountRow) discountRow.style.display = discount > 0 ? '' : 'none';
+        if (discountEl) discountEl.textContent = '− ' + posMoney(discount);
+        if (discountLabel) {
+            discountLabel.textContent = (window.posDiscountType === 'percent' && discount > 0)
+                ? `Discount (${window.posDiscountValue}%)`
+                : 'Discount';
+        }
+
         if (receivedEl) receivedEl.textContent = posMoney(received);
 
         // Due (Baqaya): red + highlighted when money is still to collect
@@ -1279,9 +1383,13 @@
                     total: total,
                     items: JSON.stringify(cart),
                     customer_id: customerId,
-                    paid_amount: paidAmount,
+                    // Send the amount actually received; the server caps
+                    // paid at the bill total and reports the change.
+                    paid_amount: received,
                     remaining_balance: remainingBalance,
                     payment_type: 'cash',
+                    discount_type: window.posDiscountType || 'amount',
+                    discount_value: window.posDiscountValue || 0,
                     draft_id: draftId || null
                 })
             })
@@ -1298,11 +1406,16 @@
 
                     // Small success toast only — no popup, no page reload.
                     const due = parseFloat(result.remaining_balance) || 0;
+                    const discountAmt = parseFloat(result.discount_amount) || 0;
                     let message = `Order #${result.order_id} completed`;
+                    if (discountAmt > 0) {
+                        message += ` — Discount ${posMoney(discountAmt)}`;
+                    }
+                    const serverChange = parseFloat(result.change) || 0;
                     if (due > 0) {
                         message += ` — Due (Baqaya) ${posMoney(due)}`;
-                    } else if (changeAmount > 0) {
-                        message += ` — Change (Wapas) ${posMoney(changeAmount)}`;
+                    } else if (serverChange > 0) {
+                        message += ` — Change (Wapas) ${posMoney(serverChange)}`;
                     } else {
                         message += ' — Full payment received';
                     }

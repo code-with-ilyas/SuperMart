@@ -67,7 +67,9 @@
                     <span class="text-gray-600">Paid <strong class="text-emerald-700" x-text="'Rs ' + (selectedOrder?.paid || 0).toLocaleString()"></strong></span>
                     <span class="text-gray-600">Baqaya <strong class="text-rose-600" x-text="'Rs ' + (selectedOrder?.remaining || 0).toLocaleString()"></strong></span>
                     <span x-show="(selectedOrder?.returned || 0) > 0" class="text-gray-600">Returned <strong class="text-amber-600" x-text="'Rs ' + (selectedOrder?.returned || 0).toLocaleString()"></strong></span>
+                    <span x-show="(selectedOrder?.discount || 0) > 0" class="text-gray-600">Discount <strong class="text-rose-600" x-text="'Rs ' + (selectedOrder?.discount || 0).toLocaleString()"></strong></span>
                 </div>
+                <p x-show="(selectedOrder?.discount || 0) > 0" class="text-[11px] text-rose-600 mt-1">Is bill par discount laga tha — return credit discount ke baad wali price par milega.</p>
                 <p x-show="!selectedOrder?.customer_id" class="text-[11px] text-amber-600 mt-1">Walk-in order hai — baqaya par asar nahi hoga.</p>
             </div>
         </div>
@@ -221,7 +223,7 @@
                         <img :src="oi.image || '{{ asset('images/product-placeholder.svg') }}'" class="w-11 h-11 rounded-lg object-cover bg-gray-100">
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-gray-900 text-sm truncate" x-text="oi.name"></p>
-                            <p class="text-xs text-gray-500" x-text="'Rs ' + oi.price.toLocaleString() + ' (order price)'"></p>
+                            <p class="text-xs text-gray-500" x-text="oi.list_price && oi.list_price !== oi.price ? 'Rs ' + oi.price.toLocaleString() + ' (discount ke baad · asal Rs ' + oi.list_price.toLocaleString() + ')' : 'Rs ' + oi.price.toLocaleString() + ' (order price)'"></p>
                             <div class="flex gap-2 mt-1">
                                 <span class="text-[10px] font-semibold bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full" x-text="'Sold: ' + oi.sold_qty"></span>
                                 <span class="text-[10px] font-semibold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full" x-text="'Returned: ' + oi.returned_qty"></span>

@@ -21,6 +21,8 @@ class Order extends Model
         'payment_method',
         'payment_type',
         'discount',
+        'discount_type',
+        'discount_value',
         'tax',
         'status',
         'order_date'
@@ -31,6 +33,7 @@ class Order extends Model
         'paid_amount' => 'decimal:2',
         'remaining_balance' => 'decimal:2',
         'discount' => 'decimal:2',
+        'discount_value' => 'decimal:2',
         'tax' => 'decimal:2',
         'order_date' => 'datetime'
     ];
@@ -92,6 +95,38 @@ class Order extends Model
         }
 
         return round((float) $this->completedSaleReturns()->sum('total_amount'), 2);
+    }
+
+    /**
+     * Bill subtotal before discount/tax (sum of item line totals).
+     */
+    public function itemsSubtotal(): float
+    {
+        if ($this->relationLoaded('items')) {
+            return round((float) $this->items->sum('total'), 2);
+        }
+
+        return round((float) $this->items()->sum('total'), 2);
+    }
+
+    /**
+     * Phase 4 — bill-discount factor: the share of the subtotal the
+     * customer actually paid for goods (total after discount ÷
+     * subtotal). 1.0 when there is no discount. Sale returns credit
+     * item price × this factor so a returned item never credits more
+     * than the customer effectively paid for it.
+     */
+    public function discountFactor(): float
+    {
+        $subtotal = $this->itemsSubtotal();
+
+        if ($subtotal <= 0) {
+            return 1.0;
+        }
+
+        $paidForGoods = max((float) $this->total_amount - (float) ($this->tax ?? 0), 0);
+
+        return min(max($paidForGoods / $subtotal, 0), 1);
     }
 
     // Check if order is fully paid
