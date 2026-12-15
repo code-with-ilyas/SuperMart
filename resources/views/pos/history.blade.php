@@ -18,7 +18,7 @@
                 View Drafts
             </a>
             <a href="{{ route('pos.index') }}"
-                class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-5 py-2.5 rounded-xl font-semibold transition flex items-center gap-2 shadow-md">
+                class="bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white px-5 py-2.5 rounded-xl font-semibold transition flex items-center gap-2 shadow-md">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6M17 13l1.5 6M9 21h6"></path>
                 </svg>
@@ -44,9 +44,9 @@
 
         <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-200">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-sm font-semibold text-blue-600 uppercase tracking-wider">Today's Sales</h4>
-                <div class="bg-blue-50 rounded-full p-2">
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <h4 class="text-sm font-semibold text-emerald-600 uppercase tracking-wider">Today's Sales</h4>
+                <div class="bg-emerald-50 rounded-full p-2">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                 </div>
@@ -57,9 +57,9 @@
 
         <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-200">
             <div class="flex items-center justify-between mb-3">
-                <h4 class="text-sm font-semibold text-purple-600 uppercase tracking-wider">Total Orders</h4>
-                <div class="bg-purple-50 rounded-full p-2">
-                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <h4 class="text-sm font-semibold text-emerald-600 uppercase tracking-wider">Total Orders</h4>
+                <div class="bg-emerald-50 rounded-full p-2">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                     </svg>
                 </div>
@@ -114,7 +114,7 @@
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->created_at->format('d M Y, h:i A') }}</td>
                             <td class="px-4 py-3">
                                 <button type="button" onclick="openInvoiceDialog({{ $order->id }})"
-                                    class="text-blue-600 hover:text-blue-700 transition flex items-center gap-1 text-xs font-medium">
+                                    class="text-emerald-600 hover:text-emerald-700 transition flex items-center gap-1 text-xs font-medium">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                     </svg>

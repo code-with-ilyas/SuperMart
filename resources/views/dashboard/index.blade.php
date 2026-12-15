@@ -6,7 +6,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
 
-        <div class="p-5 rounded-xl shadow-lg bg-blue-600 text-white">
+        <div class="p-5 rounded-xl shadow-lg bg-emerald-600 text-white">
             <p class="text-sm opacity-90">Total Sales Today</p>
             <p class="text-3xl font-bold">PKR  {{ $totalSales }}</p>
         </div>

@@ -44,7 +44,7 @@
             <!-- ID Badge -->
             <div class="flex justify-between items-start mb-6">
                 <div>
-                    <span class="inline-flex px-3 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="inline-flex px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                         #{{ $stockOut->id }}
                     </span>
                 </div>
@@ -58,8 +58,8 @@
                 <!-- Product -->
                 <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
                     <div class="flex items-center gap-3">
-                        <div class="bg-blue-100 p-2 rounded-lg border border-blue-200">
-                            <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="bg-emerald-100 p-2 rounded-lg border border-emerald-200">
+                            <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"></path>
                             </svg>
                         </div>
@@ -89,8 +89,8 @@
                 <!-- Date -->
                 <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
                     <div class="flex items-center gap-3">
-                        <div class="bg-purple-100 p-2 rounded-lg border border-purple-200">
-                            <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="bg-emerald-100 p-2 rounded-lg border border-emerald-200">
+                            <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>
                         </div>

@@ -9,8 +9,8 @@
     {{-- ============================== --}}
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
-            <div class="bg-indigo-50 rounded-xl p-2.5 border border-indigo-100">
-                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                 </svg>
             </div>
@@ -21,7 +21,7 @@
         </div>
 
         <a href="{{ route('mart-records.create') }}"
-           class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-indigo-500/30 border border-indigo-400/20 hover:scale-105">
+           class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-500 hover:to-emerald-500 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
             <svg class="w-3.5 h-3.5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -57,9 +57,9 @@
             <p class="text-xs text-rose-700 font-bold uppercase tracking-wider">Total Expense</p>
             <p class="text-2xl font-bold text-rose-600 mt-1">Rs {{ number_format($stats['total_expense'], 2) }}</p>
         </div>
-        <div class="bg-gradient-to-br from-white to-blue-50/40 rounded-2xl border border-blue-100 p-5">
-            <p class="text-xs text-blue-700 font-bold uppercase tracking-wider">Net Cash</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1">Rs {{ number_format($stats['total_net'], 2) }}</p>
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 p-5">
+            <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Net Cash</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">Rs {{ number_format($stats['total_net'], 2) }}</p>
         </div>
     </div>
 
@@ -75,13 +75,13 @@
             <div class="md:col-span-4">
                 <input type="text" name="search" value="{{ request('search') }}"
                     placeholder="Search by year, month or notes..."
-                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
             </div>
 
             {{-- Year --}}
             <div class="md:col-span-2">
                 <select name="year"
-                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     <option value="">All Years</option>
                     @foreach($years as $y)
                         <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -92,7 +92,7 @@
             {{-- Month --}}
             <div class="md:col-span-2">
                 <select name="month"
-                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     <option value="">All Months</option>
                     @foreach($months as $num => $names)
                         <option value="{{ $num }}" {{ request('month') == $num ? 'selected' : '' }}>
@@ -147,12 +147,12 @@
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From</label>
                         <input type="month" name="from" value="{{ request('from') }}"
-                            class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To</label>
                         <input type="month" name="to" value="{{ request('to') }}"
-                            class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div class="flex items-end gap-2 md:col-span-2">
                         <button type="submit"
@@ -191,7 +191,7 @@
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
                 @forelse($records as $record)
-                <tr class="hover:bg-indigo-50/40 transition">
+                <tr class="hover:bg-emerald-50/40 transition">
                     <td class="px-6 py-4 text-sm text-slate-500">{{ $records->firstItem() + $loop->index }}</td>
                     <td class="px-6 py-4">
                         <p class="font-semibold text-slate-900 text-sm">{{ $record->month_name }}</p>
@@ -203,13 +203,13 @@
                     <td class="px-6 py-4 text-sm text-right text-rose-600 font-semibold">
                         Rs {{ number_format($record->total_expense, 2) }}
                     </td>
-                    <td class="px-6 py-4 text-sm text-right font-bold {{ $record->net_cash >= 0 ? 'text-blue-600' : 'text-red-600' }}">
+                    <td class="px-6 py-4 text-sm text-right font-bold {{ $record->net_cash >= 0 ? 'text-emerald-600' : 'text-red-600' }}">
                         Rs {{ number_format($record->net_cash, 2) }}
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex justify-center gap-2">
                             <a href="{{ route('mart-records.show', $record) }}"
-                               class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 transition hover:scale-110"
+                               class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 transition hover:scale-110"
                                title="View">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -243,12 +243,12 @@
                             <p class="text-sm font-medium">No records match your filters</p>
                             <p class="text-xs text-slate-400 mt-1">
                                 Try changing the filters or
-                                <a href="{{ route('mart-records.index') }}" class="text-indigo-600 hover:underline font-semibold">reset all</a>
+                                <a href="{{ route('mart-records.index') }}" class="text-emerald-600 hover:underline font-semibold">reset all</a>
                             </p>
                         @else
                             <p class="text-sm font-medium">No records yet</p>
                             <p class="text-xs text-slate-400 mt-1">
-                                <a href="{{ route('mart-records.create') }}" class="text-indigo-600 hover:underline font-semibold">Add your first record</a>
+                                <a href="{{ route('mart-records.create') }}" class="text-emerald-600 hover:underline font-semibold">Add your first record</a>
                             </p>
                         @endif
                     </td>
@@ -268,7 +268,7 @@
                     <td class="px-6 py-4 text-sm text-right font-bold text-rose-700">
                         Rs {{ number_format($records->sum('total_expense'), 2) }}
                     </td>
-                    <td class="px-6 py-4 text-sm text-right font-bold text-blue-700">
+                    <td class="px-6 py-4 text-sm text-right font-bold text-emerald-700">
                         Rs {{ number_format($records->sum('net_cash'), 2) }}
                     </td>
                     <td></td>

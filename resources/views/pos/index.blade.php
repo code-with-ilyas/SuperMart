@@ -3,38 +3,40 @@
 @section('content')
 
 <style>
-    /* ===== POS BUTTON DESIGN SYSTEM (deep navy + emerald) ===== */
+    /* ===== POS DESIGN SYSTEM (deep navy + emerald, compact) ===== */
     [x-cloak] { display: none !important; }
     .pos-panel-head { background: linear-gradient(90deg, #0B1F3A 0%, #0E2A4A 100%); }
     .pos-btn { border: none; cursor: pointer; transition: all .18s ease; }
     .pos-btn:active { transform: scale(.96); }
+    .pos-btn:disabled { opacity: .6; cursor: wait; }
+    /* Small, text-only action buttons: Draft / Cash / Complete */
     .pos-btn-complete {
         background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-        box-shadow: 0 10px 22px rgba(16,185,129,.38) !important;
-        border-radius: 12px !important; font-size: 15px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+        box-shadow: 0 6px 14px rgba(16,185,129,.35) !important;
+        border-radius: 9px !important; font-size: 12.5px !important; padding: .5rem .4rem !important;
     }
-    .pos-btn-complete:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; box-shadow: 0 14px 28px rgba(16,185,129,.45) !important; transform: translateY(-1px); }
+    .pos-btn-complete:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; box-shadow: 0 8px 18px rgba(16,185,129,.42) !important; }
     .pos-btn-cash {
         background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
-        box-shadow: 0 8px 18px rgba(20,184,166,.32) !important;
-        border-radius: 12px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+        box-shadow: 0 5px 12px rgba(20,184,166,.3) !important;
+        border-radius: 9px !important; font-size: 12.5px !important; padding: .5rem .4rem !important;
     }
-    .pos-btn-cash:hover { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important; transform: translateY(-1px); }
+    .pos-btn-cash:hover { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important; }
     .pos-btn-draft {
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-        box-shadow: 0 8px 18px rgba(245,158,11,.32) !important;
-        border-radius: 12px !important; padding-top: .8rem !important; padding-bottom: .8rem !important;
+        box-shadow: 0 5px 12px rgba(245,158,11,.3) !important;
+        border-radius: 9px !important; font-size: 12.5px !important; padding: .5rem .4rem !important;
     }
-    .pos-btn-draft:hover { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; transform: translateY(-1px); }
-    .pos-btn-return { background: linear-gradient(135deg, #f43f5e, #e11d48) !important; box-shadow: 0 6px 14px rgba(244,63,94,.35) !important; border-radius: 10px !important; }
+    .pos-btn-draft:hover { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; }
+    .pos-btn-return { background: linear-gradient(135deg, #f43f5e, #e11d48) !important; box-shadow: 0 4px 10px rgba(244,63,94,.3) !important; border-radius: 8px !important; }
     .pos-btn-return:hover { background: linear-gradient(135deg, #e11d48, #be123c) !important; }
     .pos-btn-clear {
         background: rgba(255,255,255,.08); color: #fda4af; border: 1px solid rgba(244,63,94,.45);
-        border-radius: 10px; font-size: 11px; font-weight: 700; padding: .3rem .6rem;
+        border-radius: 8px; font-size: 11px; font-weight: 700; padding: .25rem .55rem;
     }
     .pos-btn-clear:hover { background: rgba(244,63,94,.2); color: #fff; }
     .pos-qty-btn {
-        width: 2rem; height: 2rem; border-radius: 9999px; font-size: 15px; font-weight: 800; line-height: 1;
+        width: 1.5rem; height: 1.5rem; border-radius: 9999px; font-size: 13px; font-weight: 800; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease; cursor: pointer;
     }
     .pos-qty-btn:active { transform: scale(.88); }
@@ -43,37 +45,30 @@
     .pos-qty-plus { background: #ecfdf5; color: #059669; border: 1.5px solid #a7e8cd; }
     .pos-qty-plus:hover { background: #d1fae5; border-color: #6ee7b7; }
     .pos-add-pill {
-        display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+        display: inline-flex; align-items: center; gap: 3px; margin-top: 3px;
         background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-        font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;
-        box-shadow: 0 5px 12px rgba(16,185,129,.3); transition: all .15s ease;
+        font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;
+        box-shadow: 0 3px 8px rgba(16,185,129,.3); transition: all .15s ease;
     }
-    .group:hover .pos-add-pill { box-shadow: 0 8px 16px rgba(16,185,129,.42); transform: translateY(-1px); }
-    .pos-chip-btn {
-        border-radius: 9999px; font-weight: 700; transition: all .15s ease; cursor: pointer;
-    }
+    .group:hover .pos-add-pill { box-shadow: 0 5px 11px rgba(16,185,129,.42); }
+    .pos-chip-btn { border-radius: 9999px; font-weight: 700; transition: all .15s ease; cursor: pointer; }
     .pos-chip-btn:active { transform: scale(.94); }
     .pos-quick {
-        flex: 1; padding: .55rem 0; border-radius: 10px; font-size: 13px; font-weight: 800;
+        flex: 1; padding: .3rem 0; border-radius: 8px; font-size: 11.5px; font-weight: 800;
         background: #ecfdf5; color: #047857; border: 1.5px solid #a7e8cd; transition: all .15s ease; cursor: pointer;
     }
     .pos-quick:hover { background: #d1fae5; border-color: #10b981; }
     .pos-quick:active { transform: scale(.95); }
-    .pos-pay-btn {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-        box-shadow: 0 12px 26px rgba(16,185,129,.4) !important; border-radius: 14px !important; font-size: 16px !important;
-    }
-    .pos-pay-btn:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; transform: translateY(-1px); }
-    .pos-card { border-radius: 14px !important; }
-    .pos-card:hover { border-color: #6ee7b7 !important; box-shadow: 0 12px 24px rgba(11,31,58,.12) !important; }
+    .pos-card { border-radius: 10px !important; }
+    .pos-card:hover { border-color: #6ee7b7 !important; box-shadow: 0 8px 16px rgba(11,31,58,.12) !important; }
     .pos-search-add { background: linear-gradient(135deg,#10b981,#059669) !important; font-weight: 700; box-shadow: 0 4px 10px rgba(16,185,129,.3); }
     .pos-search-add:hover { background: linear-gradient(135deg,#059669,#047857) !important; }
 </style>
 
-<div class="flex gap-5 p-5 h-screen" style="background: #F6F8FB;" x-data="pos()" x-init="init">
+<div class="flex gap-3" style="height:100%;min-height:0;" x-data="pos()" x-init="init">
 
     <!-- LEFT PANEL -->
-    <div class="w-2/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+    <div class="w-2/5 shrink-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
 
         <!-- Header - Current Order with Actions -->
         <div class="pos-panel-head px-4 py-2.5 flex items-center justify-between">
@@ -83,33 +78,23 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6M17 13l1.5 6M9 21h6"></path>
                     </svg>
                 </div>
-                <h2 class="text-white font-semibold text-sm">Current Order</h2>
+                <h2 class="text-white font-semibold text-sm whitespace-nowrap">Current Order</h2>
             </div>
             <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);" x-text="items + ' items'"></span>
                 <button type="button" x-show="cart.length > 0" x-cloak
-                    @click="if (confirm('Clear the whole cart?')) { cart = []; }"
-                    class="pos-btn pos-btn-clear flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                    </svg>
-                    Clear
-                </button>
+                    @click="if (confirm('Clear the whole cart?')) { cart = []; recalculate(); saveCart(); }"
+                    class="pos-btn pos-btn-clear">Clear Cart</button>
                 <a href="{{ route('sale-returns.create') }}"
-                    class="pos-btn pos-btn-return group flex items-center gap-1.5 px-2.5 py-1 text-white text-[11px] font-semibold transition-all duration-200 hover:scale-105">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
-                    <span>Sales Return</span>
-                </a>
+                    class="pos-btn pos-btn-return px-2.5 py-1 text-white text-[11px] font-semibold">Sales Return</a>
             </div>
         </div>
 
         {{-- ✅ SEARCHABLE CUSTOMER DROPDOWN --}}
         <div class="p-2.5 border-b border-gray-100 bg-gray-50/50">
             <div class="flex items-center gap-2">
-                <div class="bg-blue-50 rounded-full p-1.5 flex-shrink-0 border border-blue-100">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-emerald-50 rounded-full p-1.5 flex-shrink-0 border border-emerald-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>
                 </div>
@@ -130,15 +115,15 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
                                 <input type="text" id="customerSearch" placeholder="Search customer..." autocomplete="off"
-                                    class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-400 focus:border-transparent placeholder:text-gray-400">
+                                    class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-400">
                             </div>
                         </div>
                         <ul id="customerList" class="max-h-56 overflow-y-auto py-1">
-                            <li data-id="" data-name="Walk-In Customer" class="customer-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition">
+                            <li data-id="" data-name="Walk-In Customer" class="customer-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition">
                                 Walk-In Customer
                             </li>
                             @foreach($customers as $customer)
-                            <li data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" class="customer-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition">
+                            <li data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" class="customer-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition">
                                 {{ $customer->name }}
                             </li>
                             @endforeach
@@ -147,13 +132,8 @@
                     </div>
                 </div>
 
-                <a href="{{ route('customers.create') }}?redirect=pos" 
-                    class="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-md hover:shadow-lg">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                    </svg>
-                    Add
-                </a>
+                <a href="{{ route('customers.create') }}?redirect=pos"
+                    class="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition shadow-md hover:shadow-lg">+ Add</a>
             </div>
 
             {{-- Hidden input that Alpine uses --}}
@@ -184,8 +164,8 @@
                     class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-60 overflow-y-auto">
                     <template x-for="product in searchResults" :key="product.id">
                         <div @click="selectSearchResult(product)"
-                            class="flex items-center gap-3 px-4 py-2 hover:bg-emerald-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition">
-                            <img :src="product.image" class="w-10 h-10 rounded-lg object-cover bg-gray-100">
+                            class="flex items-center gap-2 px-3 py-1.5 hover:bg-emerald-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition">
+                            <img :src="product.image" class="w-8 h-8 rounded-lg object-cover bg-gray-100">
                             <div class="flex-1">
                                 <p class="font-medium text-gray-900 text-sm" x-text="product.name"></p>
                                 <p class="text-xs text-gray-500" x-text="'Barcode: ' + product.barcode + ' | Stock: ' + product.current_stock"></p>
@@ -204,18 +184,18 @@
         </div>
 
         <!-- Cart Items Area -->
-        <div class="flex-1 overflow-y-auto p-3 bg-gray-50/30">
+        <div class="flex-1 overflow-y-auto p-2 bg-gray-50/30" style="min-height:0;">
             <template x-for="(item, index) in cart" :key="item.id">
-                <div class="bg-white rounded-lg p-2 mb-1.5 shadow-sm hover:shadow-md transition border border-gray-200">
+                <div class="bg-white rounded-lg p-1.5 mb-1 shadow-sm hover:shadow-md transition border border-gray-200">
                     <div class="flex items-center gap-2">
-                        <img :src="item.image" class="w-10 h-10 rounded-lg object-cover bg-gray-100">
+                        <img :src="item.image" class="w-8 h-8 rounded-lg object-cover bg-gray-100">
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-900 text-sm truncate" x-text="item.name"></p>
                             <p class="text-xs text-gray-500" x-text="'Rs ' + item.price.toLocaleString()"></p>
                         </div>
                         <div class="flex items-center gap-1">
                             <button @click="updateQty(item.id, item.qty - 1)" class="pos-qty-btn pos-qty-minus">−</button>
-                            <span class="w-8 text-center font-bold text-sm" style="color: #0B1F3A;" x-text="item.qty"></span>
+                            <span class="w-7 text-center font-bold text-sm" style="color: #0B1F3A;" x-text="item.qty"></span>
                             <button @click="updateQty(item.id, item.qty + 1)" class="pos-qty-btn pos-qty-plus">+</button>
                         </div>
                         <div class="text-right min-w-[65px]">
@@ -230,96 +210,86 @@
                 </div>
             </template>
 
-            <div x-show="cart.length === 0" class="text-center py-8">
-                <svg class="w-16 h-16 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div x-show="cart.length === 0" class="text-center py-4">
+                <svg class="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                 </svg>
                 <p class="text-gray-500 text-sm">Cart is empty</p>
             </div>
         </div>
 
-        <!-- Totals & Action Buttons -->
-        <div class="border-t border-gray-200 p-3 bg-white">
-            <!-- Total -->
-            <div class="flex justify-between items-center mb-1 px-1">
-                <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Amount</span>
-                <span class="text-2xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
+        <!-- Totals, inline payment & action buttons (no payment popup) -->
+        <div class="border-t border-gray-200 p-2.5 bg-white">
+            <div class="flex justify-between items-center mb-1.5 px-1">
+                <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Bill</span>
+                <span class="text-xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
             </div>
 
-            <!-- Received / Due (mirrors the payment modal once an amount is entered) -->
-            <div id="cartPaymentSummary" class="hidden mb-3 px-1">
-                <div class="flex justify-between items-center py-1 border-t border-dashed border-gray-200">
-                    <span class="text-xs font-semibold text-gray-500">Received (Wasool)</span>
-                    <span class="text-sm font-extrabold" style="color: #059669;" id="cartReceivedAmount">Rs 0</span>
-                </div>
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-xs font-semibold text-gray-500">Due (Baqaya)</span>
-                    <span class="text-sm font-extrabold" id="cartDueAmount" style="color: #94a3b8;">Rs 0</span>
-                </div>
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-xs font-semibold text-gray-500">Change (Wapas)</span>
-                    <span class="text-sm font-extrabold" id="cartChangeAmount" style="color: #94a3b8;">Rs 0</span>
+            {{-- Received (Wasool) — inline in the cart panel; walk-in change shows here too --}}
+            <div class="flex items-center gap-2 mb-1.5">
+                <label for="cashReceivedInput" class="text-xs font-bold whitespace-nowrap" style="color: #0B1F3A;">Received<br><span class="font-semibold text-gray-400">(Wasool)</span></label>
+                <div class="relative flex-1">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #059669;">Rs</span>
+                    <input type="number" id="cashReceivedInput" min="0" step="10" placeholder="0"
+                        class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300">
                 </div>
             </div>
+            <div class="flex gap-1.5 mb-2">
+                <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
+            </div>
 
-            <!-- Action Buttons -->
-            <div class="flex gap-2">
-                <!-- Draft Button -->
-                <button @click="saveDraft()"
-                    class="pos-btn pos-btn-draft flex-1 text-white py-2 px-2 font-semibold flex items-center justify-center gap-2 text-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
-                    </svg>
+            {{-- Always-visible payment summary: Total / Received / Due / Change --}}
+            <div class="rounded-lg overflow-hidden mb-2" style="border: 1.5px solid #d7e3ee;">
+                <div class="flex justify-between items-center px-3 py-1.5" style="background: #f6f8fb;">
+                    <span class="text-xs font-semibold" style="color: #0B1F3A;">Total Bill</span>
+                    <span class="text-sm font-extrabold" style="color: #0B1F3A;" id="inlineTotal">Rs 0</span>
+                </div>
+                <div class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100">
+                    <span class="text-xs font-semibold" style="color: #0B1F3A;">Received (Wasool)</span>
+                    <span class="text-sm font-extrabold" style="color: #059669;" id="inlineReceived">Rs 0</span>
+                </div>
+                <div id="dueRow" class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100">
+                    <span class="text-xs font-semibold" id="dueLabel" style="color: #64748b;">Due (Baqaya)</span>
+                    <span class="text-sm font-extrabold" id="dueAmount" style="color: #94a3b8;">Rs 0</span>
+                </div>
+                <div id="changeRow" class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100">
+                    <span class="text-xs font-semibold" id="changeLabel" style="color: #64748b;">Change (Wapas)</span>
+                    <span class="text-sm font-extrabold" id="changeAmount" style="color: #94a3b8;">Rs 0</span>
+                </div>
+                <div id="paymentStatusRow" class="px-3 py-1.5 text-center text-xs font-bold" style="background: #f1f5f9; color: #64748b;">Items add karen, phir payment karen</div>
+            </div>
+
+            <div id="dueCustomerWarning" class="hidden mb-2 rounded-lg px-3 py-2 text-xs font-semibold" style="background: #fff7ed; border: 1.5px solid #fed7aa; color: #9a3412;">
+                Due (baqaya) ke liye pehle customer select karen — Walk-In ka due nahi rakha ja sakta.
+            </div>
+
+            {{-- Action buttons: small, text only --}}
+            <div class="flex gap-1.5">
+                <button @click="saveDraft()" class="pos-btn pos-btn-draft flex-1 text-white font-bold">
                     <span x-show="!savingDraft">Draft</span>
-                    <span x-show="savingDraft">
-                        <svg class="animate-spin h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </span>
+                    <span x-show="savingDraft">Saving…</span>
                 </button>
-
-                <!-- Cash Button -->
-                <button @click="processCashPayment()"
-                    class="pos-btn pos-btn-cash flex-1 text-white py-2 px-2 font-semibold flex items-center justify-center gap-2 text-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+                <button @click="processCashPayment()" class="pos-btn pos-btn-cash flex-1 text-white font-bold">
                     <span x-show="!processingCash">Cash</span>
-                    <span x-show="processingCash">
-                        <svg class="animate-spin h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </span>
+                    <span x-show="processingCash">Processing…</span>
                 </button>
-
-                <!-- Complete Order Button -->
-                <button @click="completeOrder"
-                    class="pos-btn pos-btn-complete flex-1 text-white py-2 font-bold flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
+                <button id="completeBtn" @click="completeOrder()" class="pos-btn pos-btn-complete flex-1 text-white font-bold">
                     <span x-show="!placingOrder">Complete</span>
-                    <span x-show="placingOrder">
-                        <svg class="animate-spin h-4 w-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </span>
+                    <span x-show="placingOrder">Processing…</span>
                 </button>
             </div>
-
-            <!-- Keyboard Shortcut Hint -->
-            <div class="mt-1.5 text-center text-[10px] text-gray-500">Press Enter Twice To Complete Orders | Draft saves for later</div>
+            <div class="mt-1.5 text-center text-[10px] text-gray-500">Received likh kar Cash ya Complete dabayen · Enter do dafa = Complete · Draft baad ke liye save hota hai</div>
         </div>
     </div>
 
     <!-- RIGHT PANEL - Products Catalog -->
-    <div class="w-3/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+    <div class="w-3/5 min-w-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden" style="flex-shrink:1;">
 
         <!-- Header -->
-        <div class="pos-panel-head px-5 py-3 flex justify-between items-center">
+        <div class="pos-panel-head px-4 py-2 flex justify-between items-center">
             <h2 class="text-white font-bold text-base flex items-center gap-2">
                 <svg class="w-5 h-5" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -349,7 +319,7 @@
         </div>
 
         {{-- ✅ SEARCHABLE CATEGORY DROPDOWN --}}
-        <div class="p-3 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3">
+        <div class="p-2 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3">
             <div class="flex-1 relative" id="categoryDropdown">
                 <button type="button" onclick="toggleCategoryDropdown()" id="categoryTrigger"
                     class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2 bg-white text-sm font-semibold text-left shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition">
@@ -397,13 +367,13 @@
         </div>
 
         <!-- Products Grid -->
-        <div class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
-            <div class="grid grid-cols-3 gap-3">
+        <div class="flex-1 overflow-y-auto p-2 bg-gradient-to-b from-gray-50/50 to-white" style="min-height:0;">
+            <div class="grid grid-cols-5 2xl:grid-cols-6 gap-2">
                 @foreach($products as $product)
                 <div @click="addProduct({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/'.$product->image) : '' }}', {{ $product->stock->current_stock ?? 0 }})"
                     class="group pos-card bg-white border border-gray-200 overflow-hidden cursor-pointer hover:-translate-y-1 transition-all duration-200 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'opacity-60' : '' }}">
 
-                    <div class="h-24 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+                    <div class="h-14 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
                         @if($product->image && file_exists(storage_path('app/public/'.$product->image)))
                         <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
@@ -421,11 +391,11 @@
                         @endif
                     </div>
 
-                    <div class="p-2.5">
-                        <h3 class="font-semibold text-gray-900 text-xs line-clamp-1 group-hover:text-emerald-700 transition-colors">{{ $product->name }}</h3>
-                        <p class="text-[10px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
+                    <div class="p-1.5">
+                        <h3 class="font-semibold text-gray-900 text-[11px] line-clamp-1 group-hover:text-emerald-700 transition-colors">{{ $product->name }}</h3>
+                        <p class="text-[9px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
                         <div class="flex items-center justify-between mt-1">
-                            <span class="text-sm font-extrabold" style="color: #059669;">Rs {{ number_format($product->price) }}</span>
+                            <span class="text-xs font-extrabold" style="color: #059669;">Rs {{ number_format($product->price) }}</span>
                             <span class="text-[9px] {{ ($product->stock->current_stock ?? 0) <= 0 ? 'text-red-600' : 'text-emerald-600' }} font-semibold">
                                 <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'bg-red-500' : 'bg-emerald-500' }}"></span>
                                 {{ $product->stock->current_stock ?? 0 }}
@@ -440,85 +410,13 @@
     </div>
 </div>
 
-<!-- ✅ PAYMENT MODAL -->
-<div id="paymentModal"
-    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-200">
-        <div class="pos-panel-head px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-white font-bold text-lg">💵 Cash Payment</h3>
-                    <p class="text-xs font-medium" style="color: #7dd3b8;">Enter the amount received from customer</p>
-                </div>
-                <button onclick="closePaymentModal()" class="transition text-2xl" style="color: rgba(255,255,255,.65);">✕</button>
-            </div>
-        </div>
-
-        <div class="p-6">
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Received Amount (Wasool)</label>
-                <div class="relative">
-                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 font-bold text-xl" style="color: #059669;">Rs</span>
-                    <input type="number" id="cashReceivedInput"
-                        min="0"
-                        step="100"
-                        class="w-full pl-14 pr-4 py-4 text-2xl font-bold border-2 border-gray-200 bg-white text-gray-900 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300"
-                        placeholder="0.00">
-                </div>
-            </div>
-
-            <!-- Quick cash chips -->
-            <div class="flex gap-2 mb-5">
-                <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
-            </div>
-
-            <!-- ✅ PAYMENT SUMMARY — always visible: Total / Received / Due / Change -->
-            <div class="rounded-xl overflow-hidden mb-3" style="border: 1.5px solid #d7e3ee;">
-                <div class="flex justify-between items-center px-4 py-3" style="background: #f6f8fb;">
-                    <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Bill</span>
-                    <span class="text-2xl font-extrabold" style="color: #0B1F3A;" id="modalTotal">Rs 0</span>
-                </div>
-                <div class="flex justify-between items-center px-4 py-3 border-t border-gray-100">
-                    <span class="font-semibold text-sm" style="color: #0B1F3A;">Received (Wasool)</span>
-                    <span class="text-xl font-extrabold" style="color: #059669;" id="modalReceived">Rs 0</span>
-                </div>
-                <div id="dueRow" class="flex justify-between items-center px-4 py-3 border-t border-gray-100 transition">
-                    <span class="font-semibold text-sm" id="dueLabel" style="color: #64748b;">Due (Baqaya)</span>
-                    <span class="text-xl font-extrabold" id="dueAmount" style="color: #94a3b8;">Rs 0</span>
-                </div>
-                <div id="changeRow" class="flex justify-between items-center px-4 py-3 border-t border-gray-100 transition">
-                    <span class="font-semibold text-sm" id="changeLabel" style="color: #64748b;">Change (Wapas)</span>
-                    <span class="text-xl font-extrabold" id="changeAmount" style="color: #94a3b8;">Rs 0</span>
-                </div>
-                <div id="paymentStatusRow" class="px-4 py-2.5 text-center text-sm font-bold" style="background: #ecfdf5; color: #047857;">
-                    ✅ Full Payment — koi baqaya nahi
-                </div>
-            </div>
-
-            <div id="dueCustomerWarning" class="hidden mb-3 rounded-xl px-4 py-3 text-sm font-semibold" style="background: #fff7ed; border: 1.5px solid #fed7aa; color: #9a3412;">
-                ⚠️ Due (baqaya) ke liye pehle customer select karen — Walk-In ka due nahi rakha ja sakta.
-            </div>
-
-            <div class="flex gap-3">
-                <button onclick="closePaymentModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 transition font-semibold text-gray-700">Cancel</button>
-                <button id="payNowBtn" onclick="processPayment()" class="pos-btn pos-pay-btn flex-1 text-white py-3 font-bold transition">
-                    ✅ Pay Now
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 {{-- Alpine comes from the Vite bundle; SweetAlert2 is vendored locally. --}}
 <script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
 @include('pos.partials.invoice-dialog')
 
 <script>
-    // ✅ Quick cash chips (payment modal): set amount + trigger existing calculation
+    // ✅ Quick cash chips (inline payment): set amount + trigger calculation
     function posQuickCash(amount) {
         const input = document.getElementById('cashReceivedInput');
         if (!input) return;
@@ -597,7 +495,7 @@
         const options = customerList.querySelectorAll('.customer-option');
         let visibleCount = 0;
         options.forEach(opt => {
-            opt.classList.remove('bg-blue-50');
+            opt.classList.remove('bg-emerald-50');
             const name = (opt.dataset.name || '').toLowerCase();
             if (name.includes(q)) {
                 opt.classList.remove('hidden');
@@ -639,19 +537,19 @@
     customerSearch.addEventListener('keydown', (e) => {
         const visible = Array.from(customerList.querySelectorAll('.customer-option:not(.hidden)'));
         if (!visible.length) return;
-        let idx = visible.findIndex(o => o.classList.contains('bg-blue-50'));
+        let idx = visible.findIndex(o => o.classList.contains('bg-emerald-50'));
 
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx + 1) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx - 1 + visible.length) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter') {
             e.preventDefault();
@@ -774,7 +672,7 @@
             processingCash: false,
             enterPressCount: 0,
             enterTimer: null,
-            isModalOpen: false,
+            receivedTouched: false,
 
             showSuccessToast(message) {
                 posToast('success', message);
@@ -858,16 +756,17 @@
                 @endif
 
                 document.addEventListener('keydown', (e) => {
-                    const modal = document.getElementById('paymentModal');
-                    const isModalVisible = modal && !modal.classList.contains('hidden');
+                    const invoiceOpen = document.getElementById('invoiceModal')?.classList.contains('open');
+                    if (invoiceOpen) return;
 
-                    if (e.key === 'Enter' && isModalVisible) {
+                    // Enter inside the Received box completes the sale inline.
+                    if (e.key === 'Enter' && e.target && e.target.id === 'cashReceivedInput') {
                         e.preventDefault();
-                        processPayment();
+                        this.completeOrder();
                         return;
                     }
 
-                    if (e.key === 'Enter' && !isModalVisible && this.cart.length > 0) {
+                    if (e.key === 'Enter' && this.cart.length > 0) {
                         this.enterPressCount++;
                         if (this.enterPressCount === 1) {
                             this.enterTimer = setTimeout(() => {
@@ -888,12 +787,15 @@
                     }
                 });
 
-                document.getElementById('cashReceivedInput').addEventListener('input', function() {
+                document.getElementById('cashReceivedInput').addEventListener('input', () => {
+                    this.receivedTouched = true;
                     calculateChangeGlobal();
                 });
 
-                // After a completed sale (from the payment modal): clear the
-                // cart in place — no page reload, cashier stays on the POS.
+                calculateChangeGlobal();
+
+                // After a completed sale: clear the cart in place — no page
+                // reload, cashier stays on the POS.
                 document.addEventListener('pos-order-completed', () => {
                     this.resetCart();
                     resetCustomerSelection();
@@ -912,7 +814,8 @@
                 this.customerId = '';
                 localStorage.removeItem('pos_cart');
                 updateGlobalVariables(this.cart, 0, 0, '');
-                resetCartPaymentSummary();
+                this.receivedTouched = false;
+                resetInlinePayment();
                 draftId = null;
             },
 
@@ -1092,6 +995,16 @@
                     });
                 }
                 updateGlobalVariables(this.cart, this.total, this.items, this.customerId);
+                this.syncReceivedInput();
+                calculateChangeGlobal();
+            },
+
+            // Until the cashier types an amount, Received follows the bill
+            // total (full payment). Once typed, the entered amount stays.
+            syncReceivedInput() {
+                const input = document.getElementById('cashReceivedInput');
+                if (!input || this.receivedTouched) return;
+                input.value = this.total > 0 ? this.total : '';
             },
 
             async saveDraft() {
@@ -1149,7 +1062,21 @@
                     return;
                 }
 
-                // No loading popup — the Cash button itself shows a spinner.
+                // Cash = full payment. If a received amount is entered it is
+                // used (change/wapas shows inline); otherwise the bill total
+                // is taken as received.
+                const entered = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
+                const received = entered > 0 ? entered : this.total;
+
+                if (received < this.total) {
+                    calculateChangeGlobal();
+                    posToast('warning', 'Cash ke liye poori rakam chahiye — due ke liye customer select karke Complete dabayen');
+                    return;
+                }
+
+                const change = received - this.total;
+
+                // No loading popup — the Cash button itself shows progress.
                 this.processingCash = true;
                 isProcessingPayment = true;
 
@@ -1180,8 +1107,10 @@
                         resetCustomerSelection();
 
                         // Invoice dialog (in-page, no new tab) + small success toast.
-                        openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || 0 });
-                        posToast('success', `Order #${data.order_id} completed — Full payment received`);
+                        openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || change });
+                        posToast('success', change > 0
+                            ? `Order #${data.order_id} completed — Change (Wapas) ${posMoney(change)}`
+                            : `Order #${data.order_id} completed — Full payment received`);
                         this.processingCash = false;
                         isProcessingPayment = false;
                     } else {
@@ -1202,33 +1131,8 @@
                     posToast('warning', 'Add items to cart before completing order.');
                     return;
                 }
-                const modal = document.getElementById('paymentModal');
-                if (modal && !modal.classList.contains('hidden')) {
-                    return;
-                }
                 updateGlobalVariables(this.cart, this.total, this.items, this.customerId);
-                this.openPaymentModal();
-            },
-
-            openPaymentModal() {
-                if (this.cart.length === 0) {
-                    posToast('warning', 'Add items to cart before payment.');
-                    return;
-                }
-
-                updateGlobalVariables(this.cart, this.total, this.items, this.customerId);
-                document.getElementById('paymentModal').classList.remove('hidden');
-                document.getElementById('modalTotal').textContent = 'Rs ' + this.total.toLocaleString();
-                document.getElementById('cashReceivedInput').value = this.total;
-                calculateChangeGlobal();
-                document.getElementById('cashReceivedInput').focus();
-                this.isModalOpen = true;
-            },
-
-            closePaymentModal() {
-                document.getElementById('paymentModal').classList.add('hidden');
-                document.getElementById('cashReceivedInput').value = 0;
-                this.isModalOpen = false;
+                processPayment();
             }
         }
     }
@@ -1251,28 +1155,31 @@
         window.posCustomerId = '';
     }
 
-    // ✅ Clear the Received/Due mirror rows in the cart panel
-    function resetCartPaymentSummary() {
-        const summary = document.getElementById('cartPaymentSummary');
-        if (summary) summary.classList.add('hidden');
+    // ✅ Clear the inline Received box after a completed sale / draft
+    function resetInlinePayment() {
+        const input = document.getElementById('cashReceivedInput');
+        if (input) input.value = '';
+        calculateChangeGlobal();
     }
 
-    function closePaymentModal() {
-        document.getElementById('paymentModal').classList.add('hidden');
-        document.getElementById('cashReceivedInput').value = 0;
-        isProcessingPayment = false;
+    function posAlpineData() {
+        const root = document.querySelector('[x-data="pos()"]');
+        return (root && window.Alpine) ? Alpine.$data(root) : null;
     }
 
-    // ✅ Live payment summary: Received / Due (Baqaya) / Change (Wapas) —
-    // always visible in the modal and mirrored in the cart panel.
+    // ✅ Live inline payment summary: Total / Received / Due (Baqaya) /
+    // Change (Wapas) — always visible in the cart panel.
     function calculateChangeGlobal() {
-        const received = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
+        const input = document.getElementById('cashReceivedInput');
+        if (!input) return;
+        const received = parseFloat(input.value) || 0;
         const total = window.posTotal || 0;
         const due = Math.max(total - received, 0);
         const change = Math.max(received - total, 0);
         const hasCustomer = !!(window.posCustomerId);
 
-        const receivedEl = document.getElementById('modalReceived');
+        const totalEl = document.getElementById('inlineTotal');
+        const receivedEl = document.getElementById('inlineReceived');
         const dueRow = document.getElementById('dueRow');
         const dueLabel = document.getElementById('dueLabel');
         const dueAmountEl = document.getElementById('dueAmount');
@@ -1282,6 +1189,7 @@
         const statusRow = document.getElementById('paymentStatusRow');
         const dueWarning = document.getElementById('dueCustomerWarning');
 
+        if (totalEl) totalEl.textContent = posMoney(total);
         if (receivedEl) receivedEl.textContent = posMoney(received);
 
         // Due (Baqaya): red + highlighted when money is still to collect
@@ -1302,7 +1210,11 @@
 
         // One clear status line for the cashier
         if (statusRow) {
-            if (due > 0) {
+            if (total <= 0) {
+                statusRow.style.background = '#f1f5f9';
+                statusRow.style.color = '#64748b';
+                statusRow.textContent = 'Items add karen, phir payment karen';
+            } else if (due > 0) {
                 statusRow.style.background = '#fef2f2';
                 statusRow.style.color = '#b91c1c';
                 statusRow.textContent = hasCustomer
@@ -1320,48 +1232,26 @@
         }
 
         if (dueWarning) {
-            dueWarning.classList.toggle('hidden', !(due > 0 && !hasCustomer));
-        }
-
-        // Mirror into the cart panel summary
-        const summary = document.getElementById('cartPaymentSummary');
-        if (summary) {
-            summary.classList.remove('hidden');
-            const cartReceived = document.getElementById('cartReceivedAmount');
-            const cartDue = document.getElementById('cartDueAmount');
-            const cartChange = document.getElementById('cartChangeAmount');
-            if (cartReceived) cartReceived.textContent = posMoney(received);
-            if (cartDue) {
-                cartDue.textContent = posMoney(due);
-                cartDue.style.color = due > 0 ? '#dc2626' : '#94a3b8';
-            }
-            if (cartChange) {
-                cartChange.textContent = posMoney(change);
-                cartChange.style.color = change > 0 ? '#047857' : '#94a3b8';
-            }
+            dueWarning.classList.toggle('hidden', !(total > 0 && due > 0 && !hasCustomer));
         }
     }
 
     function processPayment() {
         if (isProcessingPayment) return;
-        isProcessingPayment = true;
 
-        const received = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
         const total = window.posTotal || 0;
         const cart = window.posCart || [];
         const customerId = window.posCustomerId || '';
 
         if (cart.length === 0) {
-            isProcessingPayment = false;
             posToast('error', 'Please add items to cart before payment.');
             return;
         }
 
-        if (received <= 0) {
-            isProcessingPayment = false;
-            posToast('error', 'Please enter a valid payment amount.');
-            return;
-        }
+        // Empty Received box = full payment (the box auto-follows the total
+        // until the cashier types an amount).
+        let received = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
+        if (received <= 0) received = total;
 
         const paidAmount = received > total ? total : received;
         const remainingBalance = received < total ? total - received : 0;
@@ -1369,18 +1259,16 @@
 
         // ✅ Due (baqaya) needs a customer — Walk-In must pay in full.
         if (remainingBalance > 0 && !customerId) {
-            isProcessingPayment = false;
             calculateChangeGlobal();
             posToast('warning', 'Due ke liye pehle customer select karen');
             return;
         }
 
-        // Inline processing state on the button (no loading popup)
-        const payBtn = document.getElementById('payNowBtn');
-        if (payBtn) {
-            payBtn.disabled = true;
-            payBtn.innerHTML = '⏳ Processing...';
-        }
+        isProcessingPayment = true;
+        const data = posAlpineData();
+        if (data) data.placingOrder = true;
+        const completeBtn = document.getElementById('completeBtn');
+        if (completeBtn) completeBtn.disabled = true;
 
         fetch('{{ route("pos.store") }}', {
                 method: 'POST',
@@ -1399,23 +1287,19 @@
                 })
             })
             .then(response => response.json())
-            .then(data => {
+            .then(result => {
                 isProcessingPayment = false;
-                if (payBtn) {
-                    payBtn.disabled = false;
-                    payBtn.innerHTML = '✅ Pay Now';
-                }
-                if (data.success) {
-                    closePaymentModal();
-
+                if (data) data.placingOrder = false;
+                if (completeBtn) completeBtn.disabled = false;
+                if (result.success) {
                     // Invoice opens as an in-page dialog (no new tab). After
                     // printing, the dialog closes and the cashier is back on
                     // the sale create screen for the next sale.
-                    openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || 0 });
+                    openInvoiceDialog(result.order_id, { change: parseFloat(result.change) || 0 });
 
                     // Small success toast only — no popup, no page reload.
-                    const due = parseFloat(data.remaining_balance) || 0;
-                    let message = `Order #${data.order_id} completed`;
+                    const due = parseFloat(result.remaining_balance) || 0;
+                    let message = `Order #${result.order_id} completed`;
                     if (due > 0) {
                         message += ` — Due (Baqaya) ${posMoney(due)}`;
                     } else if (changeAmount > 0) {
@@ -1428,28 +1312,18 @@
                     localStorage.removeItem('pos_cart');
                     document.dispatchEvent(new CustomEvent('pos-order-completed'));
                 } else {
-                    posToast('error', data.message || 'Error placing order. Please try again.');
+                    posToast('error', result.message || 'Error placing order. Please try again.');
                 }
             })
             .catch(error => {
                 isProcessingPayment = false;
-                if (payBtn) {
-                    payBtn.disabled = false;
-                    payBtn.innerHTML = '✅ Pay Now';
-                }
+                if (data) data.placingOrder = false;
+                if (completeBtn) completeBtn.disabled = false;
                 console.error('Error:', error);
                 posToast('error', 'Error placing order. Please try again.');
             });
     }
 
-    document.addEventListener('click', function(e) {
-        const paymentModal = document.getElementById('paymentModal');
-        if (paymentModal && !paymentModal.classList.contains('hidden')) {
-            if (e.target === paymentModal) {
-                closePaymentModal();
-            }
-        }
-    });
 </script>
 
 <style>
@@ -1477,8 +1351,8 @@
 
     .flex-1.overflow-y-auto::-webkit-scrollbar { width: 4px; }
     .flex-1.overflow-y-auto::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
-    .flex-1.overflow-y-auto::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
-    .flex-1.overflow-y-auto::-webkit-scrollbar-thumb:hover { background: #ca8a04; }
+    .flex-1.overflow-y-auto::-webkit-scrollbar-thumb { background: #c3d2e0; border-radius: 10px; }
+    .flex-1.overflow-y-auto::-webkit-scrollbar-thumb:hover { background: #9db4c8; }
 </style>
 
 @endsection

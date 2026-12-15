@@ -22,7 +22,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = $request->get('per_page', 2);
+        $perPage = $request->get('per_page', 15);
 
         $query = Product::with(['category', 'unit']);
 

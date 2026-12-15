@@ -16,8 +16,8 @@
     </div>
 
     <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        <div class="bg-gradient-to-r from-indigo-500 to-violet-600 p-6">
-            <p class="text-indigo-100 text-xs uppercase tracking-wider font-bold">Monthly Record</p>
+        <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 p-6">
+            <p class="text-emerald-100 text-xs uppercase tracking-wider font-bold">Monthly Record</p>
             <h3 class="text-2xl font-bold text-white mt-1">{{ $martRecord->month_name }} {{ $martRecord->year }}</h3>
         </div>
 
@@ -31,9 +31,9 @@
                     <p class="text-xs text-rose-700 font-bold uppercase tracking-wider mb-1">Total Expense</p>
                     <p class="text-xl font-bold text-rose-700">Rs {{ number_format($martRecord->total_expense, 2) }}</p>
                 </div>
-                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
-                    <p class="text-xs text-blue-700 font-bold uppercase tracking-wider mb-1">Net Cash</p>
-                    <p class="text-xl font-bold {{ $martRecord->net_cash >= 0 ? 'text-blue-700' : 'text-red-700' }}">
+                <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+                    <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1">Net Cash</p>
+                    <p class="text-xl font-bold {{ $martRecord->net_cash >= 0 ? 'text-emerald-700' : 'text-red-700' }}">
                         Rs {{ number_format($martRecord->net_cash, 2) }}
                     </p>
                 </div>

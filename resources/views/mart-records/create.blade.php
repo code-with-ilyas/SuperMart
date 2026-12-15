@@ -19,7 +19,7 @@
                         Year <span class="text-rose-500">*</span>
                     </label>
                     <select name="year" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                         @foreach($years as $y)
                             <option value="{{ $y }}" {{ old('year', date('Y')) == $y ? 'selected' : '' }}>{{ $y }}</option>
                         @endforeach
@@ -32,7 +32,7 @@
                         Month <span class="text-rose-500">*</span>
                     </label>
                     <select name="month" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                         @foreach($months as $num => $names)
                             <option value="{{ $num }}" {{ old('month', date('n')) == $num ? 'selected' : '' }}>
                                 {{ $names['en'] }}
@@ -49,7 +49,7 @@
                     <input type="number" step="0.01" min="0" name="total_sale"
                         x-model.number="sale" @input="calculateNet()"
                         value="{{ old('total_sale', 0) }}" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     @error('total_sale')<p class="text-rose-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -60,7 +60,7 @@
                     <input type="number" step="0.01" min="0" name="total_expense"
                         x-model.number="expense" @input="calculateNet()"
                         value="{{ old('total_expense', 0) }}" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     @error('total_expense')<p class="text-rose-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -68,9 +68,9 @@
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                         Net Cash (Rs) — Auto-calculated
                     </label>
-                    <div class="bg-blue-50 border-2 border-blue-200 rounded-xl px-4 py-4 flex items-center justify-between">
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl px-4 py-4 flex items-center justify-between">
                         <p class="text-sm font-semibold text-slate-600">= Total Sale − Total Expense</p>
-                        <p class="text-2xl font-bold text-blue-700">Rs <span x-text="netFormatted"></span></p>
+                        <p class="text-2xl font-bold text-emerald-700">Rs <span x-text="netFormatted"></span></p>
                     </div>
                     <input type="hidden" name="net_cash" :value="net">
                 </div>
@@ -80,7 +80,7 @@
                         Notes
                     </label>
                     <textarea name="notes" rows="3"
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500"
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500"
                         placeholder="Optional notes for this month...">{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -91,7 +91,7 @@
                     Cancel
                 </a>
                 <button type="submit"
-                    class="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-sm font-bold shadow-md transition hover:scale-[1.02]">
+                    class="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-500 hover:to-emerald-500 text-white rounded-xl text-sm font-bold shadow-md transition hover:scale-[1.02]">
                     Save Record
                 </button>
             </div>

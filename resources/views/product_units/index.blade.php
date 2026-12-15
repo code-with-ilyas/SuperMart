@@ -6,8 +6,8 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
             </div>
@@ -17,7 +17,7 @@
             </div>
         </div>
         <a href="{{ route('product-units.create') }}"
-            class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+            class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
             <svg class="w-3.5 h-3.5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -51,7 +51,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($units as $unit)
-                    <tr class="hover:bg-blue-50/40 transition duration-200">
+                    <tr class="hover:bg-emerald-50/40 transition duration-200">
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $units->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-4 font-semibold text-gray-900 text-sm">{{ $unit->name }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $unit->short }}</td>

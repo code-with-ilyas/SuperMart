@@ -18,7 +18,7 @@
                 </div>
             </div>
             <button type="submit" form="category-form"
-                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -37,7 +37,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Category Name <span class="text-red-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $expenseCategory->name) }}" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="e.g., Rent, Utilities, Salaries">
                     @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -46,7 +46,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Code</label>
                     <input type="text" name="code" value="{{ old('code', $expenseCategory->code) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Optional code for reports">
                     @error('code')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>

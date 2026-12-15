@@ -5,8 +5,8 @@
 
     <!-- Header -->
     <div class="flex items-center gap-3 mb-6">
-        <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"></path>
             </svg>
         </div>
@@ -29,7 +29,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($stocks as $stock)
-                    <tr class="hover:bg-blue-50/40 transition duration-200">
+                    <tr class="hover:bg-emerald-50/40 transition duration-200">
                         <td class="px-6 py-3">
                             <span class="font-semibold text-gray-900 text-sm">{{ $stock->product->name ?? 'N/A' }}</span>
                         </td>

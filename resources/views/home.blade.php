@@ -10,20 +10,20 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; color: #0A2540; background: #ffffff; }
-        .navy-bg { background: linear-gradient(135deg, #0A2540 0%, #123A62 100%); }
+        body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; color: #0B1F3A; background: #ffffff; }
+        .navy-bg { background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%); }
         .slate-bg { background: #F1F5F9; }
-        .btn-emerald { background: #00A651; color: #fff; border: none; }
-        .btn-emerald:hover { background: #008f45; color: #fff; }
+        .btn-emerald { background: #10b981; color: #fff; border: none; }
+        .btn-emerald:hover { background: #059669; color: #fff; }
         .btn-crimson { background: #E11D2E; color: #fff; border: none; }
-        .nav-link-custom { color: #0A2540; font-weight: 600; font-size: 14px; text-decoration: none; }
-        .nav-link-custom:hover { color: #00A651; }
+        .nav-link-custom { color: #0B1F3A; font-weight: 600; font-size: 14px; text-decoration: none; }
+        .nav-link-custom:hover { color: #10b981; }
     </style>
 </head>
 <body>
 
     {{-- Top Contact Bar --}}
-    <div class="py-2 text-white" style="background: #0A2540; font-size: 12px;">
+    <div class="py-2 text-white" style="background: #0B1F3A; font-size: 12px;">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex flex-wrap gap-3">
                 @if(!empty($brand['phone']))
@@ -41,7 +41,7 @@
                 @endif
             </div>
             <div>
-                <span class="badge" style="background: #123A62;">{{ $brand['upper_name'] }}</span>
+                <span class="badge" style="background: #0E2A4A;">{{ $brand['upper_name'] }}</span>
             </div>
         </div>
     </div>
@@ -64,7 +64,7 @@
                 @endforeach
                 @auth
                     <a href="{{ auth()->user()->isSuperAdmin() ? route('admin.dashboard') : route('dashboard') }}"
-                       class="btn btn-sm fw-bold px-4 py-2 text-white" style="background: #0A2540; border-radius: 10px;">
+                       class="btn btn-sm fw-bold px-4 py-2 text-white" style="background: #0B1F3A; border-radius: 10px;">
                         Dashboard →
                     </a>
                 @else
@@ -111,7 +111,7 @@
                         @foreach([1, 2, 3] as $i)
                             <div class="col-4">
                                 <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
-                                    <div class="fw-bold" style="font-size: 22px; color: #00A651;">{{ $settings["stat_{$i}_value"] ?? '' }}</div>
+                                    <div class="fw-bold" style="font-size: 22px; color: #10b981;">{{ $settings["stat_{$i}_value"] ?? '' }}</div>
                                     <div style="font-size: 11px; color: rgba(255,255,255,0.75);">{{ $settings["stat_{$i}_label"] ?? '' }}</div>
                                 </div>
                             </div>
@@ -128,7 +128,7 @@
                             @foreach([1, 2] as $i)
                                 <div class="col-6">
                                     <div class="p-3 rounded-3 bg-white text-dark shadow-sm">
-                                        <div class="fw-bold" style="color: #0A2540; font-size: 14px;">{{ $settings["tile_{$i}_title"] ?? '' }}</div>
+                                        <div class="fw-bold" style="color: #0B1F3A; font-size: 14px;">{{ $settings["tile_{$i}_title"] ?? '' }}</div>
                                         <div class="text-muted" style="font-size: 12px;">{{ $settings["tile_{$i}_sub"] ?? '' }}</div>
                                     </div>
                                 </div>
@@ -144,7 +144,7 @@
     <section id="features" class="py-5 slate-bg">
         <div class="container py-3">
             <div class="text-center mb-5">
-                <h2 class="fw-bold" style="color: #0A2540;">{{ $settings['preview_heading'] ?? '' }}</h2>
+                <h2 class="fw-bold" style="color: #0B1F3A;">{{ $settings['preview_heading'] ?? '' }}</h2>
             </div>
             <div class="row g-4">
                 @foreach([1, 2, 3] as $i)
@@ -154,8 +154,8 @@
                                 <img src="{{ asset($settings["showcase_{$i}_image"]) }}" class="w-100" style="height: 200px; object-fit: cover;">
                             @endif
                             <div class="card-body p-4">
-                                <span class="badge mb-2" style="background: #0A2540;">{{ $settings["showcase_{$i}_badge"] ?? '' }}</span>
-                                <h5 class="fw-bold" style="color: #0A2540;">{{ $settings["showcase_{$i}_title"] ?? '' }}</h5>
+                                <span class="badge mb-2" style="background: #0B1F3A;">{{ $settings["showcase_{$i}_badge"] ?? '' }}</span>
+                                <h5 class="fw-bold" style="color: #0B1F3A;">{{ $settings["showcase_{$i}_title"] ?? '' }}</h5>
                                 <p class="text-muted mb-0" style="font-size: 14px;">{{ $settings["showcase_{$i}_desc"] ?? '' }}</p>
                             </div>
                         </div>
@@ -169,15 +169,15 @@
     <section id="modules" class="py-5 bg-white">
         <div class="container py-3">
             <div class="text-center mb-5">
-                <h2 class="fw-bold" style="color: #0A2540;">{{ $settings['modules_heading'] ?? '' }}</h2>
+                <h2 class="fw-bold" style="color: #0B1F3A;">{{ $settings['modules_heading'] ?? '' }}</h2>
             </div>
             <div class="row g-3">
                 @foreach($modules as $key => $label)
                     @if(!$tenant || $tenant->hasModule($key))
                         <div class="col-md-3 col-sm-6">
                             <div class="p-3 rounded-3 border h-100 d-flex align-items-center gap-2" style="background: #F1F5F9;">
-                                <i class="fas fa-check-circle" style="color: #00A651;"></i>
-                                <span class="fw-semibold" style="font-size: 13px; color: #0A2540;">{{ $label }}</span>
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                                <span class="fw-semibold" style="font-size: 13px; color: #0B1F3A;">{{ $label }}</span>
                             </div>
                         </div>
                     @endif
@@ -190,19 +190,19 @@
     <section id="plans" class="py-5 slate-bg">
         <div class="container py-3">
             <div class="text-center mb-5">
-                <h2 class="fw-bold" style="color: #0A2540;">{{ $settings['plans_heading'] ?? '' }}</h2>
+                <h2 class="fw-bold" style="color: #0B1F3A;">{{ $settings['plans_heading'] ?? '' }}</h2>
             </div>
             <div class="row g-4 justify-content-center">
                 <div class="col-md-5">
                     <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                        <span class="badge align-self-start mb-2" style="background: #123A62;">SINGLE BRANCH</span>
-                        <h4 class="fw-bold" style="color: #0A2540;">Single Store Plan</h4>
+                        <span class="badge align-self-start mb-2" style="background: #0E2A4A;">SINGLE BRANCH</span>
+                        <h4 class="fw-bold" style="color: #0B1F3A;">Single Store Plan</h4>
                         <p class="text-muted">{{ $settings['single_plan_desc'] ?? '' }}</p>
                     </div>
                 </div>
                 <div class="col-md-5">
                     <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-white navy-bg">
-                        <span class="badge align-self-start mb-2" style="background: #00A651;">MULTI-BRANCH</span>
+                        <span class="badge align-self-start mb-2" style="background: #10b981;">MULTI-BRANCH</span>
                         <h4 class="fw-bold text-white">Enterprise Chain Plan</h4>
                         <p style="color: rgba(255,255,255,0.82);">{{ $settings['multi_plan_desc'] ?? '' }}</p>
                     </div>
@@ -220,7 +220,7 @@
                         @if(!empty($sec['badge']))
                             <span class="badge mb-2" style="background: #E11D2E;">{{ $sec['badge'] }}</span>
                         @endif
-                        <h2 class="fw-bold mb-3" style="color: #0A2540;">{{ $sec['title'] ?? '' }}</h2>
+                        <h2 class="fw-bold mb-3" style="color: #0B1F3A;">{{ $sec['title'] ?? '' }}</h2>
                         <p class="text-muted" style="line-height: 1.7;">{{ $sec['description'] ?? '' }}</p>
                     </div>
                     <div class="col-lg-7">

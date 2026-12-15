@@ -19,7 +19,7 @@
                 </div>
             </div>
             <button type="submit" form="product-form"
-                    class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                    class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -52,9 +52,9 @@
             @method('PUT')
 
             {{-- ✅ COMPACT BARCODE SCAN BAR --}}
-            <div class="mb-4 p-2.5 rounded-lg bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+            <div class="mb-4 p-2.5 rounded-lg bg-gradient-to-r from-emerald-50 to-emerald-50 border border-emerald-200">
                 <div class="flex items-center gap-2">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                         </svg>
@@ -66,18 +66,18 @@
                                autocomplete="off"
                                spellcheck="false"
                                placeholder="📷 Scan barcode to change this product's barcode (leave blank to keep current)..."
-                               class="w-full border-2 border-blue-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
+                               class="w-full border-2 border-emerald-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
                                onkeydown="handleScanKeyDown(event)">
                         <div id="scanStatus" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold"></div>
                     </div>
 
                     <button type="button"
                             onclick="lookupBarcode()"
-                            class="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                            class="flex-shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
                         🔍 Lookup
                     </button>
 
-                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-blue-600 bg-white px-2 py-1 rounded border border-blue-200 whitespace-nowrap">
+                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-white px-2 py-1 rounded border border-emerald-200 whitespace-nowrap">
                         0 scans
                     </span>
                 </div>
@@ -89,7 +89,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Product Name <span class="text-red-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $product->name) }}" required
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="Enter product name">
                     @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -98,7 +98,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">SKU <span class="text-red-500">*</span></label>
                     <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="Enter SKU">
                     @error('sku')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -110,7 +110,7 @@
                         <span class="ml-1 text-[10px] text-emerald-600 normal-case font-normal">(scan or type to change)</span>
                     </label>
                     <input type="text" name="barcode" id="barcodeField" value="{{ old('barcode', $product->barcode) }}" oninput="onBarcodeManualInput()"
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm font-mono"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm font-mono"
                            placeholder="Optional — or scan above">
                     @error('barcode')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <p id="barcodeFeedback" class="text-[10px] mt-1 hidden"></p>
@@ -120,7 +120,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Selling Price <span class="text-red-500">*</span></label>
                     <input type="number" name="price" value="{{ old('price', $product->price) }}" step="0.01" required
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="0.00">
                     @error('price')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -129,7 +129,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Cost Price</label>
                     <input type="number" name="cost_price" value="{{ old('cost_price', $product->cost_price ?? 0) }}" step="0.01"
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="0.00">
                     @error('cost_price')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -140,7 +140,7 @@
                     <input type="number" name="min_stock"
                            value="{{ old('min_stock', intval($product->min_stock ?? 0)) }}"
                            step="1" min="0"
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="0">
                     @error('min_stock')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -149,7 +149,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Tax Rate (%)</label>
                     <input type="number" name="tax_rate" value="{{ old('tax_rate', $product->tax_rate ?? 0) }}" step="0.01"
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                            placeholder="0.00">
                     @error('tax_rate')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -167,7 +167,7 @@
 
                     <button type="button"
                             @click="toggle()"
-                            class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-left focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                            class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-left focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <span :class="selectedName ? 'text-gray-900' : 'text-gray-400'" x-text="selectedName || 'Select Category'"></span>
                         <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -190,15 +190,15 @@
                                        x-model="query"
                                        @keydown.escape="close()"
                                        placeholder="Search..."
-                                       class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                       class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                             </div>
                         </div>
 
                         <ul class="max-h-56 overflow-y-auto py-1">
                             <template x-for="opt in filtered" :key="opt.id">
                                 <li @click="choose(opt)"
-                                    class="px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition-colors"
-                                    :class="{ 'bg-blue-50 text-blue-700 font-semibold': String(opt.id) === String(selected) }"
+                                    class="px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition-colors"
+                                    :class="{ 'bg-emerald-50 text-emerald-700 font-semibold': String(opt.id) === String(selected) }"
                                     x-text="opt.name"></li>
                             </template>
                             <li x-show="filtered.length === 0" class="px-4 py-2 text-sm text-gray-400 italic">
@@ -222,7 +222,7 @@
 
                     <button type="button"
                             @click="toggle()"
-                            class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-left focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                            class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-left focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <span :class="selectedName ? 'text-gray-900' : 'text-gray-400'" x-text="selectedName || 'Select Unit'"></span>
                         <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -245,15 +245,15 @@
                                        x-model="query"
                                        @keydown.escape="close()"
                                        placeholder="Search..."
-                                       class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                       class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                             </div>
                         </div>
 
                         <ul class="max-h-56 overflow-y-auto py-1">
                             <template x-for="opt in filtered" :key="opt.id">
                                 <li @click="choose(opt)"
-                                    class="px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition-colors"
-                                    :class="{ 'bg-blue-50 text-blue-700 font-semibold': String(opt.id) === String(selected) }"
+                                    class="px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition-colors"
+                                    :class="{ 'bg-emerald-50 text-emerald-700 font-semibold': String(opt.id) === String(selected) }"
                                     x-text="opt.name"></li>
                             </template>
                             <li x-show="filtered.length === 0" class="px-4 py-2 text-sm text-gray-400 italic">
@@ -309,7 +309,7 @@
                 <div class="md:col-span-3">
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Product Image</label>
                     <input type="file" name="image" accept="image/*"
-                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+                           class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
                     @if($product->image)
                         <div class="mt-2 flex items-center gap-3">
                             <p class="text-xs text-gray-500">Current Image:</p>
@@ -357,10 +357,10 @@
 
             <div class="space-y-2">
                 <a id="editConflictBtn" href="#"
-                    class="w-full block text-left p-3 rounded-lg border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition">
+                    class="w-full block text-left p-3 rounded-lg border-2 border-gray-200 hover:border-emerald-400 hover:bg-emerald-50 transition">
                     <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
                         </div>

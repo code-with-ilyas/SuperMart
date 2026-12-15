@@ -28,7 +28,7 @@
                     Back
                 </a>
                 <button type="submit" form="purchaseForm"
-                    class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                    class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                     <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                     </svg>
@@ -66,7 +66,7 @@
                             <input type="hidden" name="supplier_id" id="supplier_id" value="{{ old('supplier_id', $purchase->supplier_id) }}">
 
                             <button type="button" onclick="toggleSupplierDropdown()" id="supplierTrigger"
-                                class="w-full flex items-center justify-between border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm text-left">
+                                class="w-full flex items-center justify-between border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm text-left">
                                 <span id="supplierLabel" class="text-gray-900">{{ $purchase->supplier->name ?? 'Select Supplier' }}</span>
                                 <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" id="supplierChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -80,13 +80,13 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                         </svg>
                                         <input type="text" id="supplierSearch" placeholder="Search supplier..." autocomplete="off"
-                                            class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                            class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                                     </div>
                                 </div>
                                 <ul id="supplierList" class="max-h-60 overflow-y-auto py-1">
                                     @foreach($suppliers as $supplier)
                                         <li data-id="{{ $supplier->id }}" data-name="{{ $supplier->name }}"
-                                            class="supplier-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition-colors">
+                                            class="supplier-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition-colors">
                                             {{ $supplier->name }}
                                         </li>
                                     @endforeach
@@ -96,7 +96,7 @@
                         </div>
 
                         <a href="{{ route('suppliers.create') }}"
-                           class="group flex items-center justify-center px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105 whitespace-nowrap"
+                           class="group flex items-center justify-center px-3 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105 whitespace-nowrap"
                            title="Add New Supplier">
                             <svg class="w-3.5 h-3.5 group-hover:rotate-90 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
@@ -108,20 +108,20 @@
                 <div>
                     <label class="block text-gray-700 mb-1 text-[11px] font-semibold uppercase tracking-wider">Invoice No</label>
                     <input type="text" name="invoice_no" value="{{ old('invoice_no', $purchase->invoice_no) }}"
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
                 </div>
 
                 <div>
                     <label class="block text-gray-700 mb-1 text-[11px] font-semibold uppercase tracking-wider">Purchase Date</label>
                     <input type="date" name="purchase_date" value="{{ old('purchase_date', $purchase->purchase_date) }}"
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                 </div>
             </div>
 
             {{-- COMPACT BARCODE SCAN BAR --}}
-            <div class="mb-4 p-2.5 rounded-lg bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+            <div class="mb-4 p-2.5 rounded-lg bg-gradient-to-r from-emerald-50 to-emerald-50 border border-emerald-200">
                 <div class="flex items-center gap-2">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                         </svg>
@@ -134,18 +134,18 @@
                                autocomplete="off"
                                spellcheck="false"
                                placeholder="📷 Scan barcode to add item to this purchase..."
-                               class="w-full border-2 border-blue-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
+                               class="w-full border-2 border-emerald-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
                                onkeydown="handleScanKeyDown(event)">
                         <div id="scanStatus" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold"></div>
                     </div>
 
                     <button type="button"
                             onclick="lookupBarcode()"
-                            class="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                            class="flex-shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
                         🔍 Lookup
                     </button>
 
-                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-blue-600 bg-white px-2 py-1 rounded border border-blue-200 whitespace-nowrap">
+                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-white px-2 py-1 rounded border border-emerald-200 whitespace-nowrap">
                         0 scans
                     </span>
                 </div>
@@ -176,7 +176,7 @@
                                     <input type="hidden" name="products[{{ $index }}][product_id]" class="product-id-input" value="{{ $item->product_id }}">
 
                                     <button type="button"
-                                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200">
+                                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200">
                                         <span class="product-label text-gray-900">{{ $item->product->name ?? 'Select Product' }}</span>
                                         <svg class="w-3 h-3 text-gray-400 product-chevron transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -190,7 +190,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                                 </svg>
                                                 <input type="text" placeholder="Search product..."
-                                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                                             </div>
                                         </div>
                                         <ul class="product-list max-h-56 overflow-y-auto py-1"></ul>
@@ -207,7 +207,7 @@
                             <td class="p-2">
                                 <input type="text" name="products[{{ $index }}][barcode]"
                                     value="{{ old('products.' . $index . '.barcode', $item->barcode ?? ($item->product->barcode ?? '')) }}"
-                                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
+                                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
                                     placeholder="Scan/type"
                                     oninput="checkBarcodeConflict(this)">
                             </td>
@@ -215,13 +215,13 @@
                             <td class="p-2">
                                 <input type="number" step="0.01" name="products[{{ $index }}][quantity]"
                                     value="{{ $item->quantity }}"
-                                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                                     oninput="calculateTotal()">
                             </td>
                             <td class="p-2">
                                 <input type="number" step="0.01" name="products[{{ $index }}][cost_price]"
                                     value="{{ $item->cost_price }}"
-                                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                                     oninput="onCostChange(this)">
                             </td>
                             <td class="p-2 subtotal text-center text-xs font-semibold text-emerald-600">
@@ -230,19 +230,19 @@
                             <td class="p-2">
                                 <input type="number" step="0.01" name="products[{{ $index }}][profit_margin]"
                                     value="{{ $item->profit_margin ?? 0 }}"
-                                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                                     oninput="onMarginChange(this)">
                             </td>
                             <td class="p-2">
                                 <input type="number" step="0.01" name="products[{{ $index }}][selling_price]"
                                     value="{{ $item->selling_price ?? 0 }}"
-                                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                                     oninput="onPriceChange(this)">
                             </td>
                             <td class="p-2">
                                 <input type="date" name="products[{{ $index }}][expiry_date]"
                                     value="{{ $item->expiry_date ? \Carbon\Carbon::parse($item->expiry_date)->format('Y-m-d') : '' }}"
-                                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs">
+                                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-xs">
                             </td>
                             <td class="p-2 text-center">
                                 <button type="button" onclick="removeRow(this)"
@@ -325,10 +325,10 @@
                 </button>
 
                 <button type="button" onclick="notFoundAction('assign')"
-                    class="w-full text-left p-3 rounded-lg border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition">
+                    class="w-full text-left p-3 rounded-lg border-2 border-gray-200 hover:border-emerald-400 hover:bg-emerald-50 transition">
                     <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                             </svg>
                         </div>
@@ -606,7 +606,7 @@
                 <div class="searchable-product-dropdown relative">
                     <input type="hidden" name="products[${idx}][product_id]" class="product-id-input" value="${product.id}">
                     <button type="button"
-                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200">
+                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200">
                         <span class="product-label text-gray-900">${esc(product.name)}</span>
                         <svg class="w-3 h-3 text-gray-400 product-chevron transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -619,7 +619,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
                                 <input type="text" placeholder="Search product..."
-                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                             </div>
                         </div>
                         <ul class="product-list max-h-56 overflow-y-auto py-1"></ul>
@@ -630,38 +630,38 @@
             <td class="p-2">
                 <input type="text" name="products[${idx}][barcode]"
                     value="${esc(product.barcode)}"
-                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
+                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
                     placeholder="Scan/type" oninput="checkBarcodeConflict(this)">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][quantity]"
                     value="1.00"
-                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs font-bold"
+                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs font-bold"
                     oninput="calculateTotal()">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][cost_price]"
                     value="${(parseFloat(product.cost_price) || 0).toFixed(2)}"
-                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onCostChange(this)">
             </td>
             <td class="p-2 subtotal text-center text-xs font-semibold text-emerald-600">${((parseFloat(product.cost_price) || 0) * 1).toFixed(2)}</td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][profit_margin]"
                     value="${(parseFloat(product.profit_margin) || 0).toFixed(2)}"
-                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onMarginChange(this)">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][selling_price]"
                     value="${(parseFloat(product.selling_price) || 0).toFixed(2)}"
-                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onPriceChange(this)">
             </td>
             <td class="p-2">
                 <input type="date" name="products[${idx}][expiry_date]"
                     value="${product.expiry_date || ''}"
-                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs">
+                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-xs">
             </td>
             <td class="p-2 text-center">
                 <button type="button" onclick="removeRow(this)"
@@ -766,7 +766,7 @@
                 : `<span class="text-[10px] text-gray-300 italic">no barcode</span>`;
 
             return `
-            <li class="product-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition-colors flex items-center justify-between gap-2"
+            <li class="product-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition-colors flex items-center justify-between gap-2"
                 data-id="${p.id}" data-name="${esc(p.name)}"
                 data-cost="${p.cost_price || 0}" data-margin="${p.profit_margin || 0}"
                 data-price="${p.selling_price || 0}" data-expiry="${esc(p.expiry_date)}"
@@ -798,7 +798,7 @@
                 label.textContent = selectedLi.dataset.name;
                 label.classList.remove('text-gray-400');
                 label.classList.add('text-gray-900');
-                selectedLi.classList.add('bg-blue-50');
+                selectedLi.classList.add('bg-emerald-50');
             }
         }
 
@@ -868,7 +868,7 @@
             const options = list.querySelectorAll('.product-option');
             let visible = 0;
             options.forEach(opt => {
-                opt.classList.remove('bg-blue-50');
+                opt.classList.remove('bg-emerald-50');
                 if (opt.dataset.name.toLowerCase().includes(q)) { opt.classList.remove('hidden'); visible++; }
                 else opt.classList.add('hidden');
             });
@@ -925,18 +925,18 @@
         search.addEventListener('keydown', (e) => {
             const visibleOpts = Array.from(list.querySelectorAll('.product-option:not(.hidden)'));
             if (!visibleOpts.length) return;
-            let idx = visibleOpts.findIndex(o => o.classList.contains('bg-blue-50'));
+            let idx = visibleOpts.findIndex(o => o.classList.contains('bg-emerald-50'));
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                if (idx > -1) visibleOpts[idx].classList.remove('bg-blue-50');
+                if (idx > -1) visibleOpts[idx].classList.remove('bg-emerald-50');
                 idx = (idx + 1) % visibleOpts.length;
-                visibleOpts[idx].classList.add('bg-blue-50');
+                visibleOpts[idx].classList.add('bg-emerald-50');
                 visibleOpts[idx].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                if (idx > -1) visibleOpts[idx].classList.remove('bg-blue-50');
+                if (idx > -1) visibleOpts[idx].classList.remove('bg-emerald-50');
                 idx = (idx - 1 + visibleOpts.length) % visibleOpts.length;
-                visibleOpts[idx].classList.add('bg-blue-50');
+                visibleOpts[idx].classList.add('bg-emerald-50');
                 visibleOpts[idx].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'Enter') {
                 e.preventDefault();
@@ -992,7 +992,7 @@
                 <div class="searchable-product-dropdown relative">
                     <input type="hidden" name="products[${idx}][product_id]" class="product-id-input">
                     <button type="button"
-                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200">
+                            class="product-trigger w-full flex items-center justify-between border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 text-xs text-left focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200">
                         <span class="product-label text-gray-400">Select Product</span>
                         <svg class="w-3 h-3 text-gray-400 product-chevron transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -1005,7 +1005,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
                                 <input type="text" placeholder="Search product..."
-                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                    class="product-search w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                             </div>
                         </div>
                         <ul class="product-list max-h-56 overflow-y-auto py-1"></ul>
@@ -1015,33 +1015,33 @@
             <td class="p-2 text-center"><span class="current-stock-value text-xs font-semibold text-gray-400">—</span></td>
             <td class="p-2">
                 <input type="text" name="products[${idx}][barcode]"
-                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
+                    class="barcode-input w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs font-mono"
                     placeholder="Scan/type" oninput="checkBarcodeConflict(this)">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][quantity]"
-                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="qty w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="calculateTotal()">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][cost_price]"
-                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="cost w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onCostChange(this)">
             </td>
             <td class="p-2 subtotal text-center text-xs font-semibold text-emerald-600">0.00</td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][profit_margin]"
-                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="margin w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onMarginChange(this)">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" name="products[${idx}][selling_price]"
-                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 text-xs"
+                    class="price w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 text-xs"
                     oninput="onPriceChange(this)">
             </td>
             <td class="p-2">
                 <input type="date" name="products[${idx}][expiry_date]"
-                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs">
+                    class="expiry w-full border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-xs">
             </td>
             <td class="p-2 text-center">
                 <button type="button" onclick="removeRow(this)"
@@ -1135,7 +1135,7 @@
         const options = supplierList.querySelectorAll('.supplier-option');
         let visibleCount = 0;
         options.forEach(opt => {
-            opt.classList.remove('bg-blue-50');
+            opt.classList.remove('bg-emerald-50');
             const name = opt.dataset.name.toLowerCase();
             if (name.includes(q)) { opt.classList.remove('hidden'); visibleCount++; }
             else opt.classList.add('hidden');
@@ -1155,18 +1155,18 @@
     supplierSearch.addEventListener('keydown', (e) => {
         const visible = Array.from(supplierList.querySelectorAll('.supplier-option:not(.hidden)'));
         if (!visible.length) return;
-        let idx = visible.findIndex(o => o.classList.contains('bg-blue-50'));
+        let idx = visible.findIndex(o => o.classList.contains('bg-emerald-50'));
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx + 1) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx - 1 + visible.length) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter') {
             e.preventDefault();

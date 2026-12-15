@@ -7,8 +7,8 @@
         <!-- Header with Save Button -->
         <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-gray-100">
             <div class="flex items-center gap-3">
-                <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
                 </div>
@@ -18,7 +18,7 @@
                 </div>
             </div>
             <button type="submit" form="expense-form"
-                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -36,7 +36,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Category <span class="text-red-500">*</span></label>
                     <select name="expense_category_id" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <option value="">-- Select Category --</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" {{ old('expense_category_id') == $category->id ? 'selected' : '' }}>
@@ -53,7 +53,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Amount (PKR) <span class="text-red-500">*</span></label>
                     <input type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount') }}" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Enter amount">
                     @error('amount')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -64,7 +64,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Date <span class="text-red-500">*</span></label>
                     <input type="date" name="expense_date" value="{{ old('expense_date', date('Y-m-d')) }}" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                     @error('expense_date')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -74,7 +74,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Payment Method</label>
                     <input type="text" name="payment_method" value="{{ old('payment_method') }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Cash, Bank, Card">
                 </div>
 
@@ -82,7 +82,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Reference No</label>
                     <input type="text" name="reference_no" value="{{ old('reference_no') }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Invoice / Bill Ref">
                 </div>
 
@@ -90,7 +90,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Vendor Name</label>
                     <input type="text" name="vendor_name" value="{{ old('vendor_name') }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Vendor / Supplier">
                 </div>
 
@@ -117,7 +117,7 @@
                 <div class="md:col-span-2">
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Description</label>
                     <textarea name="description" rows="4"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Optional notes...">{{ old('description') }}</textarea>
                 </div>
 

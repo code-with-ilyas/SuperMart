@@ -25,14 +25,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased lg:overflow-hidden" style="background: #F1F5F9; color: #0A2540;">
+<body class="font-sans antialiased overflow-hidden" style="background: #F1F5F9; color: #0B1F3A;">
 
-    <div class="min-h-screen lg:h-screen flex items-center justify-center p-4 lg:p-6">
-        <div class="w-full max-w-6xl lg:min-h-[560px] lg:max-h-[calc(100vh-3rem)] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200">
+    <div class="h-dvh flex items-center justify-center p-3 lg:p-4">
+        <div class="w-full max-w-6xl max-h-[calc(100dvh-1.5rem)] lg:max-h-[calc(100dvh-2rem)] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200">
 
             {{-- Left Corporate Navy Brand Panel --}}
-            <div class="lg:col-span-5 p-8 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden"
-                 style="background: linear-gradient(145deg, #0A2540 0%, #123A62 100%);">
+            <div class="lg:col-span-5 p-6 lg:p-7 text-white flex flex-col justify-between relative overflow-hidden"
+                 style="background: linear-gradient(145deg, #0B1F3A 0%, #0E2A4A 100%);">
 
                 <div>
                     <a href="{{ $clientSlug ? url('/?client=' . $clientSlug) : url('/') }}"
@@ -43,7 +43,7 @@
                                  class="h-12 w-auto max-w-[155px] object-contain rounded-xl bg-white p-1.5 shadow">
                         @else
                             <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shadow"
-                                 style="background: #00A651; color: #ffffff;">
+                                 style="background: #10b981; color: #ffffff;">
                                 {{ $brand['initials'] ?? 'SM' }}
                             </div>
                         @endif
@@ -117,16 +117,16 @@
             </div>
 
             {{-- Right Form Panel --}}
-            <div class="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between bg-white">
+            <div class="lg:col-span-7 p-6 lg:p-8 flex flex-col justify-between bg-white overflow-y-auto" style="scrollbar-width: thin;">
                 <div>
                     <div class="flex items-center justify-between mb-7">
                         <a href="{{ $clientSlug ? url('/?client=' . $clientSlug) : url('/') }}"
-                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-[#0A2540] hover:bg-[#0A2540] hover:text-white hover:border-[#0A2540] transition-all shadow-sm">
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-[#0B1F3A] hover:bg-[#0B1F3A] hover:text-white hover:border-[#0B1F3A] transition-all shadow-sm">
                             <i class="fas fa-arrow-left text-[11px]"></i>
                             <span>Back to Home</span>
                         </a>
                         <span class="text-[11px] font-bold tracking-wide px-3 py-1.5 rounded-full border border-slate-200"
-                              style="background: #F1F5F9; color: #0A2540;">
+                              style="background: #F1F5F9; color: #0B1F3A;">
                             {{ $brand['upper_name'] }}
                         </span>
                     </div>

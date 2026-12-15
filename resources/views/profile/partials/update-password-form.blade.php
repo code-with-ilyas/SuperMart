@@ -8,7 +8,7 @@
         @method('put')
 
         <div class="mb-3">
-            <label for="update_password_current_password" class="form-label fw-semibold small" style="color: #0A2540;">
+            <label for="update_password_current_password" class="form-label fw-semibold small" style="color: #0B1F3A;">
                 Current Password
             </label>
             <input id="update_password_current_password" name="current_password" type="password"
@@ -19,7 +19,7 @@
         </div>
 
         <div class="mb-3">
-            <label for="update_password_password" class="form-label fw-semibold small" style="color: #0A2540;">
+            <label for="update_password_password" class="form-label fw-semibold small" style="color: #0B1F3A;">
                 New Password
             </label>
             <input id="update_password_password" name="password" type="password"
@@ -30,7 +30,7 @@
         </div>
 
         <div class="mb-4">
-            <label for="update_password_password_confirmation" class="form-label fw-semibold small" style="color: #0A2540;">
+            <label for="update_password_password_confirmation" class="form-label fw-semibold small" style="color: #0B1F3A;">
                 Confirm New Password
             </label>
             <input id="update_password_password_confirmation" name="password_confirmation" type="password"
@@ -42,7 +42,7 @@
 
         <div class="d-flex justify-content-end">
             <button type="submit" class="btn fw-semibold text-white px-4 py-2"
-                    style="background: #0A2540; border-radius: 10px;">
+                    style="background: #0B1F3A; border-radius: 10px;">
                 <i class="fas fa-key me-1"></i> Update Password
             </button>
         </div>
