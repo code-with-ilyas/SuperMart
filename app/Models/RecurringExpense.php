@@ -36,5 +36,10 @@ class RecurringExpense extends Model
         return $this->belongsTo(ExpenseCategory::class, 'expense_category_id');
     }
 
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
     
 }

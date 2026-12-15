@@ -69,6 +69,11 @@ class ProductUnitController extends Controller
 
     public function destroy(ProductUnit $product_unit)
     {
+        if ($product_unit->products()->exists()) {
+            return redirect()->route('product-units.index')
+                ->with('error', 'This unit is used by products and cannot be deleted.');
+        }
+
         $product_unit->delete();
         return redirect()->route('product-units.index')
             ->with('success', 'Unit deleted successfully');

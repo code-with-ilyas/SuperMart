@@ -26,7 +26,7 @@ class CustomerController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|unique:customers,email',
+            'email' => ['nullable', 'email', \Illuminate\Validation\Rule::unique('customers', 'email')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'address' => 'nullable|string',
         ]);
 
@@ -45,7 +45,7 @@ class CustomerController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|unique:customers,email,' . $customer->id,
+            'email' => ['nullable', 'email', \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customer->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'address' => 'nullable|string',
         ]);
 
@@ -56,6 +56,11 @@ class CustomerController extends Controller
 
     public function destroy(Customer $customer)
     {
+        if ($customer->orders()->exists() || $customer->payments()->exists()) {
+            return redirect()->route('customers.index')
+                ->with('error', 'This customer has sales or ledger payments and cannot be deleted.');
+        }
+
         $customer->delete();
         return redirect()->route('customers.index')->with('success', 'Customer deleted successfully.');
     }

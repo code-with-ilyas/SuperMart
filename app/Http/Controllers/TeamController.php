@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerPayment;
+use App\Models\Expense;
+use App\Models\Order;
+use App\Models\StockAdjustment;
+use App\Models\StockDisposal;
+use App\Models\StockOut;
 use App\Models\TenantRole;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -51,6 +57,10 @@ class TeamController extends Controller
         $branch = $tenant->branches()->findOrFail($data['branch_id']);
         $role = $this->resolveRole($tenant->id, $data);
 
+        if ($guard = $this->guardRoleAssignment($role)) {
+            return $guard;
+        }
+
         User::create([
             'tenant_id'         => $tenant->id,
             'branch_id'         => $branch->id,
@@ -82,6 +92,10 @@ class TeamController extends Controller
 
         $branch = $tenant->branches()->findOrFail($data['branch_id']);
         $role = $this->resolveRole($tenant->id, $data);
+
+        if ($guard = $this->guardRoleAssignment($role, $user)) {
+            return $guard;
+        }
 
         // Guard: never leave the account without an Admin, and never let
         // the signed-in owner demote themselves out of Admin access.
@@ -121,6 +135,10 @@ class TeamController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        if (! $auth->isAdmin() && $user->isAdmin()) {
+            return redirect()->route('team.index')->withErrors(['user' => 'Only an Admin can remove an Admin account.']);
+        }
+
         if ($user->isAdmin()) {
             $otherAdmins = User::where('tenant_id', $auth->tenant_id)
                 ->where('id', '!=', $user->id)
@@ -133,6 +151,17 @@ class TeamController extends Controller
             }
         }
 
+        $hasHistory = Order::where('user_id', $user->id)->exists()
+            || Expense::where('user_id', $user->id)->exists()
+            || CustomerPayment::where('received_by', $user->id)->exists()
+            || StockOut::where('user_id', $user->id)->exists()
+            || StockAdjustment::where('user_id', $user->id)->exists()
+            || StockDisposal::where('disposed_by', $user->id)->exists();
+
+        if ($hasHistory) {
+            return redirect()->route('team.index')->withErrors(['user' => 'This staff account has sales or expense history and cannot be removed.']);
+        }
+
         $user->delete();
 
         return redirect()->route('team.index')->with('success', 'Staff account removed.');
@@ -143,6 +172,10 @@ class TeamController extends Controller
         $tenant = auth()->user()->tenant;
 
         $data = $this->validateRole($request, $tenant->id);
+
+        if ($guard = $this->guardRolePermissions($data['permissions'])) {
+            return $guard;
+        }
 
         $role = TenantRole::create([
             'tenant_id'   => $tenant->id,
@@ -168,6 +201,10 @@ class TeamController extends Controller
         }
 
         $data = $this->validateRole($request, $tenant->id, $role);
+
+        if ($guard = $this->guardRolePermissions($data['permissions'])) {
+            return $guard;
+        }
 
         $role->update([
             'name'        => $data['name'],
@@ -201,6 +238,64 @@ class TeamController extends Controller
         $role->delete();
 
         return redirect()->route('team.index')->with('success', "Role '{$role->name}' deleted.");
+    }
+
+    /**
+     * Privilege-escalation guard: the `team` permission alone must not be
+     * full Admin. Non-admins may not assign the Admin role, may not assign
+     * a role with permissions beyond their own, and may not edit Admin
+     * accounts.
+     */
+    protected function guardRoleAssignment(TenantRole $role, ?User $target = null): ?RedirectResponse
+    {
+        $auth = auth()->user();
+
+        if ($auth->isAdmin()) {
+            return null;
+        }
+
+        if ($target && $target->isAdmin()) {
+            return redirect()->route('team.index')->withInput()
+                ->withErrors(['role_id' => 'Only an Admin can edit an Admin account.']);
+        }
+
+        if ($role->isAdminRole()) {
+            return redirect()->route('team.index')->withInput()
+                ->withErrors(['role_id' => 'Only an Admin can assign the Admin role.']);
+        }
+
+        $excess = array_diff($role->permissionList(), $this->ownPermissionKeys($auth));
+        if ($excess !== []) {
+            return redirect()->route('team.index')->withInput()
+                ->withErrors(['role_id' => 'You cannot assign a role with permissions you do not hold yourself.']);
+        }
+
+        return null;
+    }
+
+    protected function guardRolePermissions(array $permissions): ?RedirectResponse
+    {
+        $auth = auth()->user();
+
+        if ($auth->isAdmin()) {
+            return null;
+        }
+
+        $excess = array_diff($permissions, $this->ownPermissionKeys($auth));
+        if ($excess !== []) {
+            return redirect()->route('team.index')->withInput()
+                ->withErrors(['permissions' => 'You cannot grant permissions you do not hold yourself.']);
+        }
+
+        return null;
+    }
+
+    protected function ownPermissionKeys(User $user): array
+    {
+        return collect(array_keys(TenantRole::PERMISSIONS))
+            ->filter(fn ($key) => $user->hasPermission($key))
+            ->values()
+            ->all();
     }
 
     /**

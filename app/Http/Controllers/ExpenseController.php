@@ -6,6 +6,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ExpenseController extends Controller
 {
@@ -32,7 +33,7 @@ class ExpenseController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'expense_category_id' => 'required|exists:expense_categories,id',
+            'expense_category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'amount' => 'required|numeric|min:0.01',
             'expense_date' => 'required|date',
             'description' => 'nullable|string',
@@ -65,7 +66,7 @@ class ExpenseController extends Controller
     public function update(Request $request, Expense $expense)
     {
         $request->validate([
-            'expense_category_id' => 'required|exists:expense_categories,id',
+            'expense_category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'amount' => 'required|numeric|min:0.01',
             'expense_date' => 'required|date',
             'description' => 'nullable|string',

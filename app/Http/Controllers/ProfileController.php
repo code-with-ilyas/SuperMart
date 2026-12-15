@@ -2,6 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerPayment;
+use App\Models\Expense;
+use App\Models\Order;
+use App\Models\StockAdjustment;
+use App\Models\StockDisposal;
+use App\Models\StockOut;
+use App\Models\User;
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,6 +78,29 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->tenant_id && $user->isAdmin()) {
+            $otherAdmins = User::where('tenant_id', $user->tenant_id)
+                ->where('id', '!=', $user->id)
+                ->get()
+                ->filter(fn (User $u) => $u->isAdmin())
+                ->count();
+
+            if ($otherAdmins === 0) {
+                return Redirect::back()->withErrors(['password' => 'This is the last Admin account and cannot be deleted.'], 'userDeletion');
+            }
+        }
+
+        $hasHistory = Order::where('user_id', $user->id)->exists()
+            || Expense::where('user_id', $user->id)->exists()
+            || CustomerPayment::where('received_by', $user->id)->exists()
+            || StockOut::where('user_id', $user->id)->exists()
+            || StockAdjustment::where('user_id', $user->id)->exists()
+            || StockDisposal::where('disposed_by', $user->id)->exists();
+
+        if ($hasHistory) {
+            return Redirect::back()->withErrors(['password' => 'This account has sales or expense history and cannot be deleted.'], 'userDeletion');
+        }
 
         Auth::logout();
 

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PurchaseReturn;
 use App\Models\Supplier;
+use App\Models\SupplierPayment;
+use App\Models\SupplierPurchase;
 use Illuminate\Http\Request;
 
 class SupplierController extends Controller
@@ -23,7 +26,7 @@ class SupplierController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'contact_person' => 'nullable|string|max:255',
-            'email' => 'nullable|email|unique:suppliers,email',
+            'email' => ['nullable', 'email', \Illuminate\Validation\Rule::unique('suppliers', 'email')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
         ]);
@@ -43,7 +46,7 @@ class SupplierController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'contact_person' => 'nullable|string|max:255',
-            'email' => 'nullable|email|unique:suppliers,email,' . $supplier->id,
+            'email' => ['nullable', 'email', \Illuminate\Validation\Rule::unique('suppliers', 'email')->ignore($supplier->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
         ]);
@@ -55,6 +58,15 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier)
     {
+        $hasHistory = SupplierPurchase::where('supplier_id', $supplier->id)->exists()
+            || SupplierPayment::where('supplier_id', $supplier->id)->exists()
+            || PurchaseReturn::where('supplier_id', $supplier->id)->exists();
+
+        if ($hasHistory) {
+            return redirect()->route('suppliers.index')
+                ->with('error', 'This supplier has purchases, payments or returns and cannot be deleted.');
+        }
+
         $supplier->delete();
         return redirect()->route('suppliers.index')->with('success', 'Supplier deleted successfully.');
     }

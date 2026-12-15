@@ -44,7 +44,9 @@
 
     <!-- ============================================================ -->
     <!-- STATS CARDS - DEEP NAVY + EMERALD DESIGN SYSTEM              -->
+    <!-- Financial cards require the reports permission.               -->
     <!-- ============================================================ -->
+    @if($canSeeFinancials ?? true)
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
 
         <!-- Current Month Sales Card -->
@@ -119,6 +121,7 @@
             <p class="text-xs text-gray-500 mt-2 font-medium">{{ $baqayaCustomerCount ?? 0 }} {{ ($baqayaCustomerCount ?? 0) === 1 ? 'customer' : 'customers' }} with pending balance — tap to view ledgers</p>
         </a>
     </div>
+    @endif
 
     <!-- ============================================================ -->
     <!-- STOCK ALERTS - MODERN WHITE THEME -->
@@ -307,6 +310,7 @@
         </div>
     </div>
 
+    @if($canSeeFinancials ?? true)
     <!-- ============================================================ -->
     <!-- CHARTS - MODERN WHITE THEME -->
     <!-- ============================================================ -->
@@ -384,6 +388,8 @@
             </div>
         </div>
     </div>
+
+    @endif
 
     <!-- ============================================================ -->
     <!-- QUICK ACTION BUTTONS - MODERN WHITE THEME WITH LIGHT COLORS -->

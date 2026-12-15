@@ -6,6 +6,7 @@ use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SupplierPaymentController extends Controller
 {
@@ -21,7 +22,7 @@ class SupplierPaymentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'supplier_id'    => ['required', 'exists:suppliers,id'],
+            'supplier_id'    => ['required', 'integer', Rule::exists('suppliers', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'amount'         => ['required', 'numeric', 'min:0.01'],
             'payment_method' => ['nullable', 'string', 'max:50'],
             'reference_no'   => ['nullable', 'string', 'max:100'],

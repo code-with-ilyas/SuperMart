@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ProductCategoryController extends Controller
 {
@@ -30,13 +31,15 @@ class ProductCategoryController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'code' => 'nullable|unique:product_categories,code',
-            'parent_id' => 'nullable|exists:product_categories,id',
+            'code' => ['nullable', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_categories', 'code')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'parent_id' => 'nullable|integer',
             'status' => 'nullable|boolean', // make nullable
         ]);
 
+        $this->assertValidParent($request->parent_id);
+
         // Ensure status is set to 0 if unchecked
-        $data = $request->all();
+        $data = $request->only(['name', 'code', 'parent_id']);
         $data['status'] = $request->has('status') ? 1 : 0;
 
         ProductCategory::create($data);
@@ -58,11 +61,13 @@ class ProductCategoryController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'code' => 'nullable|unique:product_categories,code,' . $product_category->id,
-            'parent_id' => 'nullable|exists:product_categories,id',
+            'code' => ['nullable', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_categories', 'code')->ignore($product_category->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'parent_id' => 'nullable|integer',
         ]);
 
-        $data = $request->all();
+        $this->assertValidParent($request->parent_id, $product_category->id);
+
+        $data = $request->only(['name', 'code', 'parent_id']);
         $data['status'] = $request->has('status') ? 1 : 0;
 
         $product_category->update($data);
@@ -73,9 +78,28 @@ class ProductCategoryController extends Controller
 
     public function destroy(ProductCategory $product_category)
     {
+        if ($product_category->products()->exists() || $product_category->children()->exists()) {
+            return redirect()->route('product-categories.index')
+                ->with('error', 'This category has products or sub-categories and cannot be deleted.');
+        }
+
         $product_category->delete();
 
         return redirect()->route('product-categories.index')
             ->with('success', 'Category deleted successfully');
+    }
+
+    private function assertValidParent($parentId, ?int $selfId = null): void
+    {
+        if ($parentId === null || $parentId === '') {
+            return;
+        }
+
+        $parent = ProductCategory::find($parentId);
+        if (! $parent || $parent->parent_id !== null || ($selfId !== null && (int) $parentId === $selfId)) {
+            throw ValidationException::withMessages([
+                'parent_id' => 'Parent category must be a top-level category of this account.',
+            ]);
+        }
     }
 }

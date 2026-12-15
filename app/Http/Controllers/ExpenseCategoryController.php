@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\RecurringExpense;
 use Illuminate\Http\Request;
 
 class ExpenseCategoryController extends Controller
@@ -22,7 +24,7 @@ class ExpenseCategoryController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'nullable|string|max:50|unique:expense_categories,code',
+            'code' => ['nullable', 'string', 'max:50', \Illuminate\Validation\Rule::unique('expense_categories', 'code')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'status' => 'required|boolean',
         ]);
 
@@ -40,7 +42,7 @@ class ExpenseCategoryController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'nullable|string|max:50|unique:expense_categories,code,' . $expenseCategory->id,
+            'code' => ['nullable', 'string', 'max:50', \Illuminate\Validation\Rule::unique('expense_categories', 'code')->ignore($expenseCategory->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'status' => 'required|boolean',
         ]);
 
@@ -51,6 +53,14 @@ class ExpenseCategoryController extends Controller
 
     public function destroy(ExpenseCategory $expenseCategory)
     {
+        $hasHistory = Expense::where('expense_category_id', $expenseCategory->id)->exists()
+            || RecurringExpense::where('expense_category_id', $expenseCategory->id)->exists();
+
+        if ($hasHistory) {
+            return redirect()->route('expense-categories.index')
+                ->with('error', 'This category has expenses and cannot be deleted.');
+        }
+
         $expenseCategory->delete();
 
         return redirect()->route('expense-categories.index')->with('success', 'Category deleted');

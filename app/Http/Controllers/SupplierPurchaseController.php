@@ -33,8 +33,8 @@ class SupplierPurchaseController extends Controller
     {
         $suppliers = Supplier::orderBy('name')->get();
 
-        // ✅ Include ALL products (ignore global scopes) so the dropdown list is complete
-        $products = Product::withoutGlobalScopes()
+        // Tenant-scoped product list for this account only.
+        $products = Product::query()
             ->with('stock')
             ->orderBy('name')
             ->get()
@@ -67,8 +67,8 @@ class SupplierPurchaseController extends Controller
             DB::beginTransaction();
 
             $validated = $request->validate([
-                'supplier_id' => 'required|exists:suppliers,id',
-                'invoice_no' => 'required|unique:supplier_purchases',
+                'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+                'invoice_no' => ['required', 'string', 'max:255', Rule::unique('supplier_purchases', 'invoice_no')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
                 'purchase_date' => 'required|date',
                 'subtotal' => 'nullable|numeric|min:0',
                 'discount' => 'nullable|numeric|min:0',
@@ -135,9 +135,12 @@ class SupplierPurchaseController extends Controller
                 ];
             }
 
-            $discount = $request->discount ?? 0;
-            $tax = $request->tax ?? 0;
-            $shippingCost = $request->shipping_cost ?? 0;
+            $discount = (float) ($request->discount ?? 0);
+            $tax = (float) ($request->tax ?? 0);
+            $shippingCost = (float) ($request->shipping_cost ?? 0);
+            if ($discount > $subtotal) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['discount' => 'Discount cannot be greater than the purchase subtotal.']);
+            }
             $grandTotal = $subtotal - $discount + $tax + $shippingCost;
 
             $purchase = SupplierPurchase::create([
@@ -161,13 +164,17 @@ class SupplierPurchaseController extends Controller
             $purchase->load('supplier');
             foreach ($items as $itemData) {
                 $item = $purchase->items()->create($itemData);
-                $this->sync->syncItem($purchase, $item);
+                if ($purchase->status !== 'cancelled') {
+                    $this->sync->syncItem($purchase, $item);
+                }
             }
 
             DB::commit();
 
             return redirect()->route('supplier-purchases.index')
-                ->with('success', 'Purchase order created successfully! Stock and batches updated.');
+                ->with('success', $purchase->status === 'cancelled'
+                    ? 'Cancelled purchase recorded. No stock was added.'
+                    : 'Purchase order created successfully! Stock and batches updated.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e;
@@ -183,16 +190,11 @@ class SupplierPurchaseController extends Controller
         // ✅ Load the purchase, items, their products (ignoring any global scopes),
         //    and supplier — so $item->product->name always works even for
         //    products that are inactive/archived.
-        $purchase = SupplierPurchase::with([
-            'items.product' => fn ($q) => $q->withoutGlobalScopes(),
-            'supplier'
-        ])->findOrFail($id);
+        $purchase = SupplierPurchase::with(['items.product', 'supplier'])->findOrFail($id);
 
         $suppliers = Supplier::orderBy('name')->get();
 
-        // ✅ Include ALL products (ignore global scopes) so prefilled rows
-        //    can always find their matching <li> by product_id.
-        $products = Product::withoutGlobalScopes()
+        $products = Product::query()
             ->with('stock')
             ->orderBy('name')
             ->get()
@@ -219,11 +221,11 @@ class SupplierPurchaseController extends Controller
         try {
             DB::beginTransaction();
 
-            $purchase = SupplierPurchase::findOrFail($id);
+            $purchase = SupplierPurchase::with('items')->findOrFail($id);
 
             $validated = $request->validate([
-                'supplier_id' => 'required|exists:suppliers,id',
-                'invoice_no' => 'required|unique:supplier_purchases,invoice_no,' . $id,
+                'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+                'invoice_no' => ['required', 'string', 'max:255', Rule::unique('supplier_purchases', 'invoice_no')->ignore($id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
                 'purchase_date' => 'required|date',
                 'subtotal' => 'nullable|numeric|min:0',
                 'discount' => 'nullable|numeric|min:0',
@@ -246,11 +248,7 @@ class SupplierPurchaseController extends Controller
             ]);
 
             $resolvedProductIds = $this->resolveNewProducts($request->products);
-
             $this->validateBarcodes($request->products, $resolvedProductIds);
-
-            $this->sync->reverseSync($purchase);
-            $purchase->items()->delete();
 
             $subtotal = 0;
             $totalProfit = 0;
@@ -272,11 +270,11 @@ class SupplierPurchaseController extends Controller
                     throw new \Exception("Product ID #{$productId} does not exist.");
                 }
 
-                $quantity = $productData['quantity'];
-                $costPrice = $productData['cost_price'];
+                $quantity = (float) $productData['quantity'];
+                $costPrice = (float) $productData['cost_price'];
                 $itemSubtotal = $quantity * $costPrice;
-                $profitMargin = $productData['profit_margin'] ?? 0;
-                $sellingPrice = $productData['selling_price'] ?? ($costPrice * (1 + $profitMargin / 100));
+                $profitMargin = (float) ($productData['profit_margin'] ?? 0);
+                $sellingPrice = (float) ($productData['selling_price'] ?? ($costPrice * (1 + $profitMargin / 100)));
 
                 $subtotal += $itemSubtotal;
                 $totalProfit += ($sellingPrice - $costPrice) * $quantity;
@@ -293,10 +291,67 @@ class SupplierPurchaseController extends Controller
                 ];
             }
 
-            $discount = $request->discount ?? 0;
-            $tax = $request->tax ?? 0;
-            $shippingCost = $request->shipping_cost ?? 0;
+            $discount = (float) ($request->discount ?? 0);
+            $tax = (float) ($request->tax ?? 0);
+            $shippingCost = (float) ($request->shipping_cost ?? 0);
+            if ($discount > $subtotal) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['discount' => 'Discount cannot be greater than the purchase subtotal.']);
+            }
             $grandTotal = $subtotal - $discount + $tax + $shippingCost;
+            $newStatus = $request->status ?? 'pending';
+
+            $normalize = function ($rows) {
+                return collect($rows)->map(fn ($r) => [
+                    (int) $r['product_id'],
+                    round((float) $r['quantity'], 2),
+                    round((float) $r['cost_price'], 2),
+                    round((float) ($r['selling_price'] ?? 0), 2),
+                    $r['barcode'] ?? null,
+                    ! empty($r['expiry_date']) ? \Illuminate\Support\Carbon::parse($r['expiry_date'])->format('Y-m-d') : null,
+                ])->sortBy(fn ($r) => implode('|', $r))->values()->all();
+            };
+
+            $oldItems = $purchase->items->map(fn ($i) => [
+                'product_id' => $i->product_id,
+                'quantity' => $i->quantity,
+                'cost_price' => $i->cost_price,
+                'selling_price' => $i->selling_price,
+                'barcode' => $i->barcode,
+                'expiry_date' => $i->expiry_date,
+            ])->all();
+
+            $stockAffectingChange = $normalize($oldItems) !== $normalize($items)
+                || (int) $purchase->supplier_id !== (int) $request->supplier_id
+                || (string) $purchase->invoice_no !== (string) $request->invoice_no
+                || round((float) $purchase->discount, 2) !== round($discount, 2)
+                || round((float) $purchase->tax, 2) !== round($tax, 2)
+                || round((float) $purchase->shipping_cost, 2) !== round($shippingCost, 2)
+                || ($purchase->status !== 'cancelled' && $newStatus === 'cancelled')
+                || ($purchase->status === 'cancelled' && $newStatus !== 'cancelled');
+
+            if ($stockAffectingChange && $this->sync->hasConsumedBatches($purchase)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'products' => 'This purchase cannot be edited because part of its stock has already been sold or used. Use a purchase return or stock adjustment instead.',
+                ]);
+            }
+
+            if (! $stockAffectingChange) {
+                // Only non-stock fields may change once stock is consumed.
+                $purchase->update([
+                    'payment_status' => $request->payment_status ?? $purchase->payment_status,
+                    'payment_method' => $request->payment_method ?? $purchase->payment_method,
+                    'status' => $newStatus,
+                    'received_date' => $request->received_date ?? $purchase->received_date,
+                    'notes' => $request->notes ?? $purchase->notes,
+                ]);
+
+                DB::commit();
+                return redirect()->route('supplier-purchases.index')
+                    ->with('success', 'Purchase order updated successfully!');
+            }
+
+            $this->sync->reverseSync($purchase);
+            $purchase->items()->delete();
 
             $purchase->update([
                 'supplier_id' => $request->supplier_id,
@@ -311,7 +366,7 @@ class SupplierPurchaseController extends Controller
                 'total_profit' => $totalProfit,
                 'payment_status' => $request->payment_status ?? 'unpaid',
                 'payment_method' => $request->payment_method ?? null,
-                'status' => $request->status ?? 'pending',
+                'status' => $newStatus,
                 'received_date' => $request->received_date ?? null,
                 'notes' => $request->notes ?? null,
             ]);
@@ -319,13 +374,17 @@ class SupplierPurchaseController extends Controller
             $purchase->load('supplier');
             foreach ($items as $itemData) {
                 $item = $purchase->items()->create($itemData);
-                $this->sync->syncItem($purchase, $item);
+                if ($newStatus !== 'cancelled') {
+                    $this->sync->syncItem($purchase, $item);
+                }
             }
 
             DB::commit();
 
             return redirect()->route('supplier-purchases.index')
-                ->with('success', 'Purchase order updated successfully! Stock and batches re-synced.');
+                ->with('success', $newStatus === 'cancelled'
+                    ? 'Purchase cancelled. Its stock was reversed.'
+                    : 'Purchase order updated successfully! Stock and batches re-synced.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e;
@@ -342,6 +401,11 @@ class SupplierPurchaseController extends Controller
             DB::beginTransaction();
 
             $purchase = SupplierPurchase::with('items')->findOrFail($id);
+
+            if ($this->sync->hasConsumedBatches($purchase)) {
+                DB::rollBack();
+                return back()->with('error', 'This purchase cannot be deleted because part of its stock has already been sold or used.');
+            }
 
             $this->sync->reverseSync($purchase);
 
@@ -360,14 +424,17 @@ class SupplierPurchaseController extends Controller
 
     private function generateInvoiceNumber()
     {
-        $lastPurchase = SupplierPurchase::latest()->first();
-        $nextNumber = $lastPurchase ? intval(substr($lastPurchase->invoice_no, 3)) + 1 : 1;
-        return 'INV' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
+        $max = SupplierPurchase::where('invoice_no', 'like', 'INV%')
+            ->pluck('invoice_no')
+            ->map(fn ($no) => (int) preg_replace('/\D+/', '', (string) $no))
+            ->max() ?? 0;
+
+        return 'INV' . str_pad($max + 1, 6, '0', STR_PAD_LEFT);
     }
 
     public function getProductDetails($id)
     {
-        $product = Product::withoutGlobalScopes()->with('stock')->find($id);
+        $product = Product::with('stock')->find($id);
         if ($product) {
             return response()->json([
                 'success' => true,
@@ -402,8 +469,7 @@ class SupplierPurchaseController extends Controller
             ], 400);
         }
 
-        // ✅ Ignore global scopes so scanning finds inactive products too
-        $matches = Product::withoutGlobalScopes()
+        $matches = Product::query()
             ->with('stock')
             ->whereNotNull('barcode')
             ->whereRaw('LOWER(TRIM(barcode)) = ?', [strtolower($barcode)])
@@ -413,10 +479,11 @@ class SupplierPurchaseController extends Controller
             $partial = collect();
 
             if (!$request->boolean('strict')) {
-                $partial = Product::withoutGlobalScopes()
-                    ->with('stock')
-                    ->where('sku', $barcode)
-                    ->orWhere('barcode', 'like', '%' . $barcode . '%')
+                $partial = Product::with('stock')
+                    ->where(function ($q) use ($barcode) {
+                        $q->where('sku', $barcode)
+                            ->orWhere('barcode', 'like', '%' . $barcode . '%');
+                    })
                     ->limit(5)
                     ->get();
             }
@@ -476,12 +543,12 @@ class SupplierPurchaseController extends Controller
         try {
             $validated = $request->validate([
                 'name'          => 'required|string|max:255',
-                'barcode'       => 'nullable|string|max:255|unique:products,barcode',
+                'barcode'       => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
                 'cost_price'    => 'nullable|numeric|min:0',
                 'selling_price' => 'nullable|numeric|min:0',
                 'profit_margin' => 'nullable|numeric|min:0',
-                'category_id'   => 'nullable|exists:product_categories,id',
-                'unit_id'       => 'nullable|exists:product_units,id',
+                'category_id'   => ['nullable', 'integer', Rule::exists('product_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+                'unit_id'       => ['nullable', 'integer', Rule::exists('product_units', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             ]);
 
             DB::beginTransaction();
@@ -668,8 +735,7 @@ class SupplierPurchaseController extends Controller
             return;
         }
 
-        $conflicts = Product::withoutGlobalScopes()
-            ->whereIn('barcode', $barcodes)
+        $conflicts = Product::whereIn('barcode', $barcodes)
             ->get(['id', 'barcode', 'name']);
 
         $errors = [];

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Stock;
@@ -15,17 +16,18 @@ class ReportController extends Controller
         $from = $request->from;
         $to   = $request->to;
 
-        // Base query (shared between total and paginated rows)
-        $base = Order::query();
+        $base = Order::query()->where('status', 'completed');
 
-        if ($from && $to) {
-            $base->whereBetween('created_at', [$from, $to]);
+        if ($from) {
+            $base->where('created_at', '>=', Carbon::parse($from)->startOfDay());
+        }
+        if ($to) {
+            // Inclusive end date: sales on the last day must not be dropped.
+            $base->where('created_at', '<=', Carbon::parse($to)->endOfDay());
         }
 
-        // Total sales across the WHOLE filtered range (not just current page)
         $totalSales = (clone $base)->sum('total_amount');
 
-        // Paginated orders for the table
         $orders = (clone $base)
             ->with('items.product')
             ->latest()

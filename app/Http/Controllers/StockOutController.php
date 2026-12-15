@@ -6,13 +6,16 @@ use App\Models\StockOut;
 use App\Models\Product;
 use App\Models\Stock;
 use Illuminate\Http\Request;
+use App\Services\StockBatchService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class StockOutController extends Controller
 {
     public function index()
     {
-        $stockOuts = StockOut::with(['product', 'user'])->latest()->paginate(1);
+        $stockOuts = StockOut::with(['product', 'user'])->latest()->paginate(15);
 
         // Overall statistics (not filtered by pagination)
         $totalRecords = StockOut::count();
@@ -33,29 +36,29 @@ class StockOutController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
             'quantity'   => 'required|numeric|min:0.01',
             'date'       => 'required|date',
             'reason'     => 'required|string|max:255',
         ]);
 
-        // Create Stock Out record
-        $stockOut = StockOut::create([
-            'product_id' => $request->product_id,
-            'quantity'   => $request->quantity,
-            'date'       => $request->date,
-            'reason'     => $request->reason,
-        ]);
+        // Tenant-scoped product lookup (exists: would bypass the tenant scope).
+        $product = Product::find($data['product_id']);
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Selected product is invalid.']);
+        }
 
-        // Reduce product stock safely
-        $stock = Stock::firstOrCreate(
-            ['product_id' => $request->product_id],
-            ['quantity' => 0, 'stock_type' => 'in', 'cost_per_unit' => 0]
-        );
+        DB::transaction(function () use ($data, $product) {
+            $this->deductStock($product->id, (float) $data['quantity']);
 
-        $stock->quantity -= $request->quantity;
-        $stock->save();
+            StockOut::create([
+                'product_id' => $product->id,
+                'quantity'   => $data['quantity'],
+                'date'       => $data['date'],
+                'reason'     => $data['reason'],
+            ]);
+        });
 
         return redirect()->route('stock_outs.index')->with('success', 'Stock out recorded successfully.');
     }
@@ -70,36 +73,31 @@ class StockOutController extends Controller
 
     public function update(Request $request, StockOut $stockOut)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
             'quantity'   => 'required|numeric|min:0.01',
             'date'       => 'required|date',
             'reason'     => 'required|string|max:255',
         ]);
 
-        // Adjust stock: revert old quantity first
-        $oldStock = Stock::firstOrCreate(
-            ['product_id' => $stockOut->product_id],
-            ['quantity' => 0, 'stock_type' => 'in', 'cost_per_unit' => 0]
-        );
-        $oldStock->quantity += $stockOut->quantity;
-        $oldStock->save();
+        $product = Product::find($data['product_id']);
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Selected product is invalid.']);
+        }
 
-        // Update stock out
-        $stockOut->update([
-            'product_id' => $request->product_id,
-            'quantity'   => $request->quantity,
-            'date'       => $request->date,
-            'reason'     => $request->reason,
-        ]);
+        DB::transaction(function () use ($data, $product, $stockOut) {
+            // Reverse the old movement, then apply the new one. If the new
+            // deduction cannot be satisfied the whole edit rolls back.
+            $this->restoreStock($stockOut->product_id, (float) $stockOut->quantity);
+            $this->deductStock($product->id, (float) $data['quantity']);
 
-        // Reduce new stock quantity
-        $newStock = Stock::firstOrCreate(
-            ['product_id' => $request->product_id],
-            ['quantity' => 0, 'stock_type' => 'in', 'cost_per_unit' => 0]
-        );
-        $newStock->quantity -= $request->quantity;
-        $newStock->save();
+            $stockOut->update([
+                'product_id' => $product->id,
+                'quantity'   => $data['quantity'],
+                'date'       => $data['date'],
+                'reason'     => $data['reason'],
+            ]);
+        });
 
         return redirect()->route('stock_outs.index')->with('success', 'Stock out updated successfully.');
     }
@@ -112,17 +110,55 @@ class StockOutController extends Controller
 
     public function destroy(StockOut $stockOut)
     {
-        // Restore stock quantity
-        $stock = Stock::firstOrCreate(
-            ['product_id' => $stockOut->product_id],
-            ['quantity' => 0, 'stock_type' => 'in', 'cost_per_unit' => 0]
-        );
-        $stock->quantity += $stockOut->quantity;
-        $stock->save();
-
-        $stockOut->delete();
+        DB::transaction(function () use ($stockOut) {
+            $this->restoreStock($stockOut->product_id, (float) $stockOut->quantity);
+            $stockOut->delete();
+        });
 
         return redirect()->route('stock_outs.index')->with('success', 'Stock out deleted successfully.');
+    }
+
+    /**
+     * Deduct sellable stock for a manual stock-out. POS sells from
+     * stocks.current_stock + FEFO batches, so both must move together;
+     * the legacy stocks.quantity column is kept in step for old reports.
+     */
+    private function deductStock(int $productId, float $quantity): void
+    {
+        $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
+
+        if (! $stock || (float) $stock->current_stock < $quantity) {
+            throw ValidationException::withMessages([
+                'quantity' => 'Insufficient stock for this stock-out. Available: ' . number_format((float) ($stock->current_stock ?? 0), 2),
+            ]);
+        }
+
+        $stock->current_stock = (float) $stock->current_stock - $quantity;
+        $stock->quantity = (float) $stock->quantity - $quantity;
+        $stock->save();
+
+        app(StockBatchService::class)->deductForStockOut($productId, $quantity);
+    }
+
+    private function restoreStock(int $productId, float $quantity): void
+    {
+        $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
+
+        if (! $stock) {
+            $stock = Stock::create([
+                'product_id' => $productId,
+                'current_stock' => 0,
+                'quantity' => 0,
+                'stock_type' => 'in',
+                'cost_per_unit' => 0,
+            ]);
+        }
+
+        $stock->current_stock = (float) $stock->current_stock + $quantity;
+        $stock->quantity = (float) $stock->quantity + $quantity;
+        $stock->save();
+
+        app(StockBatchService::class)->restoreToBatch($productId, $quantity);
     }
 
     /**
@@ -162,8 +198,10 @@ class StockOutController extends Controller
 
             if (!$request->boolean('strict')) {
                 $partial = Product::with('stock')
-                    ->where('sku', $barcode)
-                    ->orWhere('barcode', 'like', '%' . $barcode . '%')
+                    ->where(function ($q) use ($barcode) {
+                        $q->where('sku', $barcode)
+                            ->orWhere('barcode', 'like', '%' . $barcode . '%');
+                    })
                     ->limit(5)
                     ->get();
             }

@@ -233,6 +233,10 @@ class SiteSetting extends Model
             // Only a tenant-level accent may extend the tenant's own name.
             $accent = $rowValue('brand_accent') ?? '';
 
+            // Only a tenant-level tagline may appear on tenant pages/invoices;
+            // never leak the global/default tagline into a tenant workspace.
+            $tagline = $rowValue('brand_tagline') ?? '';
+
             $logoRel = $rowValue('brand_logo') ?? '';
             $favRel  = $rowValue('brand_favicon') ?? '';
 

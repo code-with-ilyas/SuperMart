@@ -8,7 +8,9 @@ use App\Models\StockBatch;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Services\StockBatchService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class StockController extends Controller
 {
@@ -32,8 +34,8 @@ class StockController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
             'quantity' => 'required|numeric|min:0.01',
             'stock_type' => 'required|in:in,out',
             'cost_per_unit' => 'required|numeric|min:0',
@@ -45,80 +47,78 @@ class StockController extends Controller
             'remarks' => 'nullable|string',
         ]);
 
+        $product = Product::find($data['product_id']);
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Selected product is invalid.']);
+        }
+
         try {
-            DB::beginTransaction();
+            $existed = DB::transaction(function () use ($data, $product) {
+                $stock = Stock::where('product_id', $product->id)->lockForUpdate()->first();
+                $existed = $stock !== null;
+                $quantity = (float) $data['quantity'];
 
-            $data = $request->all();
-            $data['min_stock_level'] = $data['min_stock_level'] ?? 10;
-            $data['location'] = $data['location'] ?? 'Main Store';
-
-            $existingStock = Stock::where('product_id', $data['product_id'])->first();
-
-            if ($existingStock) {
-                if ($data['stock_type'] == 'in') {
-                    $existingStock->current_stock += $data['quantity'];
-                } else {
-                    $existingStock->current_stock = max(0, $existingStock->current_stock - $data['quantity']);
+                if (! $stock) {
+                    if ($data['stock_type'] === 'out') {
+                        throw ValidationException::withMessages(['quantity' => 'Insufficient stock for this stock-out. Available: 0']);
+                    }
+                    $stock = Stock::create([
+                        'product_id' => $product->id,
+                        'quantity' => 0,
+                        'current_stock' => 0,
+                        'stock_type' => 'in',
+                        'cost_per_unit' => $data['cost_per_unit'],
+                    ]);
                 }
 
-                $existingStock->cost_per_unit = $data['cost_per_unit'];
-                $existingStock->min_stock_level = $data['min_stock_level'];
-                $existingStock->location = $data['location'];
-                $existingStock->batch_number = $data['batch_number'] ?? $existingStock->batch_number;
-                $existingStock->expiry_date = $data['expiry_date'] ?? $existingStock->expiry_date;
-                $existingStock->remarks = $data['remarks'] ?? $existingStock->remarks;
-                $existingStock->save();
+                if ($data['stock_type'] === 'out' && (float) $stock->current_stock < $quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'Insufficient stock for this stock-out. Available: ' . number_format((float) $stock->current_stock, 2),
+                    ]);
+                }
 
-                Log::info('Stock Updated:', [
-                    'product_id' => $data['product_id'],
-                    'new_stock' => $existingStock->current_stock
-                ]);
+                $stock->current_stock = $data['stock_type'] === 'in'
+                    ? (float) $stock->current_stock + $quantity
+                    : (float) $stock->current_stock - $quantity;
+                $stock->quantity = $stock->current_stock;
+                $stock->stock_type = $data['stock_type'];
+                $stock->cost_per_unit = $data['cost_per_unit'];
+                $stock->min_stock_level = $data['min_stock_level'] ?? $stock->min_stock_level ?? 10;
+                $stock->location = $data['location'] ?? $stock->location ?? 'Main Store';
+                $stock->batch_number = $data['batch_number'] ?? $stock->batch_number;
+                $stock->expiry_date = $data['expiry_date'] ?? $stock->expiry_date;
+                $stock->reference_id = $data['reference_id'] ?? $stock->reference_id;
+                $stock->remarks = $data['remarks'] ?? $stock->remarks;
+                $stock->save();
 
-                $stock = $existingStock;
-            } else {
-                $data['current_stock'] = $data['stock_type'] == 'in' ? $data['quantity'] : -$data['quantity'];
-                $stock = Stock::create($data);
+                if ($data['stock_type'] === 'in') {
+                    StockBatch::create([
+                        'product_id'         => $product->id,
+                        'stock_id'           => $stock->id,
+                        'batch_number'       => $data['batch_number'] ?? 'BATCH-' . now()->format('YmdHis'),
+                        'expiry_date'        => $data['expiry_date'] ?? null,
+                        'quantity'           => $quantity,
+                        'remaining_quantity' => $quantity,
+                        'cost_per_unit'      => $data['cost_per_unit'],
+                        'location'           => $data['location'] ?? 'Main Store',
+                        'supplier_reference' => $data['reference_id'] ?? null,
+                        'remarks'            => $data['remarks'] ?? null,
+                        'status'             => ! empty($data['expiry_date']) && Carbon::parse($data['expiry_date'])->isPast() ? 'expired' : 'active',
+                    ]);
+                } else {
+                    app(StockBatchService::class)->deductForStockOut($product->id, $quantity);
+                }
 
-                Log::info('Stock Created:', [
-                    'product_id' => $data['product_id'],
-                    'stock' => $stock->current_stock
-                ]);
-            }
-
-            // ✅ SHORT EXPIRY: create a stock batch when stock_type is 'in'
-            if (($data['stock_type'] ?? 'in') === 'in') {
-                StockBatch::create([
-                    'product_id'         => $data['product_id'],
-                    'stock_id'           => $stock->id,
-                    'batch_number'       => $data['batch_number'] ?? 'BATCH-' . now()->format('YmdHis'),
-                    'expiry_date'        => $data['expiry_date'] ?? null,
-                    'quantity'           => $data['quantity'],
-                    'remaining_quantity' => $data['quantity'],
-                    'cost_per_unit'      => $data['cost_per_unit'],
-                    'location'           => $data['location'] ?? 'Main Store',
-                    'supplier_reference' => $data['reference_id'] ?? null,
-                    'remarks'            => $data['remarks'] ?? null,
-                    'status'             => 'active',
-                ]);
-
-                Log::info('Stock Batch Created:', [
-                    'product_id' => $data['product_id'],
-                    'quantity'   => $data['quantity'],
-                    'expiry'     => $data['expiry_date'] ?? null,
-                ]);
-            }
-
-            DB::commit();
+                return $existed;
+            });
 
             return redirect()->route('stocks.index')
-                ->with('success', 'Stock ' . ($existingStock ? 'updated' : 'added') . ' successfully');
+                ->with('success', 'Stock ' . ($existed ? 'updated' : 'added') . ' successfully');
+        } catch (ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors())->withInput();
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Stock Error:', ['message' => $e->getMessage()]);
-
-            return redirect()->back()
-                ->with('error', 'Error: ' . $e->getMessage())
-                ->withInput();
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
     }
 
@@ -132,9 +132,9 @@ class StockController extends Controller
 
     public function update(Request $request, Stock $stock)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|numeric|min:0.01',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
+            'quantity' => 'required|numeric|min:0',
             'stock_type' => 'required|in:in,out',
             'cost_per_unit' => 'required|numeric|min:0',
             'expiry_date' => 'nullable|date',
@@ -145,123 +145,114 @@ class StockController extends Controller
             'remarks' => 'nullable|string',
         ]);
 
+        if ((int) $data['product_id'] !== (int) $stock->product_id) {
+            throw ValidationException::withMessages([
+                'product_id' => 'The product of a stock record cannot be changed. Create a stock adjustment for the correct product instead.',
+            ]);
+        }
+
         try {
-            DB::beginTransaction();
+            DB::transaction(function () use ($data, $stock) {
+                $stock = Stock::where('id', $stock->id)->lockForUpdate()->firstOrFail();
 
-            $stock->update($request->all());
+                // The edit quantity is the corrected on-hand quantity. Move
+                // current_stock (and batches) by the delta only; never
+                // recompute from legacy in/out sums or overwrite a batch
+                // that has already been partly sold.
+                $target = (float) $data['quantity'];
+                $delta = $target - (float) $stock->current_stock;
 
-            $this->updateProductCurrentStock($stock->product_id);
+                $stock->current_stock = $target;
+                $stock->quantity = $target;
+                $stock->stock_type = $data['stock_type'];
+                $stock->cost_per_unit = $data['cost_per_unit'];
+                $stock->min_stock_level = $data['min_stock_level'] ?? $stock->min_stock_level ?? 10;
+                $stock->location = $data['location'] ?? $stock->location ?? 'Main Store';
+                $stock->batch_number = $data['batch_number'] ?? $stock->batch_number;
+                $stock->expiry_date = $data['expiry_date'] ?? null;
+                $stock->reference_id = $data['reference_id'] ?? $stock->reference_id;
+                $stock->remarks = $data['remarks'] ?? $stock->remarks;
+                $stock->save();
 
-            $batch = StockBatch::where('stock_id', $stock->id)->first();
-
-            if ($request->stock_type === 'in') {
+                $batch = StockBatch::where('stock_id', $stock->id)->orderBy('id')->lockForUpdate()->first();
                 if ($batch) {
-                    $batch->expiry_date        = $request->expiry_date;
-                    $batch->batch_number       = $request->batch_number ?? $batch->batch_number;
-                    $batch->cost_per_unit      = $request->cost_per_unit;
-                    $batch->location           = $request->location ?? $batch->location;
-                    $batch->supplier_reference = $request->reference_id ?? $batch->supplier_reference;
-                    $batch->remarks            = $request->remarks ?? $batch->remarks;
-                    $batch->quantity           = $request->quantity;
-                    $batch->remaining_quantity = $request->quantity;
-
-                    if ($request->expiry_date && Carbon::parse($request->expiry_date)->isPast()) {
-                        $batch->status = 'expired';
-                    } else {
-                        $batch->status = 'active';
+                    $batch->expiry_date = $data['expiry_date'] ?? null;
+                    $batch->batch_number = $data['batch_number'] ?? $batch->batch_number;
+                    $batch->cost_per_unit = $data['cost_per_unit'];
+                    $batch->location = $data['location'] ?? $batch->location;
+                    $batch->supplier_reference = $data['reference_id'] ?? $batch->supplier_reference;
+                    $batch->remarks = $data['remarks'] ?? $batch->remarks;
+                    if (abs($delta) > 0.0001) {
+                        $batch->remaining_quantity = max(0, (float) $batch->remaining_quantity + $delta);
+                        if ($delta > 0) {
+                            $batch->quantity = (float) $batch->quantity + $delta;
+                        }
                     }
-
+                    $batch->status = $batch->remaining_quantity <= 0
+                        ? 'depleted'
+                        : (! empty($data['expiry_date']) && Carbon::parse($data['expiry_date'])->isPast() ? 'expired' : 'active');
                     $batch->save();
-                } else {
+                } elseif ($target > 0) {
                     StockBatch::create([
-                        'product_id'         => $request->product_id,
+                        'product_id'         => $stock->product_id,
                         'stock_id'           => $stock->id,
-                        'batch_number'       => $request->batch_number ?? 'BATCH-' . now()->format('YmdHis'),
-                        'expiry_date'        => $request->expiry_date,
-                        'quantity'           => $request->quantity,
-                        'remaining_quantity' => $request->quantity,
-                        'cost_per_unit'      => $request->cost_per_unit,
-                        'location'           => $request->location ?? 'Main Store',
-                        'supplier_reference' => $request->reference_id ?? null,
-                        'remarks'            => $request->remarks ?? null,
-                        'status'             => $request->expiry_date && Carbon::parse($request->expiry_date)->isPast()
-                            ? 'expired'
-                            : 'active',
+                        'batch_number'       => $data['batch_number'] ?? 'BATCH-' . now()->format('YmdHis'),
+                        'expiry_date'        => $data['expiry_date'] ?? null,
+                        'quantity'           => $target,
+                        'remaining_quantity' => $target,
+                        'cost_per_unit'      => $data['cost_per_unit'],
+                        'location'           => $data['location'] ?? 'Main Store',
+                        'supplier_reference' => $data['reference_id'] ?? null,
+                        'remarks'            => $data['remarks'] ?? null,
+                        'status'             => ! empty($data['expiry_date']) && Carbon::parse($data['expiry_date'])->isPast() ? 'expired' : 'active',
                     ]);
                 }
-            }
+            });
 
-            DB::commit();
-
-            return redirect()->route('stocks.index')
-                ->with('success', 'Stock updated successfully');
+            return redirect()->route('stocks.index')->with('success', 'Stock updated successfully');
+        } catch (ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors())->withInput();
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Stock Update Error:', ['message' => $e->getMessage()]);
-
-            return redirect()->back()
-                ->with('error', 'Error: ' . $e->getMessage())
-                ->withInput();
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
     }
 
     public function destroy(Stock $stock)
     {
-        $productId = $stock->product_id;
+        $consumed = StockBatch::where('product_id', $stock->product_id)
+            ->whereColumn('remaining_quantity', '<', 'quantity')
+            ->exists();
 
-        StockBatch::where('stock_id', $stock->id)->delete();
-
-        $stock->delete();
-
-        $this->updateProductCurrentStock($productId);
-
-        return redirect()->route('stocks.index')
-            ->with('success', 'Stock deleted successfully');
-    }
-
-    private function updateProductCurrentStock($productId)
-    {
-        $stockIn = Stock::where('product_id', $productId)
-            ->where('stock_type', 'in')
-            ->sum('quantity');
-
-        $stockOut = Stock::where('product_id', $productId)
-            ->where('stock_type', 'out')
-            ->sum('quantity');
-
-        $currentStock = $stockIn - $stockOut;
-
-        Stock::where('product_id', $productId)
-            ->update(['current_stock' => $currentStock]);
-    }
-
-    private function updateCurrentStock()
-    {
-        $productIds = Stock::distinct()->pluck('product_id');
-
-        foreach ($productIds as $productId) {
-            $this->updateProductCurrentStock($productId);
+        if ($consumed || (float) $stock->current_stock > 0) {
+            return redirect()->route('stocks.index')
+                ->with('error', 'This stock record has on-hand or sold batch history and cannot be deleted. Use a stock adjustment instead.');
         }
+
+        DB::transaction(function () use ($stock) {
+            StockBatch::where('stock_id', $stock->id)->delete();
+            $stock->delete();
+        });
+
+        return redirect()->route('stocks.index')->with('success', 'Stock deleted successfully');
     }
 
     public function createStockOut($productId, $quantity, $price, $orderId, $remarks = null)
     {
-        $stock = Stock::create([
-            'product_id' => $productId,
-            'quantity' => $quantity,
-            'stock_type' => 'out',
-            'cost_per_unit' => $price,
-            'reference_id' => $orderId,
-            'order_id' => $orderId,
-            'remarks' => $remarks ?? 'Sale from POS - Order #' . $orderId,
-            'location' => 'Main Store',
-            'batch_number' => 'SALE-' . $orderId,
-            'current_stock' => 0,
-        ]);
+        return DB::transaction(function () use ($productId, $quantity, $orderId) {
+            $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
+            if (! $stock || (float) $stock->current_stock < (float) $quantity) {
+                throw ValidationException::withMessages(['quantity' => 'Insufficient stock for this stock-out.']);
+            }
 
-        $this->updateProductCurrentStock($productId);
+            $stock->current_stock = (float) $stock->current_stock - (float) $quantity;
+            $stock->quantity = $stock->current_stock;
+            $stock->save();
 
-        return $stock;
+            app(StockBatchService::class)->deductForStockOut((int) $productId, (float) $quantity);
+
+            return $stock;
+        });
     }
 
     /**

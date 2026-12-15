@@ -25,6 +25,7 @@ class POSController extends Controller
         $customers = Customer::orderBy('name')->get();
 
         $products = Product::with('stock')
+            ->where('status', 1)
             ->when($request->category_id, function ($q) use ($request) {
                 $q->where('category_id', $request->category_id);
             })
@@ -71,9 +72,18 @@ class POSController extends Controller
             }
 
             $validated = $request->validate([
-                'customer_id' => 'nullable|exists:customers,id',
+                'customer_id' => 'nullable|integer',
                 'total' => 'required|numeric'
             ]);
+
+            // exists:customers,id would bypass tenant scoping; resolve the
+            // customer through the tenant-scoped model instead.
+            if (!empty($validated['customer_id']) && !Customer::find($validated['customer_id'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Selected customer not found for this account.'
+                ], 422);
+            }
 
             // Delete existing draft for this user if any
             DraftOrder::where('user_id', auth()->id())->delete();
@@ -105,10 +115,16 @@ class POSController extends Controller
         $q = $request->query('query');
         if (!$q) return response()->json([]);
 
+        // ORs must be grouped: ungrouped, the tenant global scope binds only
+        // to the last OR branch and exact barcode/SKU matches leak other
+        // tenants' products.
         $products = Product::with('stock')
-            ->where('barcode', $q)
-            ->orWhere('sku', $q)
-            ->orWhere('name', 'like', "%$q%")
+            ->where('status', 1)
+            ->where(function ($query) use ($q) {
+                $query->where('barcode', $q)
+                    ->orWhere('sku', $q)
+                    ->orWhere('name', 'like', "%$q%");
+            })
             ->get();
 
         if ($products->isEmpty()) return response()->json([]);
@@ -137,16 +153,70 @@ class POSController extends Controller
             $validated = $request->validate([
                 'total' => 'required|numeric|min:0',
                 'items' => 'required',
-                'customer_id' => 'nullable|exists:customers,id',
+                'customer_id' => 'nullable|integer',
                 'paid_amount' => 'required|numeric|min:0',
                 'remaining_balance' => 'nullable|numeric',
                 'payment_type' => 'required|string'
             ]);
 
+            // ✅ ITEMS ARE PRICED SERVER-SIDE: the client's total and item
+            // prices are never trusted. Every item must resolve to an active
+            // product of this tenant with qty > 0, otherwise the sale aborts.
+            $items = $request->items;
+            if (is_string($items)) {
+                $items = json_decode($items, true);
+            }
+            if (!is_array($items)) {
+                $items = json_decode(json_encode($items), true);
+            }
+
+            if (!is_array($items) || count($items) === 0) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No items found in cart'
+                ], 400);
+            }
+
+            $resolvedItems = [];
+            $billTotal = 0.0;
+            foreach ($items as $item) {
+                $productId = $item['id'] ?? $item['product_id'] ?? null;
+                $quantity = $item['qty'] ?? $item['quantity'] ?? null;
+
+                if (!$productId || !is_numeric($quantity) || (float) $quantity <= 0) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid cart item: every item needs a product and a quantity greater than zero.'
+                    ], 422);
+                }
+
+                $product = Product::find($productId);
+                if (!$product || !$product->status) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'One of the cart products is unavailable or inactive. Please refresh the POS and try again.'
+                    ], 422);
+                }
+
+                $quantity = (float) $quantity;
+                $price = round((float) $product->price, 2);
+                $lineTotal = round($quantity * $price, 2);
+                $billTotal = round($billTotal + $lineTotal, 2);
+
+                $resolvedItems[] = [
+                    'product'  => $product,
+                    'quantity' => $quantity,
+                    'price'    => $price,
+                    'total'    => $lineTotal,
+                ];
+            }
+
             // ✅ PAYMENT MATH (server-side, never trust the client's due):
             // paid is capped at the bill total — anything received above the
             // total is change (wapas) returned to the customer, not "paid".
-            $billTotal = round((float) $request->total, 2);
             $paidAmount = round(min(max((float) $request->paid_amount, 0), $billTotal), 2);
             $remainingBalance = round(max($billTotal - $paidAmount, 0), 2);
 
@@ -170,42 +240,19 @@ class POSController extends Controller
                 ], 422);
             }
 
-            // ✅ Handle items - if it's a string, decode it; if it's an array, use it directly
-            $items = $request->items;
-            if (is_string($items)) {
-                $items = json_decode($items, true);
-            }
-
-            // If it's still not an array, try to decode it again
-            if (!is_array($items)) {
-                $items = json_decode(json_encode($items), true);
-            }
-
-            Log::info('Decoded Items:', $items);
-
-            if (!is_array($items) || count($items) === 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No items found in cart'
-                ], 400);
-            }
-
             // ✅ SHORT EXPIRY: Block sale if all remaining stock for a product is expired
-            foreach ($items as $item) {
-                $productId = $item['id'] ?? $item['product_id'] ?? null;
-                if (!$productId) continue;
+            foreach ($resolvedItems as $resolved) {
+                $product = $resolved['product'];
+                if (!$product->expiry_applicable) continue;
 
-                $product = Product::find($productId);
-                if (!$product || !$product->expiry_applicable) continue;
-
-                $hasExpired = StockBatch::where('product_id', $productId)
+                $hasExpired = StockBatch::where('product_id', $product->id)
                     ->where('status', 'active')
                     ->where('remaining_quantity', '>', 0)
                     ->whereNotNull('expiry_date')
                     ->whereDate('expiry_date', '<', today())
                     ->exists();
 
-                $hasUsable = StockBatch::where('product_id', $productId)
+                $hasUsable = StockBatch::where('product_id', $product->id)
                     ->where('status', 'active')
                     ->where('remaining_quantity', '>', 0)
                     ->where(function ($q) {
@@ -269,44 +316,30 @@ class POSController extends Controller
             Log::info('Order Created:', ['order_id' => $order->id]);
 
             // Create order items and deduct stock
-            foreach ($items as $item) {
-                $productId = $item['id'] ?? $item['product_id'] ?? null;
-                $quantity = $item['qty'] ?? $item['quantity'] ?? 1;
-                $price = $item['price'] ?? 0;
-                $total = $quantity * $price;
+            foreach ($resolvedItems as $resolved) {
+                $product = $resolved['product'];
+                $quantity = $resolved['quantity'];
 
-                if (!$productId) {
-                    Log::error('Missing product ID in item:', $item);
-                    continue;
-                }
-
-                // Check stock availability
-                $stock = Stock::where('product_id', $productId)->first();
-                if (!$stock || $stock->current_stock < $quantity) {
-                    $productName = Product::find($productId)->name ?? 'Unknown';
-                    throw new \Exception("Insufficient stock for '{$productName}'. Available: " . ($stock->current_stock ?? 0) . ", Required: {$quantity}");
-                }
-
-                // Create order item
+                // Create order item (price/total computed server-side above)
                 $orderItem = OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => $productId,
+                    'product_id' => $product->id,
                     'quantity' => $quantity,
-                    'price' => $price,
-                    'total' => $total,
+                    'price' => $resolved['price'],
+                    'total' => $resolved['total'],
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
 
-                Log::info('Order Item Created:', ['item_id' => $orderItem->id, 'product_id' => $productId]);
+                Log::info('Order Item Created:', ['item_id' => $orderItem->id, 'product_id' => $product->id]);
 
-                // Deduct stock
-                $this->deductStockDirect($productId, $quantity, $order->id);
+                // Deduct stock (locks the stock row and fails if insufficient)
+                $this->deductStockDirect($product->id, $quantity, $order->id);
             }
 
             // ✅ Delete draft if exists
             if ($request->draft_id) {
-                DraftOrder::where('id', $request->draft_id)->delete();
+                DraftOrder::where('id', $request->draft_id)->where('user_id', auth()->id())->delete();
                 Log::info('Draft deleted:', ['draft_id' => $request->draft_id]);
             }
 
@@ -356,12 +389,19 @@ class POSController extends Controller
     private function deductStockDirect($productId, $quantity, $orderId = null)
     {
         try {
-            // 1️⃣ Legacy stocks row deduction (keeps old system in sync)
-            $stock = Stock::where('product_id', $productId)->first();
+            // 1️⃣ Legacy stocks row deduction (keeps old system in sync).
+            // The row is locked so two concurrent sales cannot both pass the
+            // stock check and lose an update; insufficient stock fails loudly
+            // instead of being silently clamped to zero.
+            $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
 
             if ($stock) {
                 $oldStock = $stock->current_stock;
-                $newStock = max(0, $oldStock - $quantity);
+                if ($oldStock < $quantity) {
+                    $productName = Product::find($productId)->name ?? 'Unknown';
+                    throw new \Exception("Insufficient stock for '{$productName}'. Available: {$oldStock}, Required: {$quantity}");
+                }
+                $newStock = $oldStock - $quantity;
 
                 $stock->current_stock = $newStock;
                 $stock->save();
@@ -410,9 +450,20 @@ class POSController extends Controller
 
     public function printOrder($id)
     {
-        $order = Order::with('items.product', 'customer', 'user')->findOrFail($id);
+        $order = Order::with('items.product', 'customer', 'user.branch')->findOrFail($id);
         $order->created_at = Carbon::parse($order->created_at)->setTimezone(config('app.timezone'));
         return view('pos.print', compact('order'));
+    }
+
+    /**
+     * Invoice HTML partial for the in-page invoice dialog (no new tab).
+     * Tenant isolation comes from the Order tenant global scope.
+     */
+    public function invoice($id)
+    {
+        $order = Order::with('items.product', 'customer', 'user.branch')->findOrFail($id);
+        $order->created_at = Carbon::parse($order->created_at)->setTimezone(config('app.timezone'));
+        return view('pos.partials.invoice', compact('order'));
     }
 
     public function getProductStock($id)

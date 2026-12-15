@@ -515,6 +515,8 @@
 {{-- Alpine comes from the Vite bundle; SweetAlert2 is vendored locally. --}}
 <script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
+@include('pos.partials.invoice-dialog')
+
 <script>
     // ✅ Quick cash chips (payment modal): set amount + trigger existing calculation
     function posQuickCash(amount) {
@@ -1177,7 +1179,8 @@
                         localStorage.removeItem('pos_cart');
                         resetCustomerSelection();
 
-                        // Small success toast only — no popup, no page reload.
+                        // Invoice dialog (in-page, no new tab) + small success toast.
+                        openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || 0 });
                         posToast('success', `Order #${data.order_id} completed — Full payment received`);
                         this.processingCash = false;
                         isProcessingPayment = false;
@@ -1403,20 +1406,12 @@
                     payBtn.innerHTML = '✅ Pay Now';
                 }
                 if (data.success) {
-                    // Print receipt (unchanged behaviour)
-                    const printWindow = window.open(`/pos/print/${data.order_id}`, '_blank');
-                    if (printWindow) {
-                        printWindow.onload = function() {
-                            setTimeout(function() {
-                                printWindow.print();
-                                setTimeout(function() {
-                                    printWindow.close();
-                                }, 1000);
-                            }, 500);
-                        };
-                    }
-
                     closePaymentModal();
+
+                    // Invoice opens as an in-page dialog (no new tab). After
+                    // printing, the dialog closes and the cashier is back on
+                    // the sale create screen for the next sale.
+                    openInvoiceDialog(data.order_id, { change: parseFloat(data.change) || 0 });
 
                     // Small success toast only — no popup, no page reload.
                     const due = parseFloat(data.remaining_balance) || 0;

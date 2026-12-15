@@ -18,14 +18,14 @@ class DashboardReportController extends Controller
     public function dashboard(Request $request)
     {
         // Get pagination per page value from request (default: 10)
-        $perPage = $request->get('per_page', 1);
+        $perPage = $request->get('per_page', 10);
 
         // ✅ Get total returns amount
         $totalReturns = SaleReturn::where('status', 'completed')->sum('total_amount') ?? 0;
         $totalReturnCount = SaleReturn::where('status', 'completed')->count() ?? 0;
 
         // ✅ CURRENT MONTH CALCULATIONS (instead of total)
-        $currentMonthSales = Order::whereMonth('created_at', Carbon::now()->month)
+        $currentMonthSales = Order::where('status', 'completed')->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->sum('total_amount');
         
@@ -36,9 +36,10 @@ class DashboardReportController extends Controller
         
         $currentMonthSales = $currentMonthSales - $currentMonthReturns;
 
-        $currentMonthPurchases = SupplierPurchase::whereMonth('purchase_date', Carbon::now()->month)
+        $currentMonthPurchases = SupplierPurchase::where('status', '!=', 'cancelled')
+            ->whereMonth('purchase_date', Carbon::now()->month)
             ->whereYear('purchase_date', Carbon::now()->year)
-            ->sum('total_amount') ?? 0;
+            ->sum('grand_total') ?? 0;
 
         $currentMonthExpenses = Expense::whereMonth('expense_date', Carbon::now()->month)
             ->whereYear('expense_date', Carbon::now()->year)
@@ -47,7 +48,7 @@ class DashboardReportController extends Controller
         $monthlyProfit = $currentMonthSales - ($currentMonthPurchases + $currentMonthExpenses);
 
         // Previous month sales for growth calculation
-        $previousMonthSales = Order::whereMonth('created_at', Carbon::now()->subMonth()->month)
+        $previousMonthSales = Order::where('status', 'completed')->whereMonth('created_at', Carbon::now()->subMonth()->month)
             ->whereYear('created_at', Carbon::now()->subMonth()->year)
             ->sum('total_amount');
         
@@ -66,7 +67,7 @@ class DashboardReportController extends Controller
         $dailySales = [];
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
-            $daySales = Order::whereDate('created_at', $date)->sum('total_amount');
+            $daySales = Order::where('status', 'completed')->whereDate('created_at', $date)->sum('total_amount');
             $dayReturns = SaleReturn::whereDate('return_date', $date)->where('status', 'completed')->sum('total_amount');
 
             $dailySales[] = [
@@ -82,7 +83,7 @@ class DashboardReportController extends Controller
             $startOfWeek = Carbon::now()->subWeeks($i)->startOfWeek();
             $endOfWeek = Carbon::now()->subWeeks($i)->endOfWeek();
 
-            $weekSales = Order::whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('total_amount');
+            $weekSales = Order::where('status', 'completed')->whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('total_amount');
             $weekReturns = SaleReturn::whereBetween('return_date', [$startOfWeek, $endOfWeek])->where('status', 'completed')->sum('total_amount');
 
             $weeklySales[] = [
@@ -97,7 +98,7 @@ class DashboardReportController extends Controller
         for ($i = 11; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
 
-            $monthSales = Order::whereMonth('created_at', $date->month)
+            $monthSales = Order::where('status', 'completed')->whereMonth('created_at', $date->month)
                 ->whereYear('created_at', $date->year)
                 ->sum('total_amount');
             $monthReturns = SaleReturn::whereMonth('return_date', $date->month)
@@ -116,7 +117,7 @@ class DashboardReportController extends Controller
         for ($i = 4; $i >= 0; $i--) {
             $year = Carbon::now()->subYears($i)->year;
 
-            $yearSales = Order::whereYear('created_at', $year)->sum('total_amount');
+            $yearSales = Order::where('status', 'completed')->whereYear('created_at', $year)->sum('total_amount');
             $yearReturns = SaleReturn::whereYear('return_date', $year)->where('status', 'completed')->sum('total_amount');
 
             $yearlySales[] = [
@@ -155,31 +156,26 @@ class DashboardReportController extends Controller
 
         $stockAlertsPaginated->setCollection($stockAlerts);
 
-        // Stock Expiry Alerts with Pagination
-        $expiryAlertsQuery = Stock::with('product');
+        // Stock Expiry Alerts (batch-based: each batch has its own expiry;
+        // already-expired batches are included so they can be disposed)
+        $expiryAlertsPaginated = \App\Models\StockBatch::with('product')
+            ->where('status', 'active')
+            ->where('remaining_quantity', '>', 0)
+            ->whereNotNull('expiry_date')
+            ->whereDate('expiry_date', '<=', Carbon::now()->addDays(30))
+            ->orderBy('expiry_date', 'asc')
+            ->paginate($perPage);
 
-        if (Schema::hasColumn('stocks', 'expiry_date')) {
-            $expiryAlertsQuery->whereNotNull('expiry_date')
-                ->where('expiry_date', '<=', Carbon::now()->addDays(30))
-                ->where('expiry_date', '>=', Carbon::now())
-                ->orderBy('expiry_date', 'asc');
-        } else {
-            $expiryAlertsQuery->whereRaw('1 = 0');
-        }
-
-        $expiryAlertsPaginated = $expiryAlertsQuery->paginate($perPage);
-
-        $expiryAlerts = $expiryAlertsPaginated->getCollection()->map(function ($stock) {
-            $daysUntilExpiry = Carbon::now()->diffInDays($stock->expiry_date);
-            $currentStock = $stock->current_stock ?? $stock->quantity ?? 0;
+        $expiryAlerts = $expiryAlertsPaginated->getCollection()->map(function ($batch) {
+            $daysUntilExpiry = Carbon::now()->startOfDay()->diffInDays(Carbon::parse($batch->expiry_date)->startOfDay(), false);
 
             return [
-                'product_name' => $stock->product->name ?? 'N/A',
-                'location' => $stock->location ?? 'Main Store',
-                'current_stock' => $currentStock,
-                'expiry_date' => $stock->expiry_date,
+                'product_name' => $batch->product->name ?? 'N/A',
+                'location' => $batch->batch_number ?? 'Main Store',
+                'current_stock' => $batch->remaining_quantity,
+                'expiry_date' => $batch->expiry_date,
                 'days_left' => $daysUntilExpiry,
-                'status' => $daysUntilExpiry <= 7 ? 'Urgent' : ($daysUntilExpiry <= 15 ? 'Warning' : 'Notice')
+                'status' => $daysUntilExpiry < 0 ? 'Expired' : ($daysUntilExpiry <= 7 ? 'Urgent' : ($daysUntilExpiry <= 15 ? 'Warning' : 'Notice'))
             ];
         });
 
@@ -192,8 +188,30 @@ class DashboardReportController extends Controller
             ->distinct('customer_id')
             ->count('customer_id');
 
+        // Financial aggregates are owner-level data: only users with the
+        // reports permission see them. Others still land on the dashboard
+        // (stock alerts etc.) with financial figures withheld.
+        $canSeeFinancials = auth()->user()->hasPermission('reports');
+        if (! $canSeeFinancials) {
+            $currentMonthSales = 0;
+            $currentMonthPurchases = 0;
+            $currentMonthExpenses = 0;
+            $monthlyProfit = 0;
+            $salesGrowth = 0;
+            $previousMonthSales = 0;
+            $totalReturns = 0;
+            $totalReturnCount = 0;
+            $totalBaqaya = 0;
+            $baqayaCustomerCount = 0;
+            $dailySales = collect($dailySales)->map(fn ($d) => array_merge($d, ['sales' => 0]))->all();
+            $weeklySales = collect($weeklySales)->map(fn ($d) => array_merge($d, ['sales' => 0]))->all();
+            $monthlySales = collect($monthlySales)->map(fn ($d) => array_merge($d, ['sales' => 0]))->all();
+            $yearlySales = collect($yearlySales)->map(fn ($d) => array_merge($d, ['sales' => 0]))->all();
+        }
+
         // ✅ Return the correct view path
         return view('dashboard-report.dashboard', compact(
+            'canSeeFinancials',
             'currentMonthSales',
             'currentMonthPurchases',
             'currentMonthExpenses',

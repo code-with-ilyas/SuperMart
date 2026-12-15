@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\StockAdjustment;
 use App\Models\Product;
 use App\Models\Stock;
+use App\Services\StockBatchService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StockAdjustmentController extends Controller
 {
@@ -33,38 +36,37 @@ class StockAdjustmentController extends Controller
     // Store new adjustment
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
             'actual_quantity' => 'required|numeric|min:0',
             'reason' => 'required|string|max:255',
             'date' => 'required|date',
             'remarks' => 'nullable|string',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
+        $product = Product::find($data['product_id']);
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Selected product is invalid.']);
+        }
 
-        // Calculate system quantity
-        $systemQty = $product->stock->quantity ?? 0;
-        $adjustedQty = $request->actual_quantity - $systemQty;
+        DB::transaction(function () use ($data, $product) {
+            $stock = $this->lockedStock($product->id);
+            $systemQty = (float) $stock->current_stock;
+            $actualQty = (float) $data['actual_quantity'];
+            $adjustedQty = $actualQty - $systemQty;
 
-        $adjustment = StockAdjustment::create([
-            'product_id' => $product->id,
-            'system_quantity' => $systemQty,
-            'actual_quantity' => $request->actual_quantity,
-            'adjusted_quantity' => $adjustedQty,
-            'reason' => $request->reason,
-            'date' => $request->date,
-            'remarks' => $request->remarks,
-        ]);
+            StockAdjustment::create([
+                'product_id' => $product->id,
+                'system_quantity' => $systemQty,
+                'actual_quantity' => $actualQty,
+                'adjusted_quantity' => $adjustedQty,
+                'reason' => $data['reason'],
+                'date' => $data['date'],
+                'user_id' => auth()->id(),
+            ]);
 
-        // Update stock table
-        $stock = Stock::firstOrCreate(
-            ['product_id' => $product->id],
-            ['quantity' => 0, 'current_stock' => 0]
-        );
-        $stock->quantity = $request->actual_quantity;
-        $stock->current_stock = $request->actual_quantity;
-        $stock->save();
+            $this->applyStockDelta($stock, $adjustedQty);
+        });
 
         return redirect()->route('stock_adjustments.index')
             ->with('success', 'Stock adjustment recorded successfully.');
@@ -86,36 +88,52 @@ class StockAdjustmentController extends Controller
     // Update adjustment
     public function update(Request $request, StockAdjustment $stockAdjustment)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $data = $request->validate([
+            'product_id' => 'required|integer',
             'actual_quantity' => 'required|numeric|min:0',
             'reason' => 'required|string|max:255',
             'date' => 'required|date',
             'remarks' => 'nullable|string',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
-        $systemQty = $product->stock->quantity ?? 0;
-        $adjustedQty = $request->actual_quantity - $systemQty;
+        $product = Product::find($data['product_id']);
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Selected product is invalid.']);
+        }
 
-        $stockAdjustment->update([
-            'product_id' => $product->id,
-            'system_quantity' => $systemQty,
-            'actual_quantity' => $request->actual_quantity,
-            'adjusted_quantity' => $adjustedQty,
-            'reason' => $request->reason,
-            'date' => $request->date,
-            'remarks' => $request->remarks,
-        ]);
+        DB::transaction(function () use ($data, $product, $stockAdjustment) {
+            $actualQty = (float) $data['actual_quantity'];
 
-        // Update stock table
-        $stock = Stock::firstOrCreate(
-            ['product_id' => $product->id],
-            ['quantity' => 0, 'current_stock' => 0]
-        );
-        $stock->quantity = $request->actual_quantity;
-        $stock->current_stock = $request->actual_quantity;
-        $stock->save();
+            if ((int) $stockAdjustment->product_id !== (int) $product->id) {
+                // Move the adjustment: reverse its delta on the old product,
+                // then apply it fresh on the new product.
+                $oldStock = $this->lockedStock((int) $stockAdjustment->product_id);
+                $this->applyStockDelta($oldStock, -(float) $stockAdjustment->adjusted_quantity);
+
+                $stock = $this->lockedStock($product->id);
+                $systemQty = (float) $stock->current_stock;
+                $adjustedQty = $actualQty - $systemQty;
+                $this->applyStockDelta($stock, $adjustedQty);
+            } else {
+                // Same product: only the change in counted quantity moves
+                // stock, so sales/purchases after the adjustment survive.
+                $stock = $this->lockedStock($product->id);
+                $deltaChange = $actualQty - (float) $stockAdjustment->actual_quantity;
+                $this->applyStockDelta($stock, $deltaChange);
+                $systemQty = (float) $stockAdjustment->system_quantity;
+                $adjustedQty = $actualQty - $systemQty;
+            }
+
+            $stockAdjustment->update([
+                'product_id' => $product->id,
+                'system_quantity' => $systemQty,
+                'actual_quantity' => $actualQty,
+                'adjusted_quantity' => $adjustedQty,
+                'reason' => $data['reason'],
+                'date' => $data['date'],
+                'user_id' => auth()->id(),
+            ]);
+        });
 
         return redirect()->route('stock_adjustments.index')
             ->with('success', 'Stock adjustment updated successfully.');
@@ -124,37 +142,58 @@ class StockAdjustmentController extends Controller
     // Delete adjustment
     public function destroy(StockAdjustment $stockAdjustment)
     {
-        $productId = $stockAdjustment->product_id;
-        
-        // Delete the adjustment
-        $stockAdjustment->delete();
-        
-        // Recalculate and update stock from remaining adjustments
-        $this->recalculateStock($productId);
+        try {
+            DB::transaction(function () use ($stockAdjustment) {
+                // Deleting an adjustment reverses only its own delta; it must
+                // never reset the product's stock to zero or to another
+                // adjustment's counted quantity.
+                $stock = $this->lockedStock((int) $stockAdjustment->product_id);
+                $this->applyStockDelta($stock, -(float) $stockAdjustment->adjusted_quantity);
+                $stockAdjustment->delete();
+            });
+        } catch (ValidationException $e) {
+            return redirect()->route('stock_adjustments.index')->withErrors($e->errors());
+        }
 
         return redirect()->route('stock_adjustments.index')
             ->with('success', 'Stock adjustment deleted successfully.');
     }
 
-    // Recalculate stock from adjustments
-    private function recalculateStock($productId)
+    private function lockedStock(int $productId): Stock
     {
-        $latestAdjustment = StockAdjustment::where('product_id', $productId)
-            ->latest('date')
-            ->first();
+        $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
 
-        $stock = Stock::firstOrCreate(
-            ['product_id' => $productId],
-            ['quantity' => 0, 'current_stock' => 0]
-        );
-
-        if ($latestAdjustment) {
-            $stock->quantity = $latestAdjustment->actual_quantity;
-            $stock->current_stock = $latestAdjustment->actual_quantity;
-        } else {
-            $stock->quantity = 0;
-            $stock->current_stock = 0;
+        if (! $stock) {
+            $stock = Stock::create([
+                'product_id' => $productId,
+                'quantity' => 0,
+                'current_stock' => 0,
+                'stock_type' => 'in',
+                'cost_per_unit' => 0,
+            ]);
         }
+
+        return $stock;
+    }
+
+    private function applyStockDelta(Stock $stock, float $delta): void
+    {
+        $newStock = (float) $stock->current_stock + $delta;
+        if ($newStock < -0.0001) {
+            throw ValidationException::withMessages([
+                'actual_quantity' => 'This adjustment cannot be changed because the adjusted stock has already been sold or used.',
+            ]);
+        }
+
+        $stock->current_stock = max(0, $newStock);
+        $stock->quantity = $stock->current_stock;
         $stock->save();
+
+        $batches = app(StockBatchService::class);
+        if ($delta > 0) {
+            $batches->restoreToBatch((int) $stock->product_id, $delta);
+        } elseif ($delta < 0) {
+            $batches->deductForStockOut((int) $stock->product_id, abs($delta));
+        }
     }
 }
