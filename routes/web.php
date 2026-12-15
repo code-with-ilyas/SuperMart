@@ -197,6 +197,7 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
 
         // Mart POS Records
         Route::middleware(['tenant.active:mart_records', 'permission:reports'])->group(function () {
+            Route::get('mart-records/preview', [MartRecordController::class, 'preview'])->name('mart-records.preview');
             Route::get('mart-records/pdf', [MartRecordController::class, 'pdf'])->name('mart-records.pdf');
             Route::get('mart-records/print', [MartRecordController::class, 'print'])->name('mart-records.print');
             Route::resource('mart-records', MartRecordController::class);

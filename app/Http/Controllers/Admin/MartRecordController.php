@@ -4,11 +4,39 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MartRecord;
+use App\Services\MartRecordCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class MartRecordController extends Controller
 {
+    public function __construct(private MartRecordCalculator $calculator) {}
+
+    /**
+     * System totals for a month — used by the create/edit preview and
+     * by store/update so the saved amounts always match the system.
+     */
+    public function preview(Request $request)
+    {
+        $validated = $request->validate([
+            'year'  => 'required|integer|min:2000|max:2100',
+            'month' => 'required|integer|min:1|max:12',
+        ]);
+
+        $totals = $this->calculator->forMonth(
+            auth()->user()->tenant_id,
+            (int) $validated['year'],
+            (int) $validated['month'],
+        );
+
+        $totals['exists'] = MartRecord::where('year', $validated['year'])
+            ->where('month', $validated['month'])
+            ->when($request->filled('exclude_id'), fn ($q) => $q->where('id', '!=', $request->integer('exclude_id')))
+            ->exists();
+
+        return response()->json($totals);
+    }
+
     public function index(Request $request)
     {
         $query = MartRecord::query();
@@ -89,12 +117,12 @@ class MartRecordController extends Controller
 
     public function store(Request $request)
     {
+        // Amounts come from the system (Phase 5) — the form only picks
+        // the month and optional notes.
         $validated = $request->validate([
-            'year'          => 'required|integer|min:2000|max:2100',
-            'month'         => 'required|integer|min:1|max:12',
-            'total_sale'    => 'required|numeric|min:0',
-            'total_expense' => 'required|numeric|min:0',
-            'notes'         => 'nullable|string|max:1000',
+            'year'  => 'required|integer|min:2000|max:2100',
+            'month' => 'required|integer|min:1|max:12',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         $exists = MartRecord::where('year', $validated['year'])
@@ -104,14 +132,27 @@ class MartRecordController extends Controller
         if ($exists) {
             return back()
                 ->withInput()
-                ->withErrors(['month' => 'A record for this month and year already exists.']);
+                ->withErrors(['month' => 'Is month ka record pehle se maujood hai. Usay edit karke system se refresh karen.']);
         }
 
-        MartRecord::create($validated);
+        $totals = $this->calculator->forMonth(
+            auth()->user()->tenant_id,
+            (int) $validated['year'],
+            (int) $validated['month'],
+        );
+
+        MartRecord::create([
+            'year'          => $validated['year'],
+            'month'         => $validated['month'],
+            'total_sale'    => $totals['total_sale'],
+            'total_expense' => $totals['total_expense'],
+            'notes'         => $validated['notes'] ?? null,
+            'source'        => 'auto',
+        ]);
 
         return redirect()
             ->route('mart-records.index')
-            ->with('success', 'Record created successfully.');
+            ->with('success', 'Record system ke hisaab se ban gaya.');
     }
 
     public function show(MartRecord $martRecord)
@@ -129,12 +170,12 @@ class MartRecordController extends Controller
 
     public function update(Request $request, MartRecord $martRecord)
     {
+        // Amounts are recomputed from the system on every save, so an
+        // edit also refreshes an old manual record to system truth.
         $validated = $request->validate([
-            'year'          => 'required|integer|min:2000|max:2100',
-            'month'         => 'required|integer|min:1|max:12',
-            'total_sale'    => 'required|numeric|min:0',
-            'total_expense' => 'required|numeric|min:0',
-            'notes'         => 'nullable|string|max:1000',
+            'year'  => 'required|integer|min:2000|max:2100',
+            'month' => 'required|integer|min:1|max:12',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         $exists = MartRecord::where('year', $validated['year'])
@@ -145,14 +186,27 @@ class MartRecordController extends Controller
         if ($exists) {
             return back()
                 ->withInput()
-                ->withErrors(['month' => 'A record for this month and year already exists.']);
+                ->withErrors(['month' => 'Is month ka record pehle se maujood hai.']);
         }
 
-        $martRecord->update($validated);
+        $totals = $this->calculator->forMonth(
+            auth()->user()->tenant_id,
+            (int) $validated['year'],
+            (int) $validated['month'],
+        );
+
+        $martRecord->update([
+            'year'          => $validated['year'],
+            'month'         => $validated['month'],
+            'total_sale'    => $totals['total_sale'],
+            'total_expense' => $totals['total_expense'],
+            'notes'         => $validated['notes'] ?? null,
+            'source'        => 'auto',
+        ]);
 
         return redirect()
             ->route('mart-records.index')
-            ->with('success', 'Record updated successfully.');
+            ->with('success', 'Record system ke hisaab se update ho gaya.');
     }
 
     public function destroy(MartRecord $martRecord)
