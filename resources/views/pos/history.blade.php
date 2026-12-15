@@ -105,11 +105,18 @@
                             <td class="px-4 py-3 text-sm font-semibold text-gray-900">#{{ $order->id }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->customer->name ?? 'Walk-In' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->items->sum('quantity') ?? 0 }}</td>
-                            <td class="px-4 py-3 text-sm font-bold text-emerald-600">RS {{ number_format($order->total_amount, 2) }}</td>
+                            <td class="px-4 py-3 text-sm font-bold text-emerald-600">RS {{ number_format($order->total_amount, 2) }}
+                                @if(($order->returned_amount ?? 0) > 0)
+                                    <span class="block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200 w-fit">Returned RS {{ number_format($order->returned_amount, 2) }}</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3">
                                 <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     {{ ucfirst($order->payment_type ?? 'cash') }}
                                 </span>
+                                @if($order->remaining_balance > 0)
+                                    <span class="block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200 w-fit">Due RS {{ number_format($order->remaining_balance, 2) }}</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->created_at->format('d M Y, h:i A') }}</td>
                             <td class="px-4 py-3">

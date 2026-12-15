@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\SaleReturn;
 use App\Models\Stock;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Services\SaleReturnBaqayaService;
 use App\Services\StockBatchService;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
@@ -16,7 +18,7 @@ class SaleReturnController extends Controller
 {
     public function index(Request $request)
     {
-        $query = SaleReturn::with(['product']);
+        $query = SaleReturn::with(['product', 'order', 'customer']);
 
         // ============================================================
         // ✅ SEARCH BY ID OR PRODUCT NAME
@@ -139,12 +141,104 @@ class SaleReturnController extends Controller
         }
     }
 
+    // ✅ SEARCH ORDERS for order-linked returns (order #, customer name/phone)
+    public function searchOrders(Request $request)
+    {
+        $q = trim((string) $request->query('query', ''));
+
+        if (strlen($q) < 1) {
+            return response()->json([]);
+        }
+
+        $orders = Order::with('customer')
+            ->where('status', 'completed')
+            ->where(function ($query) use ($q) {
+                if (is_numeric($q)) {
+                    $query->where('id', (int) $q);
+                }
+
+                $query->orWhereHas('customer', function ($cq) use ($q) {
+                    $cq->where('name', 'LIKE', "%{$q}%")
+                        ->orWhere('phone', 'LIKE', "%{$q}%");
+                });
+            })
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        return response()->json($orders->map(fn (Order $o) => [
+            'id'            => $o->id,
+            'customer_id'   => $o->customer_id,
+            'customer_name' => $o->customer->name ?? 'Walk-In',
+            'phone'         => $o->customer->phone ?? '',
+            'date'          => optional($o->order_date ?? $o->created_at)->format('d M Y'),
+            'total'         => (float) $o->total_amount,
+            'paid'          => (float) $o->paid_amount,
+            'remaining'     => (float) $o->remaining_balance,
+        ]));
+    }
+
+    // ✅ ORDER ITEMS with sold / returned / returnable quantities
+    public function orderItems($id)
+    {
+        $order = Order::with(['customer', 'items.product'])->find($id);
+
+        if (! $order) {
+            return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        if ($order->status !== 'completed') {
+            return response()->json(['success' => false, 'message' => 'Only completed orders can be returned against.'], 422);
+        }
+
+        $returnedByProduct = SaleReturn::where('order_id', $order->id)
+            ->where('status', 'completed')
+            ->selectRaw('product_id, SUM(quantity) as qty')
+            ->groupBy('product_id')
+            ->pluck('qty', 'product_id');
+
+        $items = [];
+        foreach ($order->items->groupBy('product_id') as $productId => $lines) {
+            $soldQty = (float) $lines->sum('quantity');
+            $returnedQty = (float) ($returnedByProduct[$productId] ?? 0);
+            $lineTotal = (float) $lines->sum('total');
+            $product = $lines->first()->product;
+
+            $items[] = [
+                'product_id'     => (int) $productId,
+                'name'           => $product->name ?? 'Product #' . $productId,
+                'image'          => $product && $product->image ? asset('storage/' . $product->image) : null,
+                'price'          => $soldQty > 0 ? round($lineTotal / $soldQty, 2) : 0.0,
+                'sold_qty'       => $soldQty,
+                'returned_qty'   => $returnedQty,
+                'returnable_qty' => max($soldQty - $returnedQty, 0),
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'order'   => [
+                'id'            => $order->id,
+                'customer_id'   => $order->customer_id,
+                'customer_name' => $order->customer->name ?? 'Walk-In',
+                'phone'         => $order->customer->phone ?? '',
+                'date'          => optional($order->order_date ?? $order->created_at)->format('d M Y'),
+                'total'         => (float) $order->total_amount,
+                'paid'          => (float) $order->paid_amount,
+                'remaining'     => (float) $order->remaining_balance,
+                'returned'      => $order->returnedAmount(),
+            ],
+            'items' => $items,
+        ]);
+    }
+
     // ✅ PROCESS RETURN
     public function store(Request $request)
     {
         $request->validate([
             'items' => 'required|json',
             'reason' => 'nullable|string',
+            'order_id' => 'nullable|integer',
         ]);
 
         try {
@@ -154,9 +248,11 @@ class SaleReturnController extends Controller
             }
 
             $reason = $request->reason ?? 'Customer return';
+            $orderId = $request->filled('order_id') ? (int) $request->order_id : null;
             $totalReturnAmount = 0.0;
+            $baqayaInfo = null;
 
-            DB::transaction(function () use ($items, $reason, &$totalReturnAmount) {
+            DB::transaction(function () use ($items, $reason, $orderId, &$totalReturnAmount, &$baqayaInfo) {
                 // Aggregate duplicate product lines, resolve products
                 // server-side, and cap returns at the quantity actually sold.
                 $byProduct = [];
@@ -168,6 +264,36 @@ class SaleReturnController extends Controller
                     }
                     $byProduct[$productId] = ($byProduct[$productId] ?? 0) + (float) $quantity;
                 }
+
+                // Phase 2: order-linked return. The order is resolved
+                // tenant-scoped (another tenant's order is simply not
+                // found), must be completed, and every returned product
+                // must be on it. Price comes from the order item — the
+                // client price is never trusted.
+                $order = null;
+                $orderLines = [];
+                if ($orderId) {
+                    $order = Order::with('items')->lockForUpdate()->find($orderId);
+
+                    if (! $order) {
+                        throw ValidationException::withMessages(['order_id' => 'Selected order was not found.']);
+                    }
+
+                    if ($order->status !== 'completed') {
+                        throw ValidationException::withMessages(['order_id' => 'Only completed orders can be returned against.']);
+                    }
+
+                    foreach ($order->items->groupBy('product_id') as $pid => $lines) {
+                        $soldQty = (float) $lines->sum('quantity');
+                        $orderLines[(int) $pid] = [
+                            'sold_qty' => $soldQty,
+                            'price'    => $soldQty > 0 ? round((float) $lines->sum('total') / $soldQty, 2) : 0.0,
+                        ];
+                    }
+                }
+
+                $baqayaService = app(SaleReturnBaqayaService::class);
+                $creditCreated = 0.0;
 
                 foreach ($byProduct as $productId => $quantity) {
                     $product = Product::find($productId);
@@ -189,12 +315,37 @@ class SaleReturnController extends Controller
                     }
 
                     $price = (float) $product->price;
-                    $total = $quantity * $price;
+
+                    if ($order) {
+                        if (! isset($orderLines[$productId])) {
+                            throw ValidationException::withMessages([
+                                'items' => "{$product->name} is not part of order #{$order->id}.",
+                            ]);
+                        }
+
+                        $returnedOnOrder = (float) SaleReturn::where('order_id', $order->id)
+                            ->where('product_id', $product->id)
+                            ->where('status', 'completed')
+                            ->sum('quantity');
+                        $returnable = $orderLines[$productId]['sold_qty'] - $returnedOnOrder;
+
+                        if ($quantity > $returnable + 0.0001) {
+                            throw ValidationException::withMessages([
+                                'items' => "Return quantity for {$product->name} exceeds the returnable quantity on order #{$order->id}. Sold: {$orderLines[$productId]['sold_qty']}, already returned: {$returnedOnOrder}.",
+                            ]);
+                        }
+
+                        // Actual sale price from the order, not the
+                        // product's current price.
+                        $price = $orderLines[$productId]['price'];
+                    }
+
+                    $total = round($quantity * $price, 2);
                     $totalReturnAmount += $total;
 
                     $return = SaleReturn::create([
-                        'order_id' => null,
-                        'customer_id' => null,
+                        'order_id' => $order?->id,
+                        'customer_id' => $order?->customer_id,
                         'product_id' => $product->id,
                         'quantity' => $quantity,
                         'price' => $price,
@@ -214,13 +365,32 @@ class SaleReturnController extends Controller
                             'cost_total' => round($restoredUnitCost * $quantity, 2),
                         ]);
                     }
+
+                    // Phase 2: reduce the customer's baqaya (or create
+                    // advance credit) in the same transaction.
+                    if ($order && $order->customer_id) {
+                        $credit = $baqayaService->applyReturnCredit($return->fresh());
+                        $creditCreated += $credit ? $credit->unallocatedAmount() : 0.0;
+                    }
+                }
+
+                if ($order && $order->customer_id) {
+                    $customer = $order->customer()->first();
+
+                    $baqayaInfo = [
+                        'order_id'        => $order->id,
+                        'order_remaining' => round((float) $order->fresh()->remaining_balance, 2),
+                        'advance_credit'  => $customer ? $customer->advanceCredit() : 0.0,
+                        'net_baqaya'      => $customer ? $customer->baqayaBalance() : 0.0,
+                    ];
                 }
             });
 
             return response()->json([
                 'success' => true,
                 'message' => 'Return processed successfully!',
-                'total_return' => $totalReturnAmount
+                'total_return' => $totalReturnAmount,
+                'baqaya' => $baqayaInfo,
             ]);
         } catch (ValidationException $e) {
             return response()->json([
@@ -279,7 +449,7 @@ class SaleReturnController extends Controller
 
     public function show($id)
     {
-        $return = SaleReturn::with(['product'])->findOrFail($id);
+        $return = SaleReturn::with(['product', 'order', 'customer'])->findOrFail($id);
         return view('sale-returns.show', compact('return'));
     }
 
@@ -313,6 +483,16 @@ class SaleReturnController extends Controller
                 }
 
                 $return->update(['status' => $newStatus]);
+
+                // Phase 2: the baqaya credit is active only while the
+                // return is completed (same basis as profit). Leaving
+                // completed unwinds it; entering completed applies it.
+                $baqayaService = app(SaleReturnBaqayaService::class);
+                if ($oldStatus === 'completed' && $newStatus !== 'completed') {
+                    $baqayaService->reverseReturnCredit($return);
+                } elseif ($oldStatus !== 'completed' && $newStatus === 'completed') {
+                    $baqayaService->applyReturnCredit($return->fresh());
+                }
             });
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors());
@@ -320,6 +500,32 @@ class SaleReturnController extends Controller
 
         return redirect()->back()
             ->with('success', 'Return status updated successfully!');
+    }
+
+    // ✅ DELETE RETURN — stock and baqaya effects are reversed first
+    public function destroy($id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
+                $return = SaleReturn::lockForUpdate()->findOrFail($id);
+
+                if ($return->status === 'completed') {
+                    app(SaleReturnBaqayaService::class)->reverseReturnCredit($return);
+                }
+
+                // Stock is present for every status except rejected.
+                if ($return->status !== 'rejected') {
+                    $this->removeStockBack($return->product_id, (float) $return->quantity);
+                }
+
+                $return->delete();
+            });
+        } catch (ValidationException $e) {
+            return redirect()->back()->withErrors($e->errors());
+        }
+
+        return redirect()->route('sale-returns.index')
+            ->with('success', 'Sale return deleted. Stock and baqaya restored.');
     }
 
     // ✅ Get Return Stats for Dashboard
@@ -337,7 +543,7 @@ class SaleReturnController extends Controller
     // ✅ PRINT - Loads print view with auto-print
     public function print($id)
     {
-        $return = SaleReturn::with(['product'])->findOrFail($id);
+        $return = SaleReturn::with(['product', 'order', 'customer'])->findOrFail($id);
         return view('sale-returns.print', compact('return'));
     }
 }

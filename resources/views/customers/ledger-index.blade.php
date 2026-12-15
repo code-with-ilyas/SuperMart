@@ -27,6 +27,9 @@
                     <div>
                         <div class="text-uppercase fw-bold" style="font-size: 10.5px; letter-spacing: 1px; color: {{ $totalBaqaya > 0 ? '#e11d48' : '#059669' }};">Total Baqaya</div>
                         <div class="fw-bold" style="font-size: 21px; color: {{ $totalBaqaya > 0 ? '#e11d48' : '#0B1F3A' }};">Rs {{ number_format($totalBaqaya, 2) }}</div>
+                        @if(($totalAdvance ?? 0) > 0)
+                            <div style="font-size: 11.5px; color: #059669;">Advance credit (returns): Rs {{ number_format($totalAdvance, 2) }}</div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -104,6 +107,7 @@
                     <tr style="background: #f8fafc;">
                         <th class="ps-4 py-3 text-uppercase" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Customer</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Total Sales</th>
+                        <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Returns</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Received</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Baqaya</th>
                         <th class="py-3 text-uppercase" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Last Order</th>
@@ -118,10 +122,13 @@
                                 <div style="font-size: 12px; color: #94a3b8;">{{ $row['phone'] ?: '—' }} · {{ $row['orders_count'] }} {{ $row['orders_count'] === 1 ? 'order' : 'orders' }}</div>
                             </td>
                             <td class="py-3 text-end" style="font-size: 13.5px; color: #334155;">Rs {{ number_format($row['total_sales'], 2) }}</td>
+                            <td class="py-3 text-end" style="font-size: 13.5px; color: #e11d48;">{{ ($row['total_returns'] ?? 0) > 0 ? 'Rs ' . number_format($row['total_returns'], 2) : '—' }}</td>
                             <td class="py-3 text-end" style="font-size: 13.5px; color: #059669;">Rs {{ number_format($row['total_received'], 2) }}</td>
                             <td class="py-3 text-end">
                                 @if($row['baqaya'] > 0)
                                     <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #ffe4e6; color: #be123c; font-size: 12.5px;">Rs {{ number_format($row['baqaya'], 2) }}</span>
+                                @elseif($row['baqaya'] < 0)
+                                    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #d1fae5; color: #047857; font-size: 12.5px;"><i class="fas fa-piggy-bank me-1"></i>Advance Rs {{ number_format(abs($row['baqaya']), 2) }}</span>
                                 @else
                                     <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #d1fae5; color: #047857; font-size: 12.5px;"><i class="fas fa-check me-1"></i>Cleared</span>
                                 @endif
@@ -136,7 +143,7 @@
                     @empty
                     @endforelse
                     <tr x-show="visible === 0" x-cloak>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <div style="font-size: 30px; color: #cbd5e1;"><i class="fas fa-magnifying-glass"></i></div>
                             <div class="fw-bold mt-2" style="color: #0B1F3A;">Koi customer nahi mila</div>
                             <div style="font-size: 13px; color: #94a3b8;">Search ya filter badal kar dobara dekhen.</div>

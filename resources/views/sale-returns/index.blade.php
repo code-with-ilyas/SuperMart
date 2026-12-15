@@ -126,6 +126,7 @@
                     <tr>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">S.No</th>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Product</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Order / Customer</th>
                         <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Qty</th>
                         <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Price</th>
                         <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Total</th>
@@ -143,6 +144,14 @@
                             <span class="font-semibold text-gray-900 text-sm">{{ $return->product->name ?? 'N/A' }}</span>
                             @if($return->product)
                             <br><small class="text-gray-500 text-xs">SKU: {{ $return->product->sku ?? 'N/A' }}</small>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            @if($return->order_id)
+                                <span class="font-semibold text-gray-900 text-sm">Order #{{ $return->order_id }}</span>
+                                <br><small class="text-gray-500 text-xs">{{ $return->customer->name ?? 'Walk-In' }}</small>
+                            @else
+                                <span class="text-gray-400 text-sm">Manual</span>
                             @endif
                         </td>
                         <td class="px-4 py-3 text-center text-sm text-gray-700 whitespace-nowrap">{{ $return->quantity }}</td>
@@ -178,12 +187,41 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                     </svg>
                                 </a>
+                                @if($return->status === 'completed')
+                                    <form method="POST" action="{{ route('sale-returns.update-status', $return->id) }}" class="inline" onsubmit="return confirm('Return reject kar dein? Stock aur baqaya wapas pehle jaisay ho jayenge.');">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button type="submit" title="Reject return"
+                                            class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-all duration-200 hover:scale-110">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
+                                    </form>
+                                @elseif($return->status === 'rejected')
+                                    <form method="POST" action="{{ route('sale-returns.update-status', $return->id) }}" class="inline" onsubmit="return confirm('Return dobara complete kar dein? Stock aur baqaya dobara adjust ho jayenge.');">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="status" value="completed">
+                                        <button type="submit" title="Complete return again"
+                                            class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 transition-all duration-200 hover:scale-110">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        </button>
+                                    </form>
+                                @endif
+                                <form method="POST" action="{{ route('sale-returns.destroy', $return->id) }}" class="inline" onsubmit="return confirm('Return delete kar dein? Stock aur baqaya wapas pehle jaisay ho jayenge.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Delete return"
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gray-50 hover:bg-red-100 text-gray-500 hover:text-red-600 border border-gray-200 transition-all duration-200 hover:scale-110">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="10" class="px-6 py-10 text-center text-gray-500">
                             <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>

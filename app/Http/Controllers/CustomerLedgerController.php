@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\Order;
 use App\Models\SiteSetting;
+use App\Services\SaleReturnBaqayaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,30 +26,62 @@ class CustomerLedgerController extends Controller
         $customers = Customer::query()
             ->withCount(['orders as orders_count' => $tenantOrders])
             ->withSum(['orders as total_sales' => $tenantOrders], 'total_amount')
-            ->withSum(['orders as total_received' => $tenantOrders], 'paid_amount')
-            ->withSum(['orders as baqaya' => $tenantOrders], 'remaining_balance')
+            ->withSum(['orders as remaining_sum' => $tenantOrders], 'remaining_balance')
+            ->withSum(['completedSaleReturns as total_returns' => $tenantOrders], 'total_amount')
             ->withMax(['orders as last_order_date' => $tenantOrders], 'order_date')
-            ->orderByDesc('baqaya')
             ->orderBy('name')
             ->get();
 
-        $rows = $customers->map(fn (Customer $c) => [
-            'id'             => $c->id,
-            'name'           => $c->name,
-            'phone'          => $c->phone ?? '',
-            'total_sales'    => round((float) ($c->total_sales ?? 0), 2),
-            'total_received' => round((float) ($c->total_received ?? 0), 2),
-            'baqaya'         => round((float) ($c->baqaya ?? 0), 2),
-            'orders_count'   => (int) $c->orders_count,
-            'last_order'     => $c->last_order_date
-                ? \Illuminate\Support\Carbon::parse($c->last_order_date)->format('d M Y')
-                : null,
-            'ledger_url'     => route('customers.ledger', $c),
-        ])->values();
+        // Advance sale-return credit per customer (one query):
+        // return credit rows minus what they already allocated.
+        $creditByCustomer = [];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('customer_payments', 'type')) {
+            $credits = CustomerPayment::where('tenant_id', $tenantId)
+                ->where('type', CustomerPayment::TYPE_RETURN_CREDIT)
+                ->whereIn('customer_id', $customers->pluck('id'))
+                ->get();
+
+            foreach ($credits as $credit) {
+                $creditByCustomer[$credit->customer_id] = round(
+                    ($creditByCustomer[$credit->customer_id] ?? 0) + $credit->unallocatedAmount(),
+                    2
+                );
+            }
+        }
+
+        $rows = $customers->map(function (Customer $c) use ($creditByCustomer) {
+            $grossSales = round((float) ($c->total_sales ?? 0), 2);
+            $returns    = round((float) ($c->total_returns ?? 0), 2);
+            $credit     = round((float) ($creditByCustomer[$c->id] ?? 0), 2);
+
+            // Net baqaya = unpaid balances − advance return credit.
+            // Negative means the customer has advance credit.
+            $netBaqaya = round((float) ($c->remaining_sum ?? 0) - $credit, 2);
+
+            // Cash received identity: gross − returns − net baqaya.
+            $cashReceived = round($grossSales - $returns - $netBaqaya, 2);
+
+            return [
+                'id'             => $c->id,
+                'name'           => $c->name,
+                'phone'          => $c->phone ?? '',
+                'total_sales'    => $grossSales,
+                'total_returns'  => $returns,
+                'total_received' => $cashReceived,
+                'baqaya'         => $netBaqaya,
+                'advance'        => round(max(-$netBaqaya, 0), 2),
+                'orders_count'   => (int) $c->orders_count,
+                'last_order'     => $c->last_order_date
+                    ? \Illuminate\Support\Carbon::parse($c->last_order_date)->format('d M Y')
+                    : null,
+                'ledger_url'     => route('customers.ledger', $c),
+            ];
+        })->sortByDesc('baqaya')->values();
 
         return view('customers.ledger-index', [
             'rows'             => $rows,
-            'totalBaqaya'      => round($rows->sum('baqaya'), 2),
+            'totalBaqaya'      => round($rows->where('baqaya', '>', 0)->sum('baqaya'), 2),
+            'totalAdvance'     => round($rows->sum('advance'), 2),
             'baqayaCount'      => $rows->where('baqaya', '>', 0)->count(),
             'totalCustomers'   => $rows->count(),
         ]);
@@ -61,7 +94,7 @@ class CustomerLedgerController extends Controller
     {
         $this->ensureTenantCustomer($customer);
 
-        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver']);
+        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver', 'completedSaleReturns.product']);
 
         return view('customers.ledger', [
             'customer' => $customer,
@@ -74,7 +107,7 @@ class CustomerLedgerController extends Controller
     {
         $this->ensureTenantCustomer($customer);
 
-        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver']);
+        $customer->load(['orders' => fn ($q) => $q->orderBy('order_date')->orderBy('id'), 'payments.receiver', 'completedSaleReturns.product']);
 
         return view('customers.ledger-print', [
             'customer' => $customer,
@@ -108,6 +141,11 @@ class CustomerLedgerController extends Controller
         // (or never) allocated while the ledger credited it in full.
         try {
             $payment = DB::transaction(function () use ($customer, $data, $amount) {
+                // Phase 2: consume any advance sale-return credit FIFO
+                // before new cash is allocated, so the credit adjusts
+                // against the oldest open orders first.
+                app(SaleReturnBaqayaService::class)->applyOutstandingCredit($customer);
+
                 $openOrders = Order::where('customer_id', $customer->id)
                     ->where('remaining_balance', '>', 0)
                     ->orderBy('order_date')
@@ -176,9 +214,13 @@ class CustomerLedgerController extends Controller
 
         $newBaqaya = round($customer->fresh()->baqayaBalance(), 2);
 
+        $position = $newBaqaya < 0
+            ? 'Advance credit: Rs ' . number_format(abs($newBaqaya), 2) . '.'
+            : 'Remaining baqaya: Rs ' . number_format($newBaqaya, 2) . '.';
+
         return redirect()
             ->route('customers.ledger', $customer)
-            ->with('success', 'Payment of Rs ' . number_format($amount, 2) . ' received. Remaining baqaya: Rs ' . number_format($newBaqaya, 2) . '.');
+            ->with('success', 'Payment of Rs ' . number_format($amount, 2) . ' received. ' . $position);
     }
 
     /**
@@ -192,6 +234,15 @@ class CustomerLedgerController extends Controller
 
         if ($payment->customer_id !== $customer->id || $payment->tenant_id !== $customer->tenant_id) {
             abort(404);
+        }
+
+        // Sale return credits reverse through the sale return's
+        // status, never through the payment Reverse button —
+        // reversing here would desync stock, profit and baqaya.
+        if ($payment->isReturnCredit()) {
+            return redirect()
+                ->route('customers.ledger', $customer)
+                ->withErrors(['amount' => 'Sale return credit cannot be reversed here. Reject or delete the sale return instead.']);
         }
 
         DB::transaction(function () use ($payment) {
@@ -227,10 +278,14 @@ class CustomerLedgerController extends Controller
 
     protected function summary(Customer $customer): array
     {
+        $baqaya = $customer->baqayaBalance();
+
         return [
             'total_sales'    => $customer->totalSales(),
-            'total_received' => $customer->totalPaid(),
-            'baqaya'         => $customer->baqayaBalance(),
+            'total_returns'  => $customer->totalSaleReturns(),
+            'total_received' => $customer->cashReceived(),
+            'baqaya'         => $baqaya,
+            'advance'        => round(max(-$baqaya, 0), 2),
         ];
     }
 
@@ -272,6 +327,12 @@ class CustomerLedgerController extends Controller
         }
 
         foreach ($customer->payments as $payment) {
+            // Sale return credits are shown through their sale return
+            // entries below — listing them here too would double-count.
+            if ($payment->isReturnCredit()) {
+                continue;
+            }
+
             $events[] = [
                 'sort'        => $payment->paid_at->timestamp . '-2-' . $payment->id,
                 'date'        => $payment->paid_at,
@@ -281,6 +342,26 @@ class CustomerLedgerController extends Controller
                 'debit'       => 0.0,
                 'credit'      => (float) $payment->amount,
                 'payment'     => $payment,
+            ];
+        }
+
+        // Phase 2: completed sale returns reduce the balance like a
+        // receipt. The running balance may go negative — that is the
+        // customer's advance credit.
+        foreach ($customer->completedSaleReturns as $return) {
+            $date = $return->created_at ?? $return->return_date;
+            $productName = $return->product->name ?? 'Product #' . $return->product_id;
+
+            $events[] = [
+                'sort'        => $date->timestamp . '-3-' . $return->id,
+                'date'        => $return->return_date ?? $date,
+                'type'        => 'sale_return',
+                'description' => 'Sale Return #' . $return->id
+                    . ($return->order_id ? ' — Order #' . $return->order_id : '')
+                    . ' (' . $productName . ' × ' . rtrim(rtrim(number_format((float) $return->quantity, 2), '0'), '.') . ')',
+                'debit'       => 0.0,
+                'credit'      => (float) $return->total_amount,
+                'return'      => $return,
             ];
         }
 

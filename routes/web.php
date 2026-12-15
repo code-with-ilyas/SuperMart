@@ -183,10 +183,13 @@ Route::middleware(['auth', 'tenant.active'])->group(function () {
             Route::get('/create', [SaleReturnController::class, 'create'])->name('create');
             Route::post('/', [SaleReturnController::class, 'store'])->name('store');
             Route::get('/search-products', [SaleReturnController::class, 'searchProducts'])->name('search-products');
+            Route::get('/search-orders', [SaleReturnController::class, 'searchOrders'])->name('search-orders');
+            Route::get('/order/{id}/items', [SaleReturnController::class, 'orderItems'])->name('order-items');
             Route::get('/stats', [SaleReturnController::class, 'getReturnStats'])->name('stats');
             Route::get('/{id}', [SaleReturnController::class, 'show'])->name('show');
             Route::get('/{id}/print', [SaleReturnController::class, 'print'])->name('print');
             Route::put('/{id}/status', [SaleReturnController::class, 'updateStatus'])->name('update-status');
+            Route::delete('/{id}', [SaleReturnController::class, 'destroy'])->name('destroy');
         });
 
         // Mart POS Records
