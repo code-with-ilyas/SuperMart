@@ -25,13 +25,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased overflow-hidden" style="background: #F1F5F9; color: #0B1F3A;">
+<body class="font-sans antialiased" style="background: #F1F5F9; color: #0B1F3A;">
 
-    <div class="h-dvh flex items-center justify-center p-3 lg:p-4">
-        <div class="w-full max-w-6xl max-h-[calc(100dvh-1.5rem)] lg:max-h-[calc(100dvh-2rem)] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200">
+    <div class="min-h-screen flex items-center justify-center p-4 lg:p-6">
+        <div class="w-full max-w-6xl lg:min-h-[560px] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200">
 
             {{-- Left Corporate Navy Brand Panel --}}
-            <div class="lg:col-span-5 p-6 lg:p-7 text-white flex flex-col justify-between relative overflow-hidden"
+            <div class="lg:col-span-5 p-8 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden"
                  style="background: linear-gradient(145deg, #0B1F3A 0%, #0E2A4A 100%);">
 
                 <div>
@@ -117,7 +117,7 @@
             </div>
 
             {{-- Right Form Panel --}}
-            <div class="lg:col-span-7 p-6 lg:p-8 flex flex-col justify-between bg-white overflow-y-auto" style="scrollbar-width: thin;">
+            <div class="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between bg-white">
                 <div>
                     <div class="flex items-center justify-between mb-7">
                         <a href="{{ $clientSlug ? url('/?client=' . $clientSlug) : url('/') }}"

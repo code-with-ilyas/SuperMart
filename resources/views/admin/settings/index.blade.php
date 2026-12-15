@@ -4,16 +4,16 @@
 <div class="container-fluid px-0">
 
     {{-- Pro Studio Header --}}
-    <div class="rounded-4 p-3 mb-3 text-white shadow-sm"
+    <div class="rounded-4 p-4 mb-4 text-white shadow-sm"
          style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-2 mb-2 border-bottom"
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom"
              style="border-color: rgba(255,255,255,0.14) !important;">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-pill mb-2"
                      style="background: rgba(0,166,81,0.18); border: 1px solid rgba(0,166,81,0.4); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #6ee7b7;">
                     <i class="fas fa-palette"></i> WHITE-LABEL CMS STUDIO
                 </div>
-                <h2 class="fw-bold mb-1 text-white" style="font-size: 19px;">
+                <h2 class="fw-bold mb-1 text-white" style="font-size: 24px;">
                     {{ $selectedTenant ? "Branding Studio — {$selectedTenant->name}" : 'Global Default & Platform Branding Studio' }}
                 </h2>
                 <p class="mb-0" style="font-size: 13px; color: rgba(255,255,255,0.78);">

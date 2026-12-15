@@ -36,7 +36,7 @@
     }
     .pos-btn-clear:hover { background: rgba(244,63,94,.2); color: #fff; }
     .pos-qty-btn {
-        width: 1.5rem; height: 1.5rem; border-radius: 9999px; font-size: 13px; font-weight: 800; line-height: 1;
+        width: 1.85rem; height: 1.85rem; border-radius: 9999px; font-size: 14px; font-weight: 800; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease; cursor: pointer;
     }
     .pos-qty-btn:active { transform: scale(.88); }
@@ -65,7 +65,7 @@
     .pos-search-add:hover { background: linear-gradient(135deg,#059669,#047857) !important; }
 </style>
 
-<div class="flex gap-3" style="height:100%;min-height:0;" x-data="pos()" x-init="init">
+<div class="flex gap-4" style="height: calc(100vh - 40px); min-height: 640px;" x-data="pos()" x-init="init">
 
     <!-- LEFT PANEL -->
     <div class="w-2/5 shrink-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
@@ -91,7 +91,7 @@
         </div>
 
         {{-- ✅ SEARCHABLE CUSTOMER DROPDOWN --}}
-        <div class="p-2.5 border-b border-gray-100 bg-gray-50/50">
+        <div class="p-3 border-b border-gray-100 bg-gray-50/50">
             <div class="flex items-center gap-2">
                 <div class="bg-emerald-50 rounded-full p-1.5 flex-shrink-0 border border-emerald-100">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -141,7 +141,7 @@
         </div>
 
         <!-- Barcode Search -->
-        <div class="p-2.5 border-b border-gray-100 bg-gray-50/50">
+        <div class="p-3 border-b border-gray-100 bg-gray-50/50">
             <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,11 +184,11 @@
         </div>
 
         <!-- Cart Items Area -->
-        <div class="flex-1 overflow-y-auto p-2 bg-gray-50/30" style="min-height:0;">
+        <div class="flex-1 overflow-y-auto p-3 bg-gray-50/30">
             <template x-for="(item, index) in cart" :key="item.id">
-                <div class="bg-white rounded-lg p-1.5 mb-1 shadow-sm hover:shadow-md transition border border-gray-200">
+                <div class="bg-white rounded-lg p-2.5 mb-2 shadow-sm hover:shadow-md transition border border-gray-200">
                     <div class="flex items-center gap-2">
-                        <img :src="item.image" class="w-8 h-8 rounded-lg object-cover bg-gray-100">
+                        <img :src="item.image" class="w-10 h-10 rounded-lg object-cover bg-gray-100">
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-900 text-sm truncate" x-text="item.name"></p>
                             <p class="text-xs text-gray-500" x-text="'Rs ' + item.price.toLocaleString()"></p>
@@ -219,7 +219,7 @@
         </div>
 
         <!-- Totals, inline payment & action buttons (no payment popup) -->
-        <div class="border-t border-gray-200 p-2.5 bg-white">
+        <div class="border-t border-gray-200 p-3.5 bg-white">
             <div class="flex justify-between items-center mb-1.5 px-1">
                 <span class="font-semibold text-sm" style="color: #0B1F3A;">Total Bill</span>
                 <span class="text-xl font-extrabold" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></span>
@@ -367,7 +367,7 @@
         </div>
 
         <!-- Products Grid -->
-        <div class="flex-1 overflow-y-auto p-2 bg-gradient-to-b from-gray-50/50 to-white" style="min-height:0;">
+        <div class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
             <div class="grid grid-cols-5 2xl:grid-cols-6 gap-2">
                 @foreach($products as $product)
                 <div @click="addProduct({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/'.$product->image) : '' }}', {{ $product->stock->current_stock ?? 0 }})"
