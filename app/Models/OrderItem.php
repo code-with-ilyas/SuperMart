@@ -17,13 +17,17 @@ class OrderItem extends Model
         'product_id',
         'quantity',
         'price',
-        'total'
+        'total',
+        'unit_cost',
+        'cost_total'
     ];
 
     protected $casts = [
         'quantity' => 'integer',
         'price' => 'decimal:2',
-        'total' => 'decimal:2'
+        'total' => 'decimal:2',
+        'unit_cost' => 'decimal:2',
+        'cost_total' => 'decimal:2'
     ];
 
     // Relationship with Order

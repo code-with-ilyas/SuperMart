@@ -18,6 +18,8 @@ class SaleReturn extends Model
         'quantity',
         'price',
         'total_amount',
+        'unit_cost',
+        'cost_total',
         'reason',
         'return_date',
         'status'
@@ -26,6 +28,8 @@ class SaleReturn extends Model
     protected $casts = [
         'price' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'unit_cost' => 'decimal:2',
+        'cost_total' => 'decimal:2',
         'return_date' => 'date'
     ];
 

@@ -300,8 +300,8 @@
                 </td>
                 <td class="summary-card profit">
                     <div class="label"> Net Profit / Loss</div>
-                    <div class="value {{ $saleMinusPurchase < 0 ? 'loss' : '' }}">
-                        Rs {{ number_format($saleMinusPurchase, 2) }}
+                    <div class="value {{ $netProfit < 0 ? 'loss' : '' }}">
+                        Rs {{ number_format($netProfit, 2) }}
                     </div>
                     <div class="sub">{{ number_format($profitMargin, 2) }}% margin</div>
                 </td>
@@ -376,6 +376,22 @@
                                     <td>Sale Due</td>
                                     <td class="val-warning">Rs {{ number_format($saleDue, 2) }}</td>
                                 </tr>
+                                <tr>
+                                    <td>Cost of Goods Sold (FEFO)</td>
+                                    <td class="val-danger">Rs {{ number_format($cogs ?? 0, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Gross Profit</td>
+                                    <td class="val-success">Rs {{ number_format($grossProfit ?? 0, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Expenses</td>
+                                    <td class="val-danger">Rs {{ number_format($expensesTotal ?? 0, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Disposal Loss</td>
+                                    <td class="val-danger">Rs {{ number_format($disposalLosses ?? 0, 2) }}</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -389,11 +405,11 @@
         <table class="overall-grid">
             <tr>
                 <td style="width: 50%;">
-                    <div class="overall-card {{ $saleMinusPurchase >= 0 ? 'profit' : 'loss' }}">
-                        <div class="label"> Sale — Purchase</div>
-                        <div class="value">Rs {{ number_format($saleMinusPurchase, 2) }}</div>
+                    <div class="overall-card {{ $netProfit >= 0 ? 'profit' : 'loss' }}">
+                        <div class="label"> Net Profit (Sales − COGS − Expenses − Disposal)</div>
+                        <div class="value">Rs {{ number_format($netProfit, 2) }}</div>
                         <div class="status">
-                            {{ $saleMinusPurchase >= 0 ? '✓ Profit' : '⚠ Loss' }}
+                            {{ $netProfit >= 0 ? '✓ Profit' : '⚠ Loss' }}
                         </div>
                     </div>
                 </td>

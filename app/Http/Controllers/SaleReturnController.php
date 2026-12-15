@@ -192,7 +192,7 @@ class SaleReturnController extends Controller
                     $total = $quantity * $price;
                     $totalReturnAmount += $total;
 
-                    SaleReturn::create([
+                    $return = SaleReturn::create([
                         'order_id' => null,
                         'customer_id' => null,
                         'product_id' => $product->id,
@@ -204,7 +204,16 @@ class SaleReturnController extends Controller
                         'status' => 'completed'
                     ]);
 
-                    $this->addStockBack($product->id, $quantity);
+                    // Record the cost of the stock restored to batches so
+                    // profit reports stop counting returned goods in COGS.
+                    $restoredUnitCost = $this->addStockBack($product->id, $quantity);
+
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('sale_returns', 'cost_total')) {
+                        $return->update([
+                            'unit_cost'  => round($restoredUnitCost, 2),
+                            'cost_total' => round($restoredUnitCost * $quantity, 2),
+                        ]);
+                    }
                 }
             });
 
@@ -229,8 +238,8 @@ class SaleReturnController extends Controller
         }
     }
 
-    // ✅ ADD STOCK BACK
-    private function addStockBack($productId, $quantity)
+    // ✅ ADD STOCK BACK — returns the unit cost of the batch restored into
+    private function addStockBack($productId, $quantity): float
     {
         $stock = Stock::where('product_id', $productId)->lockForUpdate()->first();
 
@@ -251,7 +260,7 @@ class SaleReturnController extends Controller
         }
 
         // Returned units must be sellable again: restore batch quantity too.
-        app(StockBatchService::class)->restoreToBatch((int) $productId, (float) $quantity);
+        return app(StockBatchService::class)->restoreToBatchDetailed((int) $productId, (float) $quantity);
     }
 
     private function removeStockBack($productId, $quantity): void
@@ -295,7 +304,12 @@ class SaleReturnController extends Controller
                 if ($newStatus === 'rejected' && $oldStatus !== 'rejected') {
                     $this->removeStockBack($return->product_id, (float) $return->quantity);
                 } elseif ($oldStatus === 'rejected' && $newStatus !== 'rejected') {
-                    $this->addStockBack($return->product_id, (float) $return->quantity);
+                    $restoredUnitCost = $this->addStockBack($return->product_id, (float) $return->quantity);
+
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('sale_returns', 'cost_total')) {
+                        $return->unit_cost = round($restoredUnitCost, 2);
+                        $return->cost_total = round($restoredUnitCost * (float) $return->quantity, 2);
+                    }
                 }
 
                 $return->update(['status' => $newStatus]);

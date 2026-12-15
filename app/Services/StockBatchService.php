@@ -9,10 +9,26 @@ class StockBatchService
 {
     /**
      * FEFO deduction — closest expiry first, skips expired batches.
+     * Returns the consumed map [batch_id => quantity].
      */
     public function deductFefo(int $productId, float $quantity): array
     {
+        return $this->deductFefoDetailed($productId, $quantity)['consumed'];
+    }
+
+    /**
+     * Same FEFO deduction as deductFefo(), but also reports the cost of
+     * the batches consumed so a sale line can store its true COGS
+     * snapshot. Deduction behaviour is identical — this only records
+     * what was taken and at what cost.
+     *
+     * @return array{consumed: array<int, float>, cost_total: float, unit_cost: float, batches: array<int, array{quantity: float, unit_cost: float, cost_total: float}>}
+     */
+    public function deductFefoDetailed(int $productId, float $quantity): array
+    {
         $consumed = [];
+        $batchesDetail = [];
+        $costTotal = 0.0;
 
         $batches = StockBatch::where('product_id', $productId)
             ->where('status', 'active')
@@ -42,13 +58,27 @@ class StockBatchService
             $batch->save();
 
             $consumed[$batch->id] = ($consumed[$batch->id] ?? 0) + $take;
+
+            $batchUnitCost = (float) $batch->cost_per_unit;
+            $batchCost = round($take * $batchUnitCost, 2);
+            $costTotal = round($costTotal + $batchCost, 2);
+            $batchesDetail[$batch->id] = [
+                'quantity'   => ($batchesDetail[$batch->id]['quantity'] ?? 0) + $take,
+                'unit_cost'  => $batchUnitCost,
+                'cost_total' => round(($batchesDetail[$batch->id]['cost_total'] ?? 0) + $batchCost, 2),
+            ];
         }
 
         if ($remaining > 0) {
             throw new \Exception("Not enough non-expired batch stock. Short by {$remaining} units.");
         }
 
-        return $consumed;
+        return [
+            'consumed'   => $consumed,
+            'cost_total' => $costTotal,
+            'unit_cost'  => $quantity > 0 ? round($costTotal / $quantity, 2) : 0.0,
+            'batches'    => $batchesDetail,
+        ];
     }
 
     /**
@@ -60,8 +90,18 @@ class StockBatchService
      */
     public function restoreToBatch(int $productId, float $quantity): void
     {
+        $this->restoreToBatchDetailed($productId, $quantity);
+    }
+
+    /**
+     * Same restore as restoreToBatch(), but returns the unit cost of
+     * the batch the stock went back into, so a sale return can record
+     * the cost that should stop counting in COGS.
+     */
+    public function restoreToBatchDetailed(int $productId, float $quantity): float
+    {
         if ($quantity <= 0) {
-            return;
+            return 0.0;
         }
 
         $batch = StockBatch::where('product_id', $productId)
@@ -76,7 +116,7 @@ class StockBatchService
             $batch->remaining_quantity += $quantity;
             $batch->status = 'active';
             $batch->save();
-            return;
+            return (float) $batch->cost_per_unit;
         }
 
         $product = \App\Models\Product::withoutGlobalScope('tenant')->find($productId);
@@ -94,6 +134,8 @@ class StockBatchService
         ]);
         $batch->tenant_id = $product?->tenant_id;
         $batch->save();
+
+        return (float) $batch->cost_per_unit;
     }
 
     /**

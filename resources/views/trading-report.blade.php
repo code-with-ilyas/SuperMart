@@ -108,16 +108,16 @@
             <div class="flex justify-between items-start">
                 <div>
                     <span class="text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Net Profit / Loss</span>
-                    <h3 class="text-2xl font-bold {{ $saleMinusPurchase >= 0 ? 'text-emerald-700' : 'text-orange-700' }} mt-1">
-                        Rs {{ number_format($saleMinusPurchase, 2) }}
+                    <h3 class="text-2xl font-bold {{ $netProfit >= 0 ? 'text-emerald-700' : 'text-orange-700' }} mt-1">
+                        Rs {{ number_format($netProfit, 2) }}
                     </h3>
-                    <small class="{{ $saleMinusPurchase >= 0 ? 'text-emerald-600' : 'text-red-600' }} font-semibold">
-                        <i class="fas {{ $saleMinusPurchase >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }} mr-1"></i>
+                    <small class="{{ $netProfit >= 0 ? 'text-emerald-600' : 'text-red-600' }} font-semibold">
+                        <i class="fas {{ $netProfit >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }} mr-1"></i>
                         {{ number_format($profitMargin, 2) }}% margin
                     </small>
                 </div>
-                <div class="{{ $saleMinusPurchase >= 0 ? 'bg-emerald-100 border-emerald-200' : 'bg-orange-100 border-orange-200' }} p-3 rounded-xl border group-hover:opacity-80 transition">
-                    <i class="fas {{ $saleMinusPurchase >= 0 ? 'fa-chart-line text-emerald-700' : 'fa-exclamation-triangle text-orange-700' }} text-lg"></i>
+                <div class="{{ $netProfit >= 0 ? 'bg-emerald-100 border-emerald-200' : 'bg-orange-100 border-orange-200' }} p-3 rounded-xl border group-hover:opacity-80 transition">
+                    <i class="fas {{ $netProfit >= 0 ? 'fa-chart-line text-emerald-700' : 'fa-exclamation-triangle text-orange-700' }} text-lg"></i>
                 </div>
             </div>
         </div>
@@ -134,6 +134,46 @@
                     <i class="fas fa-clock text-orange-700 text-lg"></i>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- PROFIT BREAKDOWN (asal profit — COGS-based) -->
+    <!-- ============================================================ -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-50 to-white px-4 py-3 border-b border-emerald-100">
+            <h5 class="text-emerald-700 font-bold text-sm mb-0">
+                <i class="fas fa-calculator mr-2"></i>Profit Breakdown — asal profit (maal ki cost ke saath)
+            </h5>
+        </div>
+        <div class="p-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+                <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                    <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Net Sales</p>
+                    <p class="font-bold text-gray-900 mt-1">Rs {{ number_format($totalSale - $saleReturn, 2) }}</p>
+                </div>
+                <div class="bg-red-50 rounded-xl p-3 border border-red-100">
+                    <p class="text-[10px] text-red-600 font-bold uppercase tracking-wider">COGS (FEFO cost)</p>
+                    <p class="font-bold text-red-700 mt-1">Rs {{ number_format($cogs ?? 0, 2) }}</p>
+                </div>
+                <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                    <p class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Gross Profit</p>
+                    <p class="font-bold text-emerald-800 mt-1">Rs {{ number_format($grossProfit ?? 0, 2) }}</p>
+                </div>
+                <div class="bg-red-50 rounded-xl p-3 border border-red-100">
+                    <p class="text-[10px] text-red-600 font-bold uppercase tracking-wider">Expenses</p>
+                    <p class="font-bold text-red-700 mt-1">Rs {{ number_format($expensesTotal ?? 0, 2) }}</p>
+                </div>
+                <div class="bg-red-50 rounded-xl p-3 border border-red-100">
+                    <p class="text-[10px] text-red-600 font-bold uppercase tracking-wider">Disposal Loss</p>
+                    <p class="font-bold text-red-700 mt-1">Rs {{ number_format($disposalLosses ?? 0, 2) }}</p>
+                </div>
+                <div class="bg-emerald-100 rounded-xl p-3 border border-emerald-200">
+                    <p class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">Net Profit</p>
+                    <p class="font-bold {{ $netProfit >= 0 ? 'text-emerald-800' : 'text-orange-700' }} mt-1">Rs {{ number_format($netProfit, 2) }}</p>
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-3 mb-0">Net Profit = Net Sales − Cost of Goods Sold (batches ki asal FEFO cost) − Expenses − Disposal Loss. Purchases sirf trading maloomat hain, profit se minus nahi hoti.</p>
         </div>
     </div>
 

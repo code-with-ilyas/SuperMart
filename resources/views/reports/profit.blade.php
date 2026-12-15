@@ -218,6 +218,54 @@
         </div>
     </div>
 
+    <!-- Profit Breakdown (asal profit — COGS-based) -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
+        <div class="px-5 pt-5 pb-3 border-b border-gray-100 flex items-center gap-2">
+            <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-sm font-bold text-gray-900">🧮 Profit Breakdown — asal profit (maal ki cost ke saath)</h3>
+        </div>
+        <div class="p-5">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-600">Total Sales</span>
+                    <span class="font-semibold text-gray-900">Rs {{ number_format($totalSales, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-600">Less: Sale Returns</span>
+                    <span class="font-semibold text-orange-700">Rs {{ number_format($saleReturnsTotal ?? 0, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-800 font-semibold">Net Sales</span>
+                    <span class="font-bold text-gray-900">Rs {{ number_format($netSales ?? $totalSales, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-600">Less: Cost of Goods Sold (FEFO maal ki cost)</span>
+                    <span class="font-semibold text-red-700">Rs {{ number_format($cogs ?? 0, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-emerald-700 font-semibold">Gross Profit</span>
+                    <span class="font-bold text-emerald-800">Rs {{ number_format($grossProfit ?? 0, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-600">Less: Expenses</span>
+                    <span class="font-semibold text-red-700">Rs {{ number_format($totalExpenses, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+                    <span class="text-gray-600">Less: Disposal Loss (expired/kharab maal)</span>
+                    <span class="font-semibold text-red-700">Rs {{ number_format($disposalLosses ?? 0, 2) }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 bg-emerald-50 rounded-xl px-3 border border-emerald-100">
+                    <span class="text-emerald-800 font-bold">Net Profit</span>
+                    <span class="text-lg font-bold {{ $netProfit >= 0 ? 'text-emerald-700' : 'text-orange-600' }}">Rs {{ number_format($netProfit, 2) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         <!-- Chart -->
@@ -345,6 +393,14 @@
                         data: monthlyData.map(d => d.sales),
                         backgroundColor: 'rgba(16, 185, 129, 0.75)',
                         borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 0,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'COGS (maal ki cost)',
+                        data: monthlyData.map(d => d.cogs ?? 0),
+                        backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
                         borderWidth: 0,
                         borderRadius: 6
                     },

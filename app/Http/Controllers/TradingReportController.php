@@ -65,10 +65,24 @@ class TradingReportController extends Controller
 
         $netSale = (float) $totalSale - (float) $saleReturn;
         $netPurchase = (float) $totalPurchase - (float) $purchaseReturn;
-        $saleMinusPurchase  = $netSale - $netPurchase;
+
+        // Asal profit (Phase 1): COGS-based, not sale − purchase.
+        // Purchases stay in the report as trading/cash-flow information,
+        // but profit now comes from the shared ProfitCalculator:
+        // net sales − FEFO cost − expenses − disposal losses.
+        $profitBreakdown = app(\App\Services\ProfitCalculator::class)->forPeriod(
+            auth()->user()?->tenant_id,
+            $fromDate,
+            $toDate
+        );
+        $cogs            = $profitBreakdown['cogs'];
+        $grossProfit     = $profitBreakdown['gross_profit'];
+        $expensesTotal   = $profitBreakdown['expenses'];
+        $disposalLosses  = $profitBreakdown['disposal_losses'];
+        $netProfit       = $profitBreakdown['net_profit'];
         // Net due position: receivable minus payable (never add the two).
         $overallDue         = (float) $saleDue - (float) $purchaseDue;
-        $profitMargin       = $netSale > 0 ? ($saleMinusPurchase / $netSale) * 100 : 0;
+        $profitMargin       = $profitBreakdown['profit_margin'];
         $totalPurchaseCount = $this->scopedTable('supplier_purchases')->where('status', '!=', 'cancelled')->whereBetween('purchase_date', $range)->count();
         $totalSaleCount     = $this->scopedTable('orders')->where('status', 'completed')->whereBetween('created_at', $range)->count();
 
@@ -83,7 +97,11 @@ class TradingReportController extends Controller
             'saleIncludingTax',
             'saleReturn',
             'saleDue',
-            'saleMinusPurchase',
+            'cogs',
+            'grossProfit',
+            'expensesTotal',
+            'disposalLosses',
+            'netProfit',
             'overallDue',
             'profitMargin',
             'totalPurchaseCount',
@@ -126,12 +144,19 @@ class TradingReportController extends Controller
             $monthlySales     = $this->scopedTable('orders')->where('status', 'completed')->whereBetween('created_at', $monthRange)->sum('total_amount') ?? 0;
             $monthlyPurchases = $this->scopedTable('supplier_purchases')->where('status', '!=', 'cancelled')->whereBetween('purchase_date', $monthRange)->sum('grand_total') ?? 0;
 
+            // Trend profit is COGS-based too (same calculator as summary).
+            $monthProfit = app(\App\Services\ProfitCalculator::class)->forPeriod(
+                auth()->user()?->tenant_id,
+                $month->copy()->startOfMonth(),
+                $month->copy()->endOfMonth()
+            );
+
             $monthlyTrend[] = [
                 'month'      => $month->format('M'),
                 'month_full' => $month->format('M Y'),
                 'sales'      => $monthlySales,
                 'purchases'  => $monthlyPurchases,
-                'profit'     => $monthlySales - $monthlyPurchases,
+                'profit'     => $monthProfit['net_profit'],
             ];
         }
 

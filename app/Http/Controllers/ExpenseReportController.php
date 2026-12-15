@@ -72,13 +72,26 @@ class ExpenseReportController extends Controller
             };
         };
 
-        // ============ SUMMARY NUMBERS ============
-        $totalSales    = $applyRange(Order::query(), 'created_at')->sum('total_amount');
-        $totalExpenses = $applyRange(Expense::query(), 'expense_date')->sum('amount');
-        $totalOrders   = $applyRange(Order::query(), 'created_at')->count();
+        // ============ SUMMARY NUMBERS (asal profit — COGS-based) ============
+        [$fromBound, $toBound] = match ($range) {
+            'lifetime' => [null, null],
+            'year'     => [\Carbon\Carbon::create($year, 1, 1)->startOfYear(), \Carbon\Carbon::create($year, 1, 1)->endOfYear()],
+            default    => [\Carbon\Carbon::create($year, $month, 1)->startOfMonth(), \Carbon\Carbon::create($year, $month, 1)->endOfMonth()],
+        };
 
-        $netProfit = $totalSales - $totalExpenses;
-        $profitMargin = $totalSales > 0 ? ($netProfit / $totalSales) * 100 : 0;
+        $calculator = app(\App\Services\ProfitCalculator::class);
+        $breakdown  = $calculator->forPeriod(auth()->user()?->tenant_id, $fromBound, $toBound);
+
+        $totalSales       = $breakdown['gross_sales'];
+        $saleReturnsTotal = $breakdown['sale_returns'];
+        $netSales         = $breakdown['net_sales'];
+        $cogs             = $breakdown['cogs'];
+        $grossProfit      = $breakdown['gross_profit'];
+        $totalExpenses    = $breakdown['expenses'];
+        $disposalLosses   = $breakdown['disposal_losses'];
+        $netProfit        = $breakdown['net_profit'];
+        $profitMargin     = $breakdown['profit_margin'];
+        $totalOrders      = $breakdown['orders_count'];
         $averageOrderValue = $totalOrders > 0 ? $totalSales / $totalOrders : 0;
 
         // ============ MONTHLY CHART DATA ============
@@ -86,24 +99,25 @@ class ExpenseReportController extends Controller
         $monthlyData = [];
         for ($i = 11; $i >= 0; $i--) {
             $m = now()->subMonths($i);
-            $sales = Order::whereMonth('created_at', $m->month)
-                ->whereYear('created_at', $m->year)
-                ->sum('total_amount');
-            $expenses = Expense::whereMonth('expense_date', $m->month)
-                ->whereYear('expense_date', $m->year)
-                ->sum('amount');
+            $monthBreakdown = $calculator->forPeriod(
+                auth()->user()?->tenant_id,
+                $m->copy()->startOfMonth(),
+                $m->copy()->endOfMonth()
+            );
 
             $monthlyData[] = [
                 'month'       => $m->format('M Y'),
                 'month_short' => $m->format('M'),
-                'sales'       => $sales,
-                'expenses'    => $expenses,
-                'profit'      => $sales - $expenses,
+                'sales'       => $monthBreakdown['net_sales'],
+                'cogs'        => $monthBreakdown['cogs'],
+                'expenses'    => $monthBreakdown['expenses'],
+                'profit'      => $monthBreakdown['net_profit'],
             ];
         }
 
         // ============ ORDERS TABLE (filtered + paginated) ============
-        $ordersQuery = Order::with(['customer', 'items']);
+        // Profit context: completed sales only, matching the summary.
+        $ordersQuery = Order::with(['customer', 'items'])->where('status', 'completed');
         $applyRange($ordersQuery, 'created_at');
 
         if (!empty($search)) {
@@ -131,7 +145,8 @@ class ExpenseReportController extends Controller
 
         // ============ TOP CUSTOMERS ============
         $topCustomersQuery = Customer::select('customers.*', DB::raw('SUM(orders.total_amount) as total_spent'))
-            ->join('orders', 'customers.id', '=', 'orders.customer_id');
+            ->join('orders', 'customers.id', '=', 'orders.customer_id')
+            ->where('orders.status', 'completed');
 
         $applyRange($topCustomersQuery, 'orders.created_at');
 
@@ -167,7 +182,12 @@ class ExpenseReportController extends Controller
 
         return view('reports.profit', compact(
             'totalSales',
+            'saleReturnsTotal',
+            'netSales',
+            'cogs',
+            'grossProfit',
             'totalExpenses',
+            'disposalLosses',
             'netProfit',
             'profitMargin',
             'totalOrders',
@@ -202,7 +222,7 @@ class ExpenseReportController extends Controller
             };
         };
 
-        $ordersQuery = Order::with(['customer', 'items']);
+        $ordersQuery = Order::with(['customer', 'items'])->where('status', 'completed');
         $applyRange($ordersQuery, 'created_at');
 
         if (!empty($search)) {
