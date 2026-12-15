@@ -55,7 +55,7 @@
     @endif
 
     {{-- Stats --}}
-    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-5">
+    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-3">
         <div class="bg-white rounded-xl border border-slate-200 p-3">
             <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Products</p>
             <p class="text-lg font-bold text-slate-900 mt-0.5">{{ number_format($stockReport->total_products) }}</p>
@@ -72,13 +72,13 @@
             <p class="text-[10px] text-rose-700 font-bold uppercase tracking-wider">Stock Out</p>
             <p class="text-lg font-bold text-rose-600 mt-0.5">{{ number_format($stockReport->total_stock_out, 2) }}</p>
         </div>
-        <div class="bg-gradient-to-br from-white to-indigo-50/40 rounded-xl border border-indigo-100 p-3">
-            <p class="text-[10px] text-indigo-700 font-bold uppercase tracking-wider">Closing</p>
-            <p class="text-lg font-bold text-indigo-600 mt-0.5">{{ number_format($stockReport->total_closing, 2) }}</p>
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl border border-emerald-100 p-3">
+            <p class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Closing</p>
+            <p class="text-lg font-bold text-emerald-600 mt-0.5">{{ number_format($stockReport->total_closing, 2) }}</p>
         </div>
-        <div class="bg-gradient-to-br from-white to-violet-50/40 rounded-xl border border-violet-200 p-3">
-            <p class="text-[10px] text-violet-700 font-bold uppercase tracking-wider">Current Stock</p>
-            <p class="text-lg font-bold text-violet-600 mt-0.5">{{ number_format($stockReport->total_current_stock, 2) }}</p>
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl border border-emerald-200 p-3">
+            <p class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Current Stock</p>
+            <p class="text-lg font-bold text-emerald-600 mt-0.5">{{ number_format($stockReport->total_current_stock, 2) }}</p>
         </div>
         <div class="bg-gradient-to-br from-white to-amber-50/40 rounded-xl border border-amber-200 p-3">
             <p class="text-[10px] text-amber-700 font-bold uppercase tracking-wider">Difference</p>
@@ -105,8 +105,8 @@
                     <th class="w-[6%] px-1 py-2 text-right font-semibold text-slate-600 uppercase tracking-wider">Opening</th>
                     <th class="w-[6%] px-1 py-2 text-right font-semibold text-emerald-700 uppercase tracking-wider">In</th>
                     <th class="w-[6%] px-1 py-2 text-right font-semibold text-rose-700 uppercase tracking-wider">Out</th>
-                    <th class="w-[6%] px-1 py-2 text-right font-semibold text-indigo-700 uppercase tracking-wider">Closing</th>
-                    <th class="w-[7%] px-1 py-2 text-right font-semibold text-violet-700 uppercase tracking-wider">Current</th>
+                    <th class="w-[6%] px-1 py-2 text-right font-semibold text-emerald-700 uppercase tracking-wider">Closing</th>
+                    <th class="w-[7%] px-1 py-2 text-right font-semibold text-emerald-700 uppercase tracking-wider">Current</th>
                     <th class="w-[5%] px-1 py-2 text-right font-semibold text-amber-700 uppercase tracking-wider">Diff</th>
                     <th class="w-[6%] px-1 py-2 text-right font-semibold text-slate-600 uppercase tracking-wider">Cost</th>
                     <th class="w-[6%] px-1 py-2 text-right font-semibold text-slate-600 uppercase tracking-wider">Sale</th>
@@ -116,7 +116,7 @@
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
                 @forelse($stockReport->items as $i => $item)
-                <tr class="hover:bg-indigo-50/40 transition">
+                <tr class="hover:bg-emerald-50/40 transition">
                     <td class="px-1 py-1.5 text-slate-500">{{ $i + 1 }}</td>
                     <td class="px-1 py-1.5">
                         <p class="font-semibold text-slate-900 truncate">{{ $item->product_name }}</p>
@@ -126,15 +126,15 @@
                     <td class="px-1 py-1.5 text-right text-slate-700 font-semibold">{{ number_format($item->opening_stock, 2) }}</td>
                     <td class="px-1 py-1.5 text-right text-emerald-600 font-semibold">{{ number_format($item->stock_in, 2) }}</td>
                     <td class="px-1 py-1.5 text-right text-rose-600 font-semibold">{{ number_format($item->stock_out, 2) }}</td>
-                    <td class="px-1 py-1.5 text-right text-indigo-600 font-bold">{{ number_format($item->closing_stock, 2) }}</td>
-                    <td class="px-1 py-1.5 text-right text-violet-600 font-bold">{{ number_format($item->current_stock, 2) }}</td>
+                    <td class="px-1 py-1.5 text-right text-emerald-600 font-bold">{{ number_format($item->closing_stock, 2) }}</td>
+                    <td class="px-1 py-1.5 text-right text-emerald-600 font-bold">{{ number_format($item->current_stock, 2) }}</td>
                     <td class="px-1 py-1.5 text-right font-semibold {{ $item->stock_difference == 0 ? 'text-slate-400' : 'text-amber-600' }}">
                         {{ $item->stock_difference > 0 ? '+' : '' }}{{ number_format($item->stock_difference, 2) }}
                     </td>
                     <td class="px-1 py-1.5 text-right text-slate-600">{{ number_format($item->cost_price, 2) }}</td>
                     <td class="px-1 py-1.5 text-right text-slate-600">{{ number_format($item->sale_price, 2) }}</td>
                     <td class="px-1 py-1.5 text-right text-emerald-700 font-semibold">{{ number_format($item->purchase_value, 2) }}</td>
-                    <td class="px-1 py-1.5 text-right text-blue-700 font-semibold">{{ number_format($item->sale_value, 2) }}</td>
+                    <td class="px-1 py-1.5 text-right text-emerald-700 font-semibold">{{ number_format($item->sale_value, 2) }}</td>
                 </tr>
                 @empty
                 <tr>
@@ -150,12 +150,12 @@
                     <td class="px-1 py-2.5 text-right font-bold text-slate-700">{{ number_format($stockReport->total_opening, 2) }}</td>
                     <td class="px-1 py-2.5 text-right font-bold text-emerald-700">{{ number_format($stockReport->total_stock_in, 2) }}</td>
                     <td class="px-1 py-2.5 text-right font-bold text-rose-700">{{ number_format($stockReport->total_stock_out, 2) }}</td>
-                    <td class="px-1 py-2.5 text-right font-bold text-indigo-700">{{ number_format($stockReport->total_closing, 2) }}</td>
-                    <td class="px-1 py-2.5 text-right font-bold text-violet-700">{{ number_format($stockReport->total_current_stock, 2) }}</td>
+                    <td class="px-1 py-2.5 text-right font-bold text-emerald-700">{{ number_format($stockReport->total_closing, 2) }}</td>
+                    <td class="px-1 py-2.5 text-right font-bold text-emerald-700">{{ number_format($stockReport->total_current_stock, 2) }}</td>
                     <td class="px-1 py-2.5 text-right font-bold text-amber-700">{{ number_format($stockReport->total_difference, 2) }}</td>
                     <td colspan="2"></td>
                     <td class="px-1 py-2.5 text-right font-bold text-emerald-700">{{ number_format($stockReport->total_purchase_value, 2) }}</td>
-                    <td class="px-1 py-2.5 text-right font-bold text-blue-700">{{ number_format($stockReport->total_sale_value, 2) }}</td>
+                    <td class="px-1 py-2.5 text-right font-bold text-emerald-700">{{ number_format($stockReport->total_sale_value, 2) }}</td>
                 </tr>
             </tfoot>
         </table>

@@ -6,8 +6,8 @@
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
@@ -36,8 +36,8 @@
     <!-- Category-wise Expense Table -->
     <div class="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-200">
         <div class="flex items-center gap-3 px-6 pt-5 pb-4 border-b border-gray-100">
-            <div class="bg-blue-50 rounded-xl p-2 border border-blue-100">
-                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                 </svg>
             </div>
@@ -57,7 +57,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($categoryReport as $row)
-                        <tr class="hover:bg-blue-50/40 transition duration-200">
+                        <tr class="hover:bg-emerald-50/40 transition duration-200">
                             <td class="px-6 py-3 text-sm text-gray-900 font-medium">{{ $row->category->name ?? 'N/A' }}</td>
                             <td class="px-6 py-3 text-sm text-right font-semibold text-rose-600">PKR {{ number_format($row->total, 2) }}</td>
                         </tr>
@@ -79,8 +79,8 @@
     <!-- Payment Method-wise Expense Table -->
     <div class="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-200">
         <div class="flex items-center gap-3 px-6 pt-5 pb-4 border-b border-gray-100">
-            <div class="bg-purple-50 rounded-xl p-2 border border-purple-100">
-                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
             </div>
@@ -100,7 +100,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($paymentReport as $row)
-                        <tr class="hover:bg-blue-50/40 transition duration-200">
+                        <tr class="hover:bg-emerald-50/40 transition duration-200">
                             <td class="px-6 py-3 text-sm text-gray-900 font-medium">{{ $row->payment_method ?? 'Unknown' }}</td>
                             <td class="px-6 py-3 text-sm text-right font-semibold text-rose-600">PKR {{ number_format($row->total, 2) }}</td>
                         </tr>

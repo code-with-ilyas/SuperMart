@@ -12,7 +12,7 @@
         body {
             font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
             background: #F1F5F9;
-            color: #0A2540;
+            color: #0B1F3A;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -26,10 +26,10 @@
             max-width: 520px;
             width: 100%;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(10, 37, 64, 0.10);
+            box-shadow: 0 20px 50px rgba(11, 31, 58, 0.10);
         }
         .card-header {
-            background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);
+            background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);
             color: #ffffff;
             padding: 28px 32px;
             text-align: center;
@@ -59,15 +59,15 @@
             margin-bottom: 20px;
         }
         .contact { font-size: 13px; color: #475569; line-height: 1.7; margin-bottom: 24px; }
-        .contact strong { color: #0A2540; }
+        .contact strong { color: #0B1F3A; }
         .actions { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center;
             padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
             text-decoration: none; border: none; cursor: pointer;
         }
-        .btn-primary { background: #0A2540; color: #ffffff; }
-        .btn-outline { background: #ffffff; color: #0A2540; border: 1px solid #cbd5e1; }
+        .btn-primary { background: #0B1F3A; color: #ffffff; }
+        .btn-outline { background: #ffffff; color: #0B1F3A; border: 1px solid #cbd5e1; }
     </style>
 </head>
 <body>

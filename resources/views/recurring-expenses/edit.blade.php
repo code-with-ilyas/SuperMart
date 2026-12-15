@@ -18,7 +18,7 @@
                 </div>
             </div>
             <button type="submit" form="recurring-edit-form"
-                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -37,7 +37,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Category <span class="text-red-500">*</span></label>
                     <select name="expense_category_id" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <option value="">-- Select Category --</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ $recurring->expense_category_id==$cat->id?'selected':'' }}>
@@ -52,7 +52,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Amount (PKR) <span class="text-red-500">*</span></label>
                     <input type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount', $recurring->amount) }}" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                     @error('amount')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -60,7 +60,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Frequency <span class="text-red-500">*</span></label>
                     <select name="frequency" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                         <option value="daily" {{ $recurring->frequency=='daily'?'selected':'' }}>Daily</option>
                         <option value="weekly" {{ $recurring->frequency=='weekly'?'selected':'' }}>Weekly</option>
                         <option value="monthly" {{ $recurring->frequency=='monthly'?'selected':'' }}>Monthly</option>
@@ -73,7 +73,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Start Date <span class="text-red-500">*</span></label>
                     <input type="date" name="start_date" value="{{ old('start_date', optional($recurring->start_date)->format('Y-m-d')) }}" required
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                     @error('start_date')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -81,7 +81,7 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">End Date</label>
                     <input type="date" name="end_date" value="{{ old('end_date', optional($recurring->end_date)->format('Y-m-d')) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm">
                     @error('end_date')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -89,14 +89,14 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Vendor Name</label>
                     <input type="text" name="vendor_name" value="{{ old('vendor_name', $recurring->vendor_name) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
                 </div>
 
                 <!-- Payment Method -->
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Payment Method</label>
                     <input type="text" name="payment_method" value="{{ old('payment_method', $recurring->payment_method) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Cash, Bank, Card">
                 </div>
 
@@ -104,14 +104,14 @@
                 <div>
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Reference No</label>
                     <input type="text" name="reference_no" value="{{ old('reference_no', $recurring->reference_no) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm">
                 </div>
 
                 <!-- Description (full width) -->
                 <div class="md:col-span-2">
                     <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">Description</label>
                     <textarea name="description" rows="3"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400 transition-all duration-200 text-sm"
                         placeholder="Optional notes...">{{ old('description', $recurring->description) }}</textarea>
                 </div>
 

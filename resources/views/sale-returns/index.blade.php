@@ -137,7 +137,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($returns as $index => $return)
-                    <tr class="hover:bg-blue-50/40 transition duration-200">
+                    <tr class="hover:bg-emerald-50/40 transition duration-200">
                         <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ $returns->firstItem() + $index }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">
                             <span class="font-semibold text-gray-900 text-sm">{{ $return->product->name ?? 'N/A' }}</span>
@@ -154,7 +154,7 @@
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             <span class="px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap
                                 {{ $return->status == 'pending' ? 'bg-yellow-50 text-yellow-700 border border-yellow-200' : 
-                                   ($return->status == 'approved' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 
+                                   ($return->status == 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
                                    ($return->status == 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
                                    'bg-red-50 text-red-700 border border-red-200')) }}">
                                 {{ $return->status_label }}
@@ -164,7 +164,7 @@
                         <td class="px-4 py-3">
                             <div class="flex justify-center items-center gap-1.5 whitespace-nowrap">
                                 <a href="{{ route('sale-returns.show', $return->id) }}"
-                                    class="group inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 border border-blue-200 hover:border-blue-300 transition-all duration-200 hover:scale-110"
+                                    class="group inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 hover:text-emerald-700 border border-emerald-200 hover:border-emerald-300 transition-all duration-200 hover:scale-110"
                                     title="View">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>

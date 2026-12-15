@@ -52,7 +52,7 @@
             --accent-dark: #059669;
             --accent-soft: #ecfdf5;
             --accent-blue: #2563eb;
-            --accent-blue-soft: #eff6ff;
+            --accent-emerald-soft: #eff6ff;
             --navy: #0b1f3a;
             --navy-2: #0e2a4a;
             --border-color: #e3ebf2;
@@ -68,7 +68,8 @@
             margin: 0;
             font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: var(--bg-app);
-            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
             color: var(--text-primary);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -76,14 +77,15 @@
 
         .app-layout {
             display: flex;
-            min-height: 100vh;
+            height: 100dvh;
+            min-height: 0;
         }
 
         /* ============================================================ */
         /* SIDEBAR — DEEP NAVY + EMERALD (#0B1F3A -> #0E2A4A)           */
         /* ============================================================ */
         .sidebar {
-            width: 268px;
+            width: 248px;
             background:
                 radial-gradient(120% 60% at 0% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 55%),
                 linear-gradient(180deg, #0B1F3A 0%, #0c2442 55%, #0E2A4A 100%);
@@ -101,10 +103,10 @@
         }
 
         .sidebar-header {
-            padding: 18px 18px 16px 18px;
+            padding: 8px 14px 7px 14px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.10);
             background: rgba(0, 0, 0, 0.14);
         }
@@ -121,12 +123,14 @@
 
         .sidebar-nav {
             flex: 1;
-            padding: 14px 12px 12px 12px;
+            min-height: 0;
+            padding: 8px 10px 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 0;
             overflow-y: auto;
             overflow-x: hidden;
+            scrollbar-width: thin;
         }
 
         .sidebar-nav::-webkit-scrollbar { width: 4px; }
@@ -136,12 +140,12 @@
 
         .nav-section-label {
             color: #7dd3b8;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             letter-spacing: 1.6px;
             text-transform: uppercase;
-            padding: 16px 12px 6px 12px;
-            margin-top: 2px;
+            padding: 6px 10px 1px 10px;
+            margin-top: 1px;
             position: relative;
         }
 
@@ -161,12 +165,13 @@
         .sidebar-nav a {
             display: flex;
             align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
+            gap: 9px;
+            padding: 4.5px 10px;
             color: rgba(255, 255, 255, 0.78);
             text-decoration: none;
-            border-radius: 10px;
-            font-size: 13.5px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            line-height: 1.25;
             font-weight: 500;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
@@ -221,13 +226,13 @@
             justify-content: space-between;
             align-items: center;
             width: 100%;
-            padding: 10px 12px;
+            padding: 4.5px 10px;
             background: transparent;
             border: 1px solid transparent;
             color: rgba(255, 255, 255, 0.78);
             font-weight: 500;
-            font-size: 13.5px;
-            border-radius: 10px;
+            font-size: 12.5px;
+            border-radius: 9px;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             cursor: pointer;
             font-family: inherit;
@@ -262,8 +267,8 @@
         @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
         .dropdown-content a {
-            padding: 8px 12px;
-            font-size: 12.5px;
+            padding: 4.5px 10px;
+            font-size: 12px;
             color: rgba(255, 255, 255, 0.72);
             border-radius: 8px;
             transition: all 0.2s ease;
@@ -298,7 +303,7 @@
         .nav-divider { height: 1px; background: linear-gradient(to right, rgba(255, 255, 255, 0.14), transparent); margin: 6px 12px; }
 
         .sidebar-footer {
-            padding: 14px 16px 16px 16px;
+            padding: 7px 12px 8px 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.10);
             background: rgba(0, 0, 0, 0.16);
         }
@@ -308,10 +313,10 @@
             background: rgba(225, 29, 46, 0.16);
             border: 1px solid rgba(225, 29, 46, 0.40);
             color: #ffffff;
-            padding: 9px 14px;
-            border-radius: 10px;
+            padding: 7px 12px;
+            border-radius: 9px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             transition: all 0.2s ease;
             display: flex;
@@ -332,7 +337,7 @@
             color: rgba(255, 255, 255, 0.45);
             font-size: 10px;
             text-align: center;
-            margin-top: 8px;
+            margin-top: 5px;
             letter-spacing: 0.4px;
             font-weight: 500;
         }
@@ -342,12 +347,17 @@
         /* ============================================================ */
         .main-content {
             flex: 1;
-            margin-left: 268px;
-            padding: 24px 30px 34px 30px;
+            margin-left: 248px;
+            padding: 12px 16px 14px 16px;
             background:
                 radial-gradient(90% 320px at 100% 0%, rgba(16, 185, 129, 0.06) 0%, rgba(16, 185, 129, 0) 60%),
                 var(--bg-app);
-            min-height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             color: var(--text-primary);
         }
@@ -358,10 +368,11 @@
         .topbar {
             background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 16px;
+            border-radius: 14px;
             box-shadow: var(--card-shadow);
-            padding: 10px 16px;
-            margin-bottom: 22px;
+            padding: 6px 14px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
         }
 
         /* ============================================================ */
@@ -513,6 +524,317 @@
         }
 
         /* ============================================================ */
+        /* FIXED-HEIGHT SHELL — the page itself never scrolls.           */
+        /* Sidebar + topbar stay put; only table/list regions scroll     */
+        /* internally (with sticky headers).                             */
+        /* ============================================================ */
+        .page-content {
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page-content > * {
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .page-content > *:not(.flex) {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-content > * > * { flex-shrink: 0; min-width: 0; }
+
+        /* Flex items get blockified — keep style/script/template invisible */
+        .page-content style,
+        .page-content script,
+        .page-content template { display: none !important; }
+
+        /* Height chain through Bootstrap rows/columns */
+        .page-content .row { min-height: 0; }
+
+        .page-content .grid > * {
+            min-height: 0;
+            min-width: 0;
+        }
+
+        /* Long root-level forms (e.g. admin settings) scroll internally */
+        .page-content > * > form {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        /* Cards holding a bare table scroll the table area internally */
+        .page-content > * > .bg-white:has(> table) {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+        }
+        @media (min-width: 992px) {
+            .page-content > * > .row,
+            .page-content .row:has(> [class*="col-"] > .card) { flex-wrap: nowrap; }
+        }
+        @media (max-width: 991.98px) {
+            /* Stacked columns on small screens: the content region scrolls
+               internally (body/sidebar/topbar still fixed). */
+            .page-content > * { overflow-y: auto; scrollbar-width: thin; }
+        }
+        .page-content > * > .row:last-child { flex: 1; min-height: 0; }
+        .page-content .row:has(.table-responsive) { flex: 1; min-height: 0; }
+        .page-content .row > [class*="col-"] {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        /* Cards become height-bounded flex columns; bodies/tables scroll inside */
+        .page-content .card {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .page-content .card-header,
+        .page-content .card-footer { flex-shrink: 0; }
+
+        .page-content .card-body {
+            overflow: auto;
+            min-height: 0;
+            scrollbar-width: thin;
+        }
+
+        .page-content .card-body:has(> .table-responsive) {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page-content .table-responsive {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            scrollbar-width: thin;
+        }
+
+        /* Tailwind-style table cards (bg-white wrapper + overflow-x-auto) */
+        .page-content .bg-white:has(.overflow-x-auto) {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .page-content .bg-white:has(.overflow-x-auto) > div:has(> .overflow-x-auto) {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .page-content .overflow-x-auto {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            scrollbar-width: thin;
+        }
+
+        /* The main table/list/form card fills the remaining height */
+        .page-content > * > .card:has(.table-responsive),
+        .page-content > * > .bg-white:has(.overflow-x-auto),
+        .page-content > * > .card:last-child,
+        .page-content > * > .bg-white:last-child:has(> form) {
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Tailwind form cards: the form scrolls internally when squeezed */
+        .page-content > * > .bg-white:has(> form) {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-content > * > .bg-white > form {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            scrollbar-width: thin;
+        }
+
+        .page-content .row > [class*="col-"] > .card:last-child {
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Sticky table headers inside scrolling regions */
+        .page-content table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            background: #eef3f7;
+            box-shadow: inset 0 -1px 0 var(--border-color);
+        }
+
+        /* Thin, unobtrusive scrollbars for internal regions */
+        .page-content ::-webkit-scrollbar { width: 6px; height: 6px; }
+        .page-content ::-webkit-scrollbar-track { background: transparent; }
+        .page-content ::-webkit-scrollbar-thumb { background: #c3d2e0; border-radius: 10px; }
+        .page-content ::-webkit-scrollbar-thumb:hover { background: #9db4c8; }
+
+        /* ============================================================ */
+        /* COMPACT DENSITY — screens fit the viewport                    */
+        /* ============================================================ */
+        .page-content .py-10, .page-content .py-8 { padding-top: .6rem !important; padding-bottom: .6rem !important; }
+        .page-content .py-6, .page-content .py-5 { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+        .page-content .py-4 { padding-top: .45rem !important; padding-bottom: .45rem !important; }
+        .page-content .p-6 { padding: .8rem !important; }
+        .page-content .p-5 { padding: .7rem !important; }
+        .page-content .p-4 { padding: .65rem !important; }
+        .page-content .mb-8 { margin-bottom: .7rem !important; }
+        .page-content .mb-6 { margin-bottom: .55rem !important; }
+        .page-content .mb-5, .page-content .mb-4 { margin-bottom: .5rem !important; }
+        .page-content .mb-3 { margin-bottom: .4rem !important; }
+        .page-content .mt-6, .page-content .mt-5, .page-content .mt-4 { margin-top: .5rem !important; }
+        .page-content .gap-8 { gap: .8rem !important; }
+        .page-content .gap-5 { gap: .7rem !important; }
+        .page-content .gap-4 { gap: .6rem !important; }
+        .page-content .g-4 { --bs-gutter-x: 1rem; --bs-gutter-y: .6rem; }
+        .page-content .g-3 { --bs-gutter-x: .8rem; --bs-gutter-y: .5rem; }
+
+        .page-content h1 { font-size: 1.25rem !important; }
+        .page-content h2 { font-size: 1.1rem !important; }
+        .page-content h3 { font-size: 1rem !important; }
+
+        .page-content .card-body { padding: .7rem .9rem; }
+        .page-content .card-header { padding: .5rem .9rem; }
+
+        .page-content table td { padding-top: .32rem !important; padding-bottom: .32rem !important; font-size: .8rem; }
+        .page-content table th { padding-top: .4rem !important; padding-bottom: .4rem !important; font-size: .68rem; }
+
+        .page-content .form-control,
+        .page-content .form-select { padding: .34rem .6rem; font-size: .85rem; }
+        .page-content .form-label { margin-bottom: .2rem; font-size: .8rem; font-weight: 600; }
+        .page-content .form-text { font-size: .72rem; }
+
+        .page-content .btn { padding: .34rem .75rem; font-size: .84rem; }
+        .page-content .btn-sm { padding: .22rem .55rem; font-size: .76rem; }
+
+        .page-content .stat-card { padding: .65rem .85rem !important; border-radius: 14px; }
+        .page-content .stat-icon { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; }
+        .page-content .page-hero { padding: .5rem 1rem !important; border-radius: 14px; }
+        .page-content .stat-card p:last-of-type { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .page-content .alert { padding: .5rem .8rem; margin-bottom: .5rem; }
+        .page-content .pagination { margin-bottom: 0; }
+        .page-content .page-link { padding: .24rem .55rem; font-size: .8rem; }
+
+        /* Chart containers stay compact so dashboards fit */
+        .page-content .relative.h-72 { height: 4.25rem !important; }
+        .page-content .stat-card p { line-height: 1.3; }
+        .page-content .stat-card h4 { font-size: .62rem; }
+        .page-content canvas { max-height: 100%; }
+
+        /* ============================================================ */
+        /* THEME NORMALIZATION — navy + emerald everywhere               */
+        /* ============================================================ */
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+        }
+        .btn-success:hover, .btn-success:focus { background: linear-gradient(135deg, #0ea271 0%, #047857 100%); border-color: #047857; }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            border-color: var(--navy-2);
+            color: #ffffff;
+        }
+        .btn-info:hover, .btn-info:focus { background: linear-gradient(135deg, var(--navy-2) 0%, #14365e 100%); border-color: #14365e; color: #ffffff; }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-color: #d97706;
+            color: #ffffff;
+        }
+        .btn-warning:hover, .btn-warning:focus { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); border-color: #b45309; color: #ffffff; }
+
+        .btn-secondary { background: #64748b; border-color: #64748b; }
+        .btn-secondary:hover, .btn-secondary:focus { background: #475569; border-color: #475569; }
+
+        .btn-outline-primary { color: var(--navy); border-color: var(--navy); }
+        .btn-outline-primary:hover { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+        .btn-outline-success { color: #059669; border-color: #059669; }
+        .btn-outline-success:hover { background: #059669; border-color: #059669; color: #ffffff; }
+        .btn-outline-info { color: var(--navy-2); border-color: var(--navy-2); }
+        .btn-outline-info:hover { background: var(--navy-2); border-color: var(--navy-2); color: #ffffff; }
+        .btn-outline-warning { color: #b45309; border-color: #d97706; }
+        .btn-outline-warning:hover { background: #d97706; border-color: #d97706; color: #ffffff; }
+        .btn-outline-secondary { color: #475569; border-color: #94a3b8; }
+        .btn-outline-secondary:hover { background: #64748b; border-color: #64748b; color: #ffffff; }
+        .btn-outline-danger { color: #e11d48; border-color: #e11d48; }
+        .btn-outline-danger:hover { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+
+        .page-content .bg-primary { background-color: var(--navy) !important; }
+        .page-content .bg-success { background-color: #059669 !important; }
+        .page-content .bg-info { background-color: #0d9488 !important; }
+        .page-content .bg-warning { background-color: #f59e0b !important; }
+        .page-content .bg-danger { background-color: #e11d48 !important; }
+        .page-content .bg-secondary { background-color: #64748b !important; }
+        .page-content .text-primary { color: var(--navy) !important; }
+        .page-content .text-success { color: #059669 !important; }
+        .page-content .text-info { color: #0d9488 !important; }
+        .page-content .text-warning { color: #d97706 !important; }
+        .page-content .text-danger { color: #dc2626 !important; }
+        .page-content .border-primary { border-color: var(--navy) !important; }
+        .page-content .border-success { border-color: #059669 !important; }
+        .page-content .border-info { border-color: #0d9488 !important; }
+        .page-content .border-warning { border-color: #f59e0b !important; }
+
+        .alert-primary { background: #eef3f7; color: var(--navy); }
+        .alert-success { background: #ecfdf5; color: #065f46; }
+        .alert-info { background: #f0fdfa; color: #115e59; }
+        .alert-warning { background: #fffbeb; color: #92400e; }
+        .alert-danger { background: #fef2f2; color: #991b1b; }
+        .alert-secondary { background: #f1f5f9; color: #334155; }
+
+        .page-item.active .page-link { background: #059669; border-color: #059669; color: #ffffff; }
+        .page-link { color: var(--navy); }
+        .page-link:hover { color: #047857; background: #ecfdf5; }
+
+        .nav-tabs .nav-link { color: var(--text-secondary); }
+        .nav-tabs .nav-link.active { color: #047857; border-color: var(--border-color) var(--border-color) #ffffff; }
+        .nav-pills .nav-link.active { background: #059669; }
+
+        .progress-bar { background: linear-gradient(90deg, #10b981, #059669); }
+        .list-group-item.active { background: var(--navy); border-color: var(--navy); }
+        .dropdown-item:active { background: #059669; }
+
+        .table-primary { --bs-table-bg: #eef3f7; --bs-table-color: var(--navy); }
+        .table-success { --bs-table-bg: #ecfdf5; }
+        .table-info { --bs-table-bg: #f0fdfa; }
+        .table-warning { --bs-table-bg: #fffbeb; }
+        .table-danger { --bs-table-bg: #fef2f2; }
+
+        /* Leftover Tailwind blue accents map onto the theme */
+        .page-content .text-emerald-600, .page-content .text-emerald-700 { color: #059669 !important; }
+        .page-content .bg-emerald-50, .page-content .bg-emerald-100 { background-color: #ecfdf5 !important; }
+        .page-content .border-emerald-100, .page-content .border-emerald-200 { border-color: #a7e8cd !important; }
+        .page-content .hover\:bg-emerald-50:hover { background-color: #ecfdf5 !important; }
+
+        /* Short screens: tighten the sidebar so every item stays visible */
+        @media (max-height: 820px) {
+            .sidebar-nav a, .dropdown-btn { padding-top: 3.5px; padding-bottom: 3.5px; }
+            .nav-section-label { padding-top: 4px; }
+            .sidebar-header { padding: 6px 14px 5px 14px; }
+            .sidebar-footer .version-info { display: none; }
+            .sidebar-footer { padding: 6px 12px 7px 12px; }
+        }
+
+        /* ============================================================ */
         /* MOBILE                                                        */
         /* ============================================================ */
         @media (max-width: 768px) {
@@ -535,7 +857,7 @@
 
             .main-content {
                 margin-left: 0;
-                padding: 16px 16px 20px 16px;
+                padding: 10px 12px 12px 12px;
             }
 
             .sidebar-overlay {
@@ -580,7 +902,7 @@
             <div class="sidebar-header">
                 @include('partials.logo', [
                     'brand' => $layoutBrand,
-                    'size' => 40,
+                    'size' => 34,
                     'textColor' => '#ffffff',
                     'accentColor' => '#4ade80',
                     'subColor' => 'rgba(255,255,255,0.68)',
@@ -914,26 +1236,26 @@
                              class="position-absolute end-0 mt-2 bg-white border rounded-4 shadow-lg py-2"
                              style="width: 220px; z-index: 1050; border-color: #e2e8f0 !important; display: none;">
                             <div class="px-3 py-2 border-bottom mb-1">
-                                <div class="fw-bold text-truncate" style="font-size: 13px; color: #0A2540;">{{ auth()->user()->name }}</div>
+                                <div class="fw-bold text-truncate" style="font-size: 13px; color: #0B1F3A;">{{ auth()->user()->name }}</div>
                                 <div class="text-muted text-truncate" style="font-size: 11px;">{{ auth()->user()->email }}</div>
                             </div>
                             <a href="{{ $isSuperAdmin ? route('home') : url('/?client=' . (auth()->user()->tenant?->slug ?? '')) }}"
                                class="d-flex align-items-center gap-2 px-3 py-2 text-decoration-none"
-                               style="font-size: 13px; color: #0A2540;">
-                                <i class="fas fa-globe" style="color: #00A651;"></i>
+                               style="font-size: 13px; color: #0B1F3A;">
+                                <i class="fas fa-globe" style="color: #10b981;"></i>
                                 <span>Home Page</span>
                             </a>
                             <a href="{{ route('profile.edit') }}"
                                class="d-flex align-items-center gap-2 px-3 py-2 text-decoration-none"
-                               style="font-size: 13px; color: #0A2540;">
-                                <i class="fas fa-user-circle" style="color: #123A62;"></i>
+                               style="font-size: 13px; color: #0B1F3A;">
+                                <i class="fas fa-user-circle" style="color: #0E2A4A;"></i>
                                 <span>My Profile</span>
                             </a>
                             @if($isSuperAdmin)
                                 <a href="{{ route('admin.settings.index') }}"
                                    class="d-flex align-items-center gap-2 px-3 py-2 text-decoration-none"
-                                   style="font-size: 13px; color: #0A2540;">
-                                    <i class="fas fa-palette" style="color: #00A651;"></i>
+                                   style="font-size: 13px; color: #0B1F3A;">
+                                    <i class="fas fa-palette" style="color: #10b981;"></i>
                                     <span>CMS &amp; Branding</span>
                                 </a>
                             @endif
@@ -953,8 +1275,10 @@
                 </div>
             </header>
 
-            @yield('content')
-            {{ $slot ?? '' }}
+            <div class="page-content">
+                @yield('content')
+                {{ $slot ?? '' }}
+            </div>
         </main>
     </div>
 
@@ -962,6 +1286,12 @@
     {{-- Alpine is provided by the Vite bundle (resources/js/app.js); no CDN copy needed. --}}
 
     <script>
+        // Keep the active menu item visible when a submenu makes the nav taller
+        document.addEventListener('DOMContentLoaded', function () {
+            const active = document.querySelector('.sidebar-nav a.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        });
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebarOverlay');

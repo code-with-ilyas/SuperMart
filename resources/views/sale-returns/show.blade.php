@@ -53,7 +53,7 @@
                     <h6 class="mt-1">
                         <span class="px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap
                             {{ $return->status == 'pending' ? 'bg-yellow-50 text-yellow-700 border border-yellow-200' : 
-                               ($return->status == 'approved' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 
+                               ($return->status == 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
                                ($return->status == 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
                                'bg-red-50 text-red-700 border border-red-200')) }}">
                             {{ $return->status_label }}

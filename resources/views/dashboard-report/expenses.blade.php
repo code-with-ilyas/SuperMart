@@ -23,7 +23,7 @@
                 <input type="date" name="to" class="border p-2 rounded w-full">
             </div>
 
-            <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded flex items-center gap-2">
+            <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded flex items-center gap-2">
                 🔍 Filter
             </button>
         </form>
@@ -48,7 +48,7 @@
                         {{ \Carbon\Carbon::parse($expense->expense_date)->format('d M Y') }}
                     </td>
 
-                    <td class="p-3 font-medium text-blue-600">
+                    <td class="p-3 font-medium text-emerald-600">
                         {{ $expense->category->name ?? 'N/A' }}
                     </td>
 

@@ -5,10 +5,10 @@
     <!-- ============================================================ -->
     <!-- HEADER -->
     <!-- ============================================================ -->
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex justify-between items-center mb-3">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
             </div>
@@ -30,7 +30,7 @@
                 Print
             </a>
             <a href="{{ route('trading-report.pdf', ['from_date' => $fromDate, 'to_date' => $toDate]) }}"
-                class="group flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
@@ -42,28 +42,28 @@
     <!-- ============================================================ -->
     <!-- FILTER BAR -->
     <!-- ============================================================ -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
         <div class="p-4">
             <form method="GET" action="{{ route('trading-report') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-gray-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                        <i class="fas fa-calendar-day mr-1 text-blue-500"></i> From Date
+                        <i class="fas fa-calendar-day mr-1 text-emerald-500"></i> From Date
                     </label>
                     <input type="date" name="from_date"
-                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm placeholder:text-gray-400"
+                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm placeholder:text-gray-400"
                         value="{{ $fromDate }}">
                 </div>
                 <div>
                     <label class="block text-gray-700 text-xs font-semibold uppercase tracking-wider mb-1.5">
-                        <i class="fas fa-calendar-day mr-1 text-blue-500"></i> To Date
+                        <i class="fas fa-calendar-day mr-1 text-emerald-500"></i> To Date
                     </label>
                     <input type="date" name="to_date"
-                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm placeholder:text-gray-400"
+                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm placeholder:text-gray-400"
                         value="{{ $toDate }}">
                 </div>
                 <div class="flex items-end">
                     <button type="submit"
-                        class="w-full px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-xl transition-all duration-200 text-sm font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                        class="w-full px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-xl transition-all duration-200 text-sm font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                         <i class="fas fa-sync-alt mr-2"></i> Generate Report
                     </button>
                 </div>
@@ -74,41 +74,43 @@
     <!-- ============================================================ -->
     <!-- SUMMARY CARDS -->
     <!-- ============================================================ -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3" style="flex:1;min-height:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;">
+    <div class="grid grid-cols-2 gap-3">
         <!-- Total Sales -->
-        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl shadow-sm border border-emerald-100 p-4 hover:shadow-md hover:border-emerald-300 transition-all duration-200 group">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl shadow-sm border border-emerald-100 p-3 hover:shadow-md hover:border-emerald-300 transition-all duration-200 group">
             <div class="flex justify-between items-start">
                 <div>
                     <span class="text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Total Sales</span>
-                    <h3 class="text-2xl font-bold text-gray-900 mt-1">Rs {{ number_format($totalSale, 2) }}</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mt-0.5">Rs {{ number_format($totalSale, 2) }}</h3>
                     <small class="text-gray-500 font-medium">{{ number_format($totalSaleCount) }} transactions</small>
                 </div>
-                <div class="bg-emerald-100 p-3 rounded-xl border border-emerald-200 group-hover:bg-emerald-200 transition">
+                <div class="bg-emerald-100 p-2 rounded-xl border border-emerald-200 group-hover:bg-emerald-200 transition">
                     <i class="fas fa-arrow-up text-emerald-700 text-lg"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total Purchases -->
-        <div class="bg-gradient-to-br from-white to-red-50/40 rounded-xl shadow-sm border border-red-100 p-4 hover:shadow-md hover:border-red-300 transition-all duration-200 group">
+        <div class="bg-gradient-to-br from-white to-red-50/40 rounded-xl shadow-sm border border-red-100 p-3 hover:shadow-md hover:border-red-300 transition-all duration-200 group">
             <div class="flex justify-between items-start">
                 <div>
                     <span class="text-red-700 text-[10px] font-bold uppercase tracking-wider">Total Purchases</span>
-                    <h3 class="text-2xl font-bold text-gray-900 mt-1">Rs {{ number_format($totalPurchase, 2) }}</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mt-0.5">Rs {{ number_format($totalPurchase, 2) }}</h3>
                     <small class="text-gray-500 font-medium">{{ number_format($totalPurchaseCount) }} transactions</small>
                 </div>
-                <div class="bg-red-100 p-3 rounded-xl border border-red-200 group-hover:bg-red-200 transition">
+                <div class="bg-red-100 p-2 rounded-xl border border-red-200 group-hover:bg-red-200 transition">
                     <i class="fas fa-arrow-down text-red-700 text-lg"></i>
                 </div>
             </div>
         </div>
 
         <!-- Net Profit -->
-        <div class="bg-gradient-to-br from-white to-blue-50/40 rounded-xl shadow-sm border border-blue-100 p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200 group">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl shadow-sm border border-emerald-100 p-4 hover:shadow-md hover:border-emerald-300 transition-all duration-200 group">
             <div class="flex justify-between items-start">
                 <div>
-                    <span class="text-blue-700 text-[10px] font-bold uppercase tracking-wider">Net Profit / Loss</span>
-                    <h3 class="text-2xl font-bold {{ $saleMinusPurchase >= 0 ? 'text-blue-700' : 'text-orange-700' }} mt-1">
+                    <span class="text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Net Profit / Loss</span>
+                    <h3 class="text-xl font-bold {{ $saleMinusPurchase >= 0 ? 'text-emerald-700' : 'text-orange-700' }} mt-1">
                         Rs {{ number_format($saleMinusPurchase, 2) }}
                     </h3>
                     <small class="{{ $saleMinusPurchase >= 0 ? 'text-emerald-600' : 'text-red-600' }} font-semibold">
@@ -116,21 +118,21 @@
                         {{ number_format($profitMargin, 2) }}% margin
                     </small>
                 </div>
-                <div class="{{ $saleMinusPurchase >= 0 ? 'bg-blue-100 border-blue-200' : 'bg-orange-100 border-orange-200' }} p-3 rounded-xl border group-hover:opacity-80 transition">
-                    <i class="fas {{ $saleMinusPurchase >= 0 ? 'fa-chart-line text-blue-700' : 'fa-exclamation-triangle text-orange-700' }} text-lg"></i>
+                <div class="{{ $saleMinusPurchase >= 0 ? 'bg-emerald-100 border-emerald-200' : 'bg-orange-100 border-orange-200' }} p-3 rounded-xl border group-hover:opacity-80 transition">
+                    <i class="fas {{ $saleMinusPurchase >= 0 ? 'fa-chart-line text-emerald-700' : 'fa-exclamation-triangle text-orange-700' }} text-lg"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total Due -->
-        <div class="bg-gradient-to-br from-white to-orange-50/40 rounded-xl shadow-sm border border-orange-100 p-4 hover:shadow-md hover:border-orange-300 transition-all duration-200 group">
+        <div class="bg-gradient-to-br from-white to-orange-50/40 rounded-xl shadow-sm border border-orange-100 p-3 hover:shadow-md hover:border-orange-300 transition-all duration-200 group">
             <div class="flex justify-between items-start">
                 <div>
                     <span class="text-orange-700 text-[10px] font-bold uppercase tracking-wider">Total Outstanding</span>
-                    <h3 class="text-2xl font-bold text-gray-900 mt-1">Rs {{ number_format($overallDue, 2) }}</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mt-0.5">Rs {{ number_format($overallDue, 2) }}</h3>
                     <small class="text-gray-500 font-medium">Pending payments</small>
                 </div>
-                <div class="bg-orange-100 p-3 rounded-xl border border-orange-200 group-hover:bg-orange-200 transition">
+                <div class="bg-orange-100 p-2 rounded-xl border border-orange-200 group-hover:bg-orange-200 transition">
                     <i class="fas fa-clock text-orange-700 text-lg"></i>
                 </div>
             </div>
@@ -140,28 +142,28 @@
     <!-- ============================================================ -->
     <!-- PURCHASE & SALES DETAILS -->
     <!-- ============================================================ -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="flex flex-col gap-3" style="flex:1;min-height:0;">
         <!-- Purchases -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-red-50 to-white px-4 py-3 border-b border-red-100">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" style="display:flex;flex-direction:column;min-height:0;">
+            <div class="bg-gradient-to-r from-red-50 to-white px-3 py-1 border-b border-red-100">
                 <h5 class="text-red-700 font-bold text-sm mb-0">
                     <i class="fas fa-shopping-cart mr-2"></i>Purchases
                 </h5>
             </div>
-            <div class="p-4 space-y-1">
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <div class="p-3 space-y-0" style="overflow:auto;min-height:0;">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Total Purchase</span>
                     <span class="font-bold text-red-600">Rs {{ number_format($totalPurchase, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Purchase Including Tax</span>
                     <span class="font-bold text-red-600">Rs {{ number_format($purchaseIncludingTax, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Purchase Return</span>
                     <span class="font-bold text-orange-600">Rs {{ number_format($purchaseReturn, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2">
+                <div class="flex justify-between items-center py-1">
                     <span class="text-gray-600 text-sm font-medium">Purchase Due</span>
                     <span class="font-bold text-orange-600">Rs {{ number_format($purchaseDue, 2) }}</span>
                 </div>
@@ -169,26 +171,26 @@
         </div>
 
         <!-- Sales -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-50 to-white px-4 py-3 border-b border-emerald-100">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" style="display:flex;flex-direction:column;min-height:0;">
+            <div class="bg-gradient-to-r from-emerald-50 to-white px-3 py-1 border-b border-emerald-100">
                 <h5 class="text-emerald-700 font-bold text-sm mb-0">
                     <i class="fas fa-dollar-sign mr-2"></i>Sales
                 </h5>
             </div>
-            <div class="p-4 space-y-1">
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <div class="p-3 space-y-0" style="overflow:auto;min-height:0;">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Total Sale</span>
                     <span class="font-bold text-emerald-600">Rs {{ number_format($totalSale, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Sale Including Tax</span>
                     <span class="font-bold text-emerald-600">Rs {{ number_format($saleIncludingTax, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600 text-sm font-medium">Sale Return</span>
                     <span class="font-bold text-orange-600">Rs {{ number_format($saleReturn, 2) }}</span>
                 </div>
-                <div class="flex justify-between items-center py-2">
+                <div class="flex justify-between items-center py-1">
                     <span class="text-gray-600 text-sm font-medium">Sale Due</span>
                     <span class="font-bold text-orange-600">Rs {{ number_format($saleDue, 2) }}</span>
                 </div>
@@ -197,35 +199,62 @@
     </div>
 
     <!-- ============================================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================================ -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="p-2.5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-gray-500 text-xs">
+                <div>
+                    <i class="fas fa-mobile-alt text-emerald-600 mr-1"></i>
+                    {{ \App\Models\SiteSetting::brandContext()['footer_title'] }} v2.0
+                </div>
+                <div>
+                    <i class="fas fa-calendar-alt text-emerald-600 mr-1"></i>
+                    {{ now()->format('d M Y, H:i') }}
+                </div>
+                <div>
+                    <i class="fas fa-cloud-sun text-emerald-600 mr-1"></i>
+                    15°C Clear
+                </div>
+                <div>
+                    <i class="fas fa-file-alt text-emerald-600 mr-1"></i>
+                    Generated: {{ now()->format('m/d/Y H:i') }}
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;">
+    <!-- ============================================================ -->
     <!-- CHARTS SECTION -->
     <!-- ============================================================ -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3" style="height:190px;flex-shrink:0;">
         <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200">
-            <div class="px-4 py-3 border-b border-gray-100">
+            <div class="px-3 py-2 border-b border-gray-100">
                 <h6 class="font-bold text-gray-900 text-sm mb-0">
-                    <i class="fas fa-chart-bar text-blue-600 mr-2"></i>12-Month Performance Trend
+                    <i class="fas fa-chart-bar text-emerald-600 mr-2"></i>12-Month Performance Trend
                 </h6>
             </div>
-            <div class="p-4">
-                <div style="height: 280px;">
+            <div class="p-3">
+                <div style="height: 130px;">
                     <canvas id="trendChart"></canvas>
                 </div>
             </div>
         </div>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div class="px-4 py-3 border-b border-gray-100">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200" style="display:flex;flex-direction:column;min-height:0;">
+            <div class="px-3 py-2 border-b border-gray-100">
                 <h6 class="font-bold text-gray-900 text-sm mb-0">
-                    <i class="fas fa-trophy text-orange-600 mr-2"></i>Top Performers
+                    <i class="fas fa-trophy text-amber-600 mr-2"></i>Top Performers
                 </h6>
             </div>
-            <div class="p-4">
+            <div class="p-3" style="overflow:auto;min-height:0;flex:1;">
                 @if(isset($topSuppliers) && $topSuppliers->count() > 0)
                 <div class="mb-4">
                     <small class="text-gray-500 text-[10px] font-bold uppercase tracking-wider">🏆 Top Suppliers</small>
                     @foreach($topSuppliers as $index => $supplier)
                     <div class="flex justify-between items-center mt-2">
                         <div class="flex items-center gap-2">
-                            <span class="bg-blue-50 text-blue-700 border border-blue-100 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{{ $index + 1 }}</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{{ $index + 1 }}</span>
                             <span class="text-sm text-gray-700 font-medium">{{ $supplier->name ?? 'N/A' }}</span>
                         </div>
                         <span class="text-sm font-bold text-red-600">Rs {{ number_format($supplier->total, 2) }}</span>
@@ -240,7 +269,7 @@
                     @foreach($topCustomers as $index => $customer)
                     <div class="flex justify-between items-center mt-2">
                         <div class="flex items-center gap-2">
-                            <span class="bg-blue-50 text-blue-700 border border-blue-100 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{{ $index + 1 }}</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{{ $index + 1 }}</span>
                             <span class="text-sm text-gray-700 font-medium">{{ $customer->name ?? 'Walk-In' }}</span>
                         </div>
                         <span class="text-sm font-bold text-emerald-600">Rs {{ number_format($customer->total, 2) }}</span>
@@ -255,9 +284,9 @@
     <!-- ============================================================ -->
     <!-- RECENT TRANSACTIONS -->
     <!-- ============================================================ -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" style="flex:1;min-height:0;">
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-red-50 to-white px-4 py-3 border-b border-red-100 flex justify-between items-center">
+            <div class="bg-gradient-to-r from-red-50 to-white px-3 py-2 border-b border-red-100 flex justify-between items-center">
                 <h6 class="text-red-700 font-bold text-sm mb-0">
                     <i class="fas fa-truck mr-2"></i>Recent Purchases
                 </h6>
@@ -274,7 +303,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse($recentPurchases as $purchase)
-                        <tr class="hover:bg-blue-50/40 transition">
+                        <tr class="hover:bg-emerald-50/40 transition">
                             <td class="px-4 py-2 font-semibold text-gray-900">{{ $purchase->supplier_name ?? 'N/A' }}</td>
                             <td class="px-4 py-2 text-right text-red-600 font-bold">Rs {{ number_format($purchase->total_amount, 2) }}</td>
                             <td class="px-4 py-2 text-gray-600">{{ \Carbon\Carbon::parse($purchase->created_at)->format('d M Y') }}</td>
@@ -293,7 +322,7 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-50 to-white px-4 py-3 border-b border-emerald-100 flex justify-between items-center">
+            <div class="bg-gradient-to-r from-emerald-50 to-white px-3 py-2 border-b border-emerald-100 flex justify-between items-center">
                 <h6 class="text-emerald-700 font-bold text-sm mb-0">
                     <i class="fas fa-shopping-bag mr-2"></i>Recent Sales
                 </h6>
@@ -310,7 +339,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse($recentSales as $sale)
-                        <tr class="hover:bg-blue-50/40 transition">
+                        <tr class="hover:bg-emerald-50/40 transition">
                             <td class="px-4 py-2 font-semibold text-gray-900">{{ $sale->customer_name ?? 'Walk-In' }}</td>
                             <td class="px-4 py-2 text-right text-emerald-600 font-bold">Rs {{ number_format($sale->total_amount, 2) }}</td>
                             <td class="px-4 py-2 text-gray-600">{{ \Carbon\Carbon::parse($sale->created_at)->format('d M Y') }}</td>
@@ -329,29 +358,6 @@
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- FOOTER -->
-    <!-- ============================================================ -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div class="p-4">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-gray-500 text-xs">
-                <div>
-                    <i class="fas fa-mobile-alt text-blue-600 mr-1"></i>
-                    {{ \App\Models\SiteSetting::brandContext()['footer_title'] }} v2.0
-                </div>
-                <div>
-                    <i class="fas fa-calendar-alt text-blue-600 mr-1"></i>
-                    {{ now()->format('d M Y, H:i') }}
-                </div>
-                <div>
-                    <i class="fas fa-cloud-sun text-blue-600 mr-1"></i>
-                    15°C Clear
-                </div>
-                <div>
-                    <i class="fas fa-file-alt text-blue-600 mr-1"></i>
-                    Generated: {{ now()->format('m/d/Y H:i') }}
-                </div>
-            </div>
         </div>
     </div>
 </div>
@@ -359,7 +365,7 @@
 <!-- ============================================================ -->
 <!-- CHARTS JAVASCRIPT -->
 <!-- ============================================================ -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -377,8 +383,8 @@
                 border: 'rgba(239, 68, 68, 1)'
             },
             profit: {
-                bg: 'rgba(37, 99, 235, 0.15)',
-                border: 'rgba(37, 99, 235, 1)'
+                bg: 'rgba(16, 185, 129, 0.15)',
+                border: 'rgba(16, 185, 129, 1)'
             }
         };
 
@@ -444,7 +450,7 @@
                         backgroundColor: 'rgba(17, 24, 39, 0.95)',
                         titleColor: '#ffffff',
                         bodyColor: '#e5e7eb',
-                        borderColor: '#2563eb',
+                        borderColor: '#059669',
                         borderWidth: 1,
                         padding: 12,
                         cornerRadius: 8,

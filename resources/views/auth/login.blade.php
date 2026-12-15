@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h2 class="text-2xl font-bold tracking-tight" style="color: #0A2540;">
+        <h2 class="text-2xl font-bold tracking-tight" style="color: #0B1F3A;">
             Sign in to your account
         </h2>
         <p class="text-sm text-slate-500 mt-1">
@@ -16,7 +16,7 @@
 
         <!-- Email Address -->
         <div>
-            <label for="email" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #0A2540;">
+            <label for="email" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #0B1F3A;">
                 Email Address
             </label>
             <div class="relative">
@@ -42,12 +42,12 @@
         <!-- Password with Eye Toggle -->
         <div>
             <div class="flex items-center justify-between mb-1.5">
-                <label for="password" class="block text-xs font-bold uppercase tracking-wider" style="color: #0A2540;">
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider" style="color: #0B1F3A;">
                     Password
                 </label>
                 @if (Route::has('password.request'))
                     <a class="text-xs font-semibold hover:underline transition"
-                       style="color: #123A62;"
+                       style="color: #0E2A4A;"
                        href="{{ route('password.request') }}">
                         Forgot password?
                     </a>
@@ -91,7 +91,7 @@
 
         <button type="submit"
             class="w-full py-3.5 px-4 text-white text-sm font-bold rounded-xl shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-            style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+            style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
             <span>Sign In to Workspace</span>
             <i class="fas fa-arrow-right text-xs"></i>
         </button>
@@ -99,8 +99,8 @@
 
     <style>
         #email:focus, #password:focus {
-            border-color: #0A2540 !important;
-            box-shadow: 0 0 0 3px rgba(10, 37, 64, 0.12) !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
         }
         .pro-login-checkbox {
             appearance: none;
@@ -114,8 +114,8 @@
             transition: all 0.15s ease;
         }
         .pro-login-checkbox:checked {
-            background-color: #0A2540 !important;
-            border-color: #0A2540 !important;
+            background-color: #0B1F3A !important;
+            border-color: #0B1F3A !important;
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
             background-position: center;
             background-repeat: no-repeat;

@@ -4,16 +4,16 @@
 <div class="container-fluid px-0">
 
     {{-- Pro Studio Header --}}
-    <div class="rounded-4 p-4 mb-4 text-white shadow-sm"
-         style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom"
+    <div class="rounded-4 p-3 mb-3 text-white shadow-sm"
+         style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-2 mb-2 border-bottom"
              style="border-color: rgba(255,255,255,0.14) !important;">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-pill mb-2"
                      style="background: rgba(0,166,81,0.18); border: 1px solid rgba(0,166,81,0.4); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #6ee7b7;">
                     <i class="fas fa-palette"></i> WHITE-LABEL CMS STUDIO
                 </div>
-                <h2 class="fw-bold mb-1 text-white" style="font-size: 24px;">
+                <h2 class="fw-bold mb-1 text-white" style="font-size: 19px;">
                     {{ $selectedTenant ? "Branding Studio — {$selectedTenant->name}" : 'Global Default & Platform Branding Studio' }}
                 </h2>
                 <p class="mb-0" style="font-size: 13px; color: rgba(255,255,255,0.78);">
@@ -37,7 +37,7 @@
                 <a href="{{ $selectedTenant ? url('/?client=' . $selectedTenant->slug) : url('/') }}"
                    target="_blank"
                    class="btn btn-sm fw-semibold text-white px-3 py-2 d-inline-flex align-items-center gap-2"
-                   style="background: #00A651; border-radius: 10px;">
+                   style="background: #10b981; border-radius: 10px;">
                     <i class="fas fa-external-link-alt"></i> Live Preview
                 </a>
             </div>
@@ -60,14 +60,14 @@
                     </label>
                     <button type="button" @click="open = !open"
                             class="w-100 d-flex justify-content-between align-items-center px-3 py-2 rounded-3 bg-white text-start border-0 shadow-sm"
-                            style="color: #0A2540;">
+                            style="color: #0B1F3A;">
                         <div class="d-flex align-items-center gap-2 text-truncate">
                             @if($selectedTenant)
-                                <span class="badge" style="background: #0A2540;">CLIENT</span>
+                                <span class="badge" style="background: #0B1F3A;">CLIENT</span>
                                 <span class="fw-bold">{{ $selectedTenant->name }}</span>
                                 <span class="text-muted small">({{ $selectedTenant->owner_name }} • /?client={{ $selectedTenant->slug }})</span>
                             @else
-                                <span class="badge" style="background: #00A651;">GLOBAL</span>
+                                <span class="badge" style="background: #10b981;">GLOBAL</span>
                                 <span class="fw-bold">Global Default + Super Admin (Section 0)</span>
                             @endif
                         </div>
@@ -88,10 +88,10 @@
                             <a href="{{ route('admin.settings.index') }}"
                                x-show="matches('Global Default Super Admin')"
                                class="d-flex justify-content-between align-items-center p-3 text-decoration-none border-bottom {{ !$tenantId ? 'bg-primary-subtle' : '' }}"
-                               style="color: #0A2540;">
+                               style="color: #0B1F3A;">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
-                                         style="width: 38px; height: 38px; background: #0A2540;">
+                                         style="width: 38px; height: 38px; background: #0B1F3A;">
                                         🛡️
                                     </div>
                                     <div>
@@ -99,7 +99,7 @@
                                         <div class="text-muted" style="font-size: 11px;">Controls Super Admin Panel &amp; Default Public Home / Login</div>
                                     </div>
                                 </div>
-                                <span class="badge" style="background: #00A651;">DEFAULT</span>
+                                <span class="badge" style="background: #10b981;">DEFAULT</span>
                             </a>
 
                             {{-- All Existing / Old Clients --}}
@@ -108,16 +108,16 @@
                                 <a href="{{ route('admin.settings.index', ['tenant_id' => $t->id]) }}"
                                    x-show="matches('{{ addslashes($t->name . ' ' . $t->owner_name . ' ' . $t->email . ' ' . $t->phone . ' ' . $t->slug) }}')"
                                    class="d-flex justify-content-between align-items-center p-3 text-decoration-none border-bottom {{ $tenantId === $t->id ? 'bg-primary-subtle' : '' }}"
-                                   style="color: #0A2540;">
+                                   style="color: #0B1F3A;">
                                     <div class="d-flex align-items-center gap-3 min-w-0">
                                         <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-                                             style="width: 38px; height: 38px; background: #123A62; font-size: 13px;">
+                                             style="width: 38px; height: 38px; background: #0E2A4A; font-size: 13px;">
                                             {{ strtoupper(substr($t->name, 0, 2)) }}
                                         </div>
                                         <div class="min-w-0">
                                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                                 <span class="fw-bold" style="font-size: 13px;">{{ $t->name }}</span>
-                                                <span class="badge" style="background: #F1F5F9; color: #0A2540; font-size: 10px;">
+                                                <span class="badge" style="background: #F1F5F9; color: #0B1F3A; font-size: 10px;">
                                                     {{ $t->mode === 'multiple' ? 'Multi-Branch' : 'Single Branch' }}
                                                 </span>
                                             </div>
@@ -132,7 +132,7 @@
                                     </div>
                                     <span class="badge flex-shrink-0 ms-2"
                                           style="background: {{ in_array($st, ['LIFETIME', 'ACTIVE']) ? '#dcfce7' : ($st === 'GRACE PERIOD' ? '#fef3c7' : '#fee2e2') }};
-                                                 color: {{ in_array($st, ['LIFETIME', 'ACTIVE']) ? '#00A651' : ($st === 'GRACE PERIOD' ? '#b45309' : '#E11D2E') }}; font-size: 10px;">
+                                                 color: {{ in_array($st, ['LIFETIME', 'ACTIVE']) ? '#10b981' : ($st === 'GRACE PERIOD' ? '#b45309' : '#E11D2E') }}; font-size: 10px;">
                                         {{ $st }}
                                     </span>
                                 </a>
@@ -149,7 +149,7 @@
                     <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); font-size: 12px;">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold text-white">{{ $selectedTenant->owner_name }}</span>
-                            <span class="badge" style="background: {{ in_array($selStatus, ['LIFETIME', 'ACTIVE']) ? '#00A651' : '#E11D2E' }};">
+                            <span class="badge" style="background: {{ in_array($selStatus, ['LIFETIME', 'ACTIVE']) ? '#10b981' : '#E11D2E' }};">
                                 {{ $selStatus }}
                             </span>
                         </div>
@@ -185,7 +185,7 @@
     <div class="card border-0 shadow-sm rounded-4 p-2 mb-4 bg-white">
         <div class="d-flex flex-wrap align-items-center gap-2">
             @if(!$tenantId)
-                <a href="#sec-0" class="btn btn-sm fw-semibold text-white px-3 py-2" style="background: #0A2540; border-radius: 10px;">
+                <a href="#sec-0" class="btn btn-sm fw-semibold text-white px-3 py-2" style="background: #0B1F3A; border-radius: 10px;">
                     0. Super Admin Name &amp; Panel
                 </a>
             @else
@@ -193,12 +193,12 @@
                     🛡️ Edit Super Admin Name (Global)
                 </a>
             @endif
-            <a href="#sec-1" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0A2540; border-radius: 10px;">1. Brand &amp; Contact</a>
-            <a href="#sec-2" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0A2540; border-radius: 10px;">2. Hero Banner</a>
-            <a href="#sec-3" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0A2540; border-radius: 10px;">3. Showcase Cards</a>
-            <a href="#sec-4" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0A2540; border-radius: 10px;">4. Headings &amp; Plans</a>
-            <a href="#sec-5" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0A2540; border-radius: 10px;">5. Sidebar Card</a>
-            <a href="#sec-6" class="btn btn-sm fw-semibold text-white px-3 py-2" style="background: #00A651; border-radius: 10px;">6. Custom Sections</a>
+            <a href="#sec-1" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0B1F3A; border-radius: 10px;">1. Brand &amp; Contact</a>
+            <a href="#sec-2" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0B1F3A; border-radius: 10px;">2. Hero Banner</a>
+            <a href="#sec-3" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0B1F3A; border-radius: 10px;">3. Showcase Cards</a>
+            <a href="#sec-4" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0B1F3A; border-radius: 10px;">4. Headings &amp; Plans</a>
+            <a href="#sec-5" class="btn btn-sm fw-semibold px-3 py-2" style="background: #F1F5F9; color: #0B1F3A; border-radius: 10px;">5. Sidebar Card</a>
+            <a href="#sec-6" class="btn btn-sm fw-semibold text-white px-3 py-2" style="background: #10b981; border-radius: 10px;">6. Custom Sections</a>
         </div>
     </div>
 
@@ -211,11 +211,11 @@
         {{-- SECTION 0: Super Admin Workspace ONLY --}}
         @if(!$tenantId)
             <div id="sec-0" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-                <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+                <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                     <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">0. Super Admin Name, Logo &amp; Panel Identity (Internal Only)</h5>
                 </div>
                 <div class="card-body p-4">
-                    <div class="alert alert-info border-0 small mb-3" style="background: #F1F5F9; color: #0A2540;">
+                    <div class="alert alert-info border-0 small mb-3" style="background: #F1F5F9; color: #0B1F3A;">
                         Strictly scoped to the Super Admin sidebar, topbar, browser title/favicon, JSON backups &amp; profile pill. Never shown on public <code>/</code> or <code>/login</code>.
                     </div>
                     <div class="row g-3">
@@ -254,7 +254,7 @@
 
         {{-- SECTION 1: Brand & Contact Sync --}}
         <div id="sec-1" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-            <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">1. Public / Client Identity &amp; Auto-Synced Contact Panel</h5>
             </div>
             <div class="card-body p-4">
@@ -289,8 +289,8 @@
                     @endforeach
                 </div>
 
-                <div class="p-3 rounded-4 border" style="background: #F1F5F9; border-left: 4px solid #00A651 !important;">
-                    <div class="fw-bold mb-2" style="color: #0A2540; font-size: 13px;">Auto-Synced Contact Details (Syncs to Home, Login, POS Receipts, PDF Reports &amp; Emails)</div>
+                <div class="p-3 rounded-4 border" style="background: #F1F5F9; border-left: 4px solid #10b981 !important;">
+                    <div class="fw-bold mb-2" style="color: #0B1F3A; font-size: 13px;">Auto-Synced Contact Details (Syncs to Home, Login, POS Receipts, PDF Reports &amp; Emails)</div>
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label fw-semibold small">Support Email</label>
@@ -311,7 +311,7 @@
 
         {{-- SECTION 2: Hero --}}
         <div id="sec-2" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-            <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">2. Hero Section, Stats &amp; Floating Tiles</h5>
             </div>
             <div class="card-body p-4">
@@ -370,7 +370,7 @@
 
         {{-- SECTION 3: 3 Showcase Cards --}}
         <div id="sec-3" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-            <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">3. Three Showcase Photo Cards</h5>
             </div>
             <div class="card-body p-4">
@@ -378,7 +378,7 @@
                     @foreach([1, 2, 3] as $i)
                         <div class="col-md-4" x-data="{ preview: '{{ !empty($settings["showcase_{$i}_image"]) ? asset($settings["showcase_{$i}_image"]) : '' }}' }">
                             <div class="p-3 rounded-4 border bg-light h-100">
-                                <div class="fw-bold mb-2" style="color: #0A2540;">Card {{ $i }}</div>
+                                <div class="fw-bold mb-2" style="color: #0B1F3A;">Card {{ $i }}</div>
                                 <template x-if="preview">
                                     <img :src="preview" class="mb-2 rounded border bg-white w-100" style="height: 110px; object-fit: contain;">
                                 </template>
@@ -400,7 +400,7 @@
 
         {{-- SECTION 4: Headings & Plans --}}
         <div id="sec-4" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-            <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">4. Section Headings &amp; Plans</h5>
             </div>
             <div class="card-body p-4">
@@ -435,7 +435,7 @@
 
         {{-- SECTION 5: Sidebar Card --}}
         <div id="sec-5" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-            <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">5. Client Dashboard Sidebar Bottom Card</h5>
             </div>
             <div class="card-body p-4">
@@ -484,9 +484,9 @@
                      this.sections[secIdx].images.splice(imgIdx, 1);
                  }
              }">
-            <div class="card-header py-3 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0A2540;">
+            <div class="card-header py-3 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0B1F3A;">
                 <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">6. Unlimited Custom Dynamic Home Sections</h5>
-                <button type="button" @click="addSection()" class="btn btn-sm fw-semibold text-white" style="background: #00A651;">
+                <button type="button" @click="addSection()" class="btn btn-sm fw-semibold text-white" style="background: #10b981;">
                     + Add Custom Section
                 </button>
             </div>
@@ -500,7 +500,7 @@
                 <template x-for="(sec, idx) in sections" :key="idx">
                     <div class="p-3 rounded-4 border bg-light mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong style="color: #0A2540;" x-text="'Custom Section #' + (idx + 1)"></strong>
+                            <strong style="color: #0B1F3A;" x-text="'Custom Section #' + (idx + 1)"></strong>
                             <button type="button" @click="removeSection(idx)" class="btn btn-sm text-white" style="background: #E11D2E;">Remove</button>
                         </div>
                         <div class="row g-2 mb-2">
@@ -541,7 +541,7 @@
         </div>
 
         <div class="sticky-bottom bg-white p-3 rounded-4 shadow-sm border d-flex justify-content-end mb-4">
-            <button type="submit" class="btn fw-bold text-white px-5 py-2" style="background: #00A651; border-radius: 10px;">
+            <button type="submit" class="btn fw-bold text-white px-5 py-2" style="background: #10b981; border-radius: 10px;">
                 <i class="fas fa-save me-1"></i> Save All Studio Settings
             </button>
         </div>

@@ -20,12 +20,12 @@
             </template>
             <template x-if="!avatarPreview">
                 <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
-                     style="width: 64px; height: 64px; background: #0A2540; font-size: 20px;">
+                     style="width: 64px; height: 64px; background: #0B1F3A; font-size: 20px;">
                     {{ strtoupper(substr($user->name, 0, 2)) }}
                 </div>
             </template>
             <div class="flex-fill">
-                <label for="profile_photo" class="form-label fw-semibold small mb-1" style="color: #0A2540;">
+                <label for="profile_photo" class="form-label fw-semibold small mb-1" style="color: #0B1F3A;">
                     Profile Photo
                 </label>
                 <input id="profile_photo" name="profile_photo" type="file" accept=".jpg,.jpeg,.png,.webp"
@@ -39,7 +39,7 @@
         </div>
 
         <div class="mb-3">
-            <label for="name" class="form-label fw-semibold small" style="color: #0A2540;">Full Name</label>
+            <label for="name" class="form-label fw-semibold small" style="color: #0B1F3A;">Full Name</label>
             <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}"
                    required autofocus autocomplete="name" class="form-control">
             @error('name')
@@ -48,7 +48,7 @@
         </div>
 
         <div class="mb-4">
-            <label for="email" class="form-label fw-semibold small" style="color: #0A2540;">Email Address</label>
+            <label for="email" class="form-label fw-semibold small" style="color: #0B1F3A;">Email Address</label>
             <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}"
                    required autocomplete="username" class="form-control">
             @error('email')
@@ -67,7 +67,7 @@
 
         <div class="d-flex align-items-center justify-content-end gap-3">
             <button type="submit" class="btn fw-semibold text-white px-4 py-2"
-                    style="background: #00A651; border-radius: 10px;">
+                    style="background: #10b981; border-radius: 10px;">
                 <i class="fas fa-save me-1"></i> Save Profile
             </button>
         </div>

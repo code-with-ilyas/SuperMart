@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex gap-5 p-5 h-screen bg-slate-50" x-data="saleReturn()" x-init="init">
+<div class="flex gap-3" style="height:100%;min-height:0;" x-data="saleReturn()" x-init="init">
 
     <!-- LEFT PANEL - Return Cart -->
     <div class="w-2/5 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
@@ -162,7 +162,7 @@
 
         <!-- Products Grid -->
         <div class="flex-1 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-5 2xl:grid-cols-6 gap-2">
                 @foreach($products as $product)
                 @php
                     $stock = $product->stock->current_stock ?? 0;
@@ -172,7 +172,7 @@
                     class="group bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg hover:border-rose-200 hover:-translate-y-1 transition-all duration-200 {{ $isOutOfStock ? 'opacity-60 cursor-not-allowed' : '' }}">
 
                     <!-- Image -->
-                    <div class="h-24 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+                    <div class="h-14 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
                         @if($product->image && file_exists(storage_path('app/public/'.$product->image)))
                         <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
@@ -197,11 +197,11 @@
                     </div>
 
                     <!-- Content -->
-                    <div class="p-2.5">
-                        <h3 class="font-semibold text-gray-900 text-xs line-clamp-1 group-hover:text-rose-600 transition-colors">{{ $product->name }}</h3>
-                        <p class="text-[10px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
+                    <div class="p-1.5">
+                        <h3 class="font-semibold text-gray-900 text-[11px] line-clamp-1 group-hover:text-rose-600 transition-colors">{{ $product->name }}</h3>
+                        <p class="text-[9px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
                         <div class="flex items-center justify-between mt-1">
-                            <span class="text-sm font-bold text-rose-600">Rs {{ number_format($product->price) }}</span>
+                            <span class="text-xs font-bold text-rose-600">Rs {{ number_format($product->price) }}</span>
                             <span class="text-[9px] {{ $isOutOfStock ? 'text-red-600' : 'text-emerald-600' }} font-semibold">
                                 <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ $isOutOfStock ? 'bg-red-500' : 'bg-emerald-500' }}"></span>
                                 {{ $stock }}

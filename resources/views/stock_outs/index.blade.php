@@ -6,8 +6,8 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                 </svg>
             </div>
@@ -17,7 +17,7 @@
             </div>
         </div>
         <a href="{{ route('stock_outs.create') }}"
-            class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+            class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
             <svg class="w-3.5 h-3.5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -46,14 +46,14 @@
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-white to-blue-50/40 rounded-xl p-4 border border-blue-100 shadow-sm">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl p-4 border border-emerald-100 shadow-sm">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs text-blue-700 font-bold uppercase tracking-wider">Total Records</p>
+                    <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Records</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ $totalRecords }}</p>
                 </div>
-                <div class="bg-blue-100 p-2.5 rounded-lg border border-blue-200">
-                    <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-emerald-100 p-2.5 rounded-lg border border-emerald-200">
+                    <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                     </svg>
                 </div>
@@ -88,14 +88,14 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-white to-purple-50/40 rounded-xl p-4 border border-purple-100 shadow-sm">
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-xl p-4 border border-emerald-100 shadow-sm">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs text-purple-700 font-bold uppercase tracking-wider">Avg Quantity/Record</p>
-                    <p class="text-2xl font-bold text-purple-600 mt-1">{{ number_format($avgQuantity, 2) }}</p>
+                    <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Avg Quantity/Record</p>
+                    <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($avgQuantity, 2) }}</p>
                 </div>
-                <div class="bg-purple-100 p-2.5 rounded-lg border border-purple-200">
-                    <svg class="w-5 h-5 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-emerald-100 p-2.5 rounded-lg border border-emerald-200">
+                    <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                 </div>
@@ -120,7 +120,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($stockOuts as $stock)
-                    <tr class="hover:bg-blue-50/40 transition duration-200">
+                    <tr class="hover:bg-emerald-50/40 transition duration-200">
                         <td class="px-2 py-2 text-sm text-gray-500">{{ $stockOuts->firstItem() + $loop->index }}</td>
                         <td class="px-2 py-2">
                             <div class="font-semibold text-gray-900 text-sm">{{ $stock->product->name }}</div>

@@ -25,7 +25,7 @@
                 Back
             </a>
             <button type="submit" form="stockForm"
-                class="group flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-[11px] font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-[11px] font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                 </svg>
@@ -66,9 +66,9 @@
             @csrf
 
             {{-- ✅ COMPACT BARCODE SCAN BAR --}}
-            <div class="mb-3 p-2.5 rounded-lg bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+            <div class="mb-3 p-2.5 rounded-lg bg-gradient-to-r from-emerald-50 to-emerald-50 border border-emerald-200">
                 <div class="flex items-center gap-2">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                         </svg>
@@ -80,35 +80,35 @@
                                autocomplete="off"
                                spellcheck="false"
                                placeholder="📷 Scan barcode or type + Enter to select product..."
-                               class="w-full border-2 border-blue-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
+                               class="w-full border-2 border-emerald-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
                                onkeydown="handleScanKeyDown(event)">
                         <div id="scanStatus" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold"></div>
                     </div>
 
                     <button type="button"
                             onclick="lookupBarcode()"
-                            class="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                            class="flex-shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
                         🔍 Lookup
                     </button>
 
-                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-blue-600 bg-white px-2 py-1 rounded border border-blue-200 whitespace-nowrap">
+                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-white px-2 py-1 rounded border border-emerald-200 whitespace-nowrap">
                         0 scans
                     </span>
                 </div>
 
                 {{-- ✅ Live product info card --}}
-                <div id="scanProductInfo" class="hidden mt-2 pt-2 border-t border-blue-200 flex items-center justify-between gap-3 text-xs">
+                <div id="scanProductInfo" class="hidden mt-2 pt-2 border-t border-emerald-200 flex items-center justify-between gap-3 text-xs">
                     <div class="flex items-center gap-3">
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Product</span>
                             <p id="infoProductName" class="font-bold text-gray-900"></p>
                         </div>
-                        <div class="h-8 w-px bg-blue-200"></div>
+                        <div class="h-8 w-px bg-emerald-200"></div>
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Barcode</span>
                             <p id="infoProductBarcode" class="font-mono font-semibold text-gray-700"></p>
                         </div>
-                        <div class="h-8 w-px bg-blue-200"></div>
+                        <div class="h-8 w-px bg-emerald-200"></div>
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">In Stock</span>
                             <p id="infoProductStock" class="font-bold"></p>
@@ -130,7 +130,7 @@
 
                     <div class="relative" id="productDropdown">
                         <button type="button" onclick="toggleProductDropdown()" id="productTrigger"
-                            class="w-full flex items-center justify-between bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-left">
+                            class="w-full flex items-center justify-between bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-left">
                             <span id="productLabel" class="text-gray-400 truncate">Select Product</span>
                             <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform duration-200" id="productChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -144,7 +144,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                     </svg>
                                     <input type="text" id="productSearch" placeholder="Search by name / SKU / barcode..." autocomplete="off"
-                                        class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400">
+                                        class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder:text-gray-400">
                                 </div>
                             </div>
                             <ul id="productList" class="max-h-60 overflow-y-auto py-1">
@@ -155,7 +155,7 @@
                                         data-barcode="{{ $product->barcode }}"
                                         data-stock="{{ $product->stock->current_stock ?? ($product->stock->quantity ?? 0) }}"
                                         data-cost="{{ $product->cost_price ?? 0 }}"
-                                        class="product-option px-3 py-2 text-sm text-gray-900 cursor-pointer hover:bg-blue-50 transition-colors flex items-center justify-between gap-2">
+                                        class="product-option px-3 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition-colors flex items-center justify-between gap-2">
                                         <div class="min-w-0 flex-1">
                                             <div class="font-medium truncate">{{ $product->name }}</div>
                                             <div class="text-[10px] text-gray-500 font-mono">
@@ -179,14 +179,14 @@
                 <!-- Quantity -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Quantity *</label>
-                    <input type="number" step="0.01" name="quantity" id="quantityInput" value="{{ old('quantity') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" required>
+                    <input type="number" step="0.01" name="quantity" id="quantityInput" value="{{ old('quantity') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" required>
                     @error('quantity')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Stock Type -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Stock Type *</label>
-                    <select name="stock_type" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" required>
+                    <select name="stock_type" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" required>
                         <option value="in">📥 Stock In</option>
                         <option value="out">📤 Stock Out</option>
                     </select>
@@ -195,28 +195,28 @@
                 <!-- Cost per Unit -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Cost per Unit *</label>
-                    <input type="number" step="0.01" name="cost_per_unit" id="costInput" value="{{ old('cost_per_unit') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" required>
+                    <input type="number" step="0.01" name="cost_per_unit" id="costInput" value="{{ old('cost_per_unit') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" required>
                     @error('cost_per_unit')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Expiry Date -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Expiry Date</label>
-                    <input type="date" name="expiry_date" value="{{ old('expiry_date') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <input type="date" name="expiry_date" value="{{ old('expiry_date') }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                     @error('expiry_date')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Min Stock Level -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Min Stock Alert</label>
-                    <input type="number" name="min_stock_level" value="{{ old('min_stock_level', 10) }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <input type="number" name="min_stock_level" value="{{ old('min_stock_level', 10) }}" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                     @error('min_stock_level')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Location -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Location</label>
-                    <select name="location" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <select name="location" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                         <option value="Main Store" {{ old('location') == 'Main Store' ? 'selected' : '' }}>🏪 Main Store</option>
                         <option value="Warehouse A" {{ old('location') == 'Warehouse A' ? 'selected' : '' }}>🏭 Warehouse A</option>
                         <option value="Warehouse B" {{ old('location') == 'Warehouse B' ? 'selected' : '' }}>🏭 Warehouse B</option>
@@ -229,20 +229,20 @@
                 <!-- Batch Number -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Batch Number</label>
-                    <input type="text" name="batch_number" value="{{ old('batch_number') }}" placeholder="BATCH-2024-001" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <input type="text" name="batch_number" value="{{ old('batch_number') }}" placeholder="BATCH-2024-001" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                     @error('batch_number')<p class="text-red-500 text-[10px] mt-0.5">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Reference ID -->
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Reference ID</label>
-                    <input type="text" name="reference_id" value="{{ old('reference_id') }}" placeholder="Invoice/P.O #" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <input type="text" name="reference_id" value="{{ old('reference_id') }}" placeholder="Invoice/P.O #" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                 </div>
 
                 <!-- Remarks (full width) -->
                 <div class="md:col-span-2 lg:col-span-3">
                     <label class="block text-[10px] font-semibold text-gray-700 uppercase tracking-wider mb-1">Remarks</label>
-                    <textarea name="remarks" rows="2" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="Additional notes...">{{ old('remarks') }}</textarea>
+                    <textarea name="remarks" rows="2" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-900 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" placeholder="Additional notes...">{{ old('remarks') }}</textarea>
                 </div>
 
             </div>
@@ -524,9 +524,9 @@
         productLabel.classList.remove('text-gray-400');
         productLabel.classList.add('text-gray-900');
 
-        productList.querySelectorAll('.product-option').forEach(opt => opt.classList.remove('bg-blue-50'));
+        productList.querySelectorAll('.product-option').forEach(opt => opt.classList.remove('bg-emerald-50'));
         const matchingOption = productList.querySelector(`.product-option[data-id="${product.id}"]`);
-        if (matchingOption) matchingOption.classList.add('bg-blue-50');
+        if (matchingOption) matchingOption.classList.add('bg-emerald-50');
 
         infoProductName.textContent = product.name;
         infoProductBarcode.textContent = product.barcode || '—';
@@ -580,7 +580,7 @@
         let visibleCount = 0;
 
         options.forEach(opt => {
-            opt.classList.remove('bg-blue-50');
+            opt.classList.remove('bg-emerald-50');
             const name = (opt.dataset.name || '').toLowerCase();
             const sku = (opt.dataset.sku || '').toLowerCase();
             const barcode = (opt.dataset.barcode || '').toLowerCase();
@@ -617,19 +617,19 @@
     productSearch.addEventListener('keydown', (e) => {
         const visible = Array.from(productList.querySelectorAll('.product-option:not(.hidden)'));
         if (!visible.length) return;
-        let idx = visible.findIndex(o => o.classList.contains('bg-blue-50'));
+        let idx = visible.findIndex(o => o.classList.contains('bg-emerald-50'));
 
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx + 1) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            if (idx > -1) visible[idx].classList.remove('bg-blue-50');
+            if (idx > -1) visible[idx].classList.remove('bg-emerald-50');
             idx = (idx - 1 + visible.length) % visible.length;
-            visible[idx].classList.add('bg-blue-50');
+            visible[idx].classList.add('bg-emerald-50');
             visible[idx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter') {
             e.preventDefault();

@@ -25,7 +25,7 @@
                 Back
             </a>
             <button type="submit" form="stockOutForm"
-                class="group flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 text-[11px] font-semibold shadow-md hover:shadow-blue-500/30 border border-blue-400/20 hover:scale-105">
+                class="group flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-lg transition-all duration-200 text-[11px] font-semibold shadow-md hover:shadow-emerald-500/30 border border-emerald-400/20 hover:scale-105">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                 </svg>
@@ -67,9 +67,9 @@
             @method('PUT')
 
             {{-- ✅ COMPACT BARCODE SCAN BAR --}}
-            <div class="mb-3 p-2.5 rounded-lg bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+            <div class="mb-3 p-2.5 rounded-lg bg-gradient-to-r from-emerald-50 to-emerald-50 border border-emerald-200">
                 <div class="flex items-center gap-2">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                         </svg>
@@ -81,35 +81,35 @@
                                autocomplete="off"
                                spellcheck="false"
                                placeholder="📷 Scan barcode to change product (or leave blank to keep current)..."
-                               class="w-full border-2 border-blue-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
+                               class="w-full border-2 border-emerald-300 rounded-lg px-3 py-2 pr-24 bg-white text-gray-900 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 placeholder:text-gray-400 placeholder:font-sans"
                                onkeydown="handleScanKeyDown(event)">
                         <div id="scanStatus" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold"></div>
                     </div>
 
                     <button type="button"
                             onclick="lookupBarcode()"
-                            class="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                            class="flex-shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-sm whitespace-nowrap">
                         🔍 Lookup
                     </button>
 
-                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-blue-600 bg-white px-2 py-1 rounded border border-blue-200 whitespace-nowrap">
+                    <span id="scanCounter" class="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-white px-2 py-1 rounded border border-emerald-200 whitespace-nowrap">
                         0 scans
                     </span>
                 </div>
 
                 {{-- ✅ Live product info card --}}
-                <div id="scanProductInfo" class="hidden mt-2 pt-2 border-t border-blue-200 flex items-center justify-between gap-3 text-xs">
+                <div id="scanProductInfo" class="hidden mt-2 pt-2 border-t border-emerald-200 flex items-center justify-between gap-3 text-xs">
                     <div class="flex items-center gap-3">
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Product</span>
                             <p id="infoProductName" class="font-bold text-gray-900"></p>
                         </div>
-                        <div class="h-8 w-px bg-blue-200"></div>
+                        <div class="h-8 w-px bg-emerald-200"></div>
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Barcode</span>
                             <p id="infoProductBarcode" class="font-mono font-semibold text-gray-700"></p>
                         </div>
-                        <div class="h-8 w-px bg-blue-200"></div>
+                        <div class="h-8 w-px bg-emerald-200"></div>
                         <div>
                             <span class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">In Stock</span>
                             <p id="infoProductStock" class="font-bold"></p>

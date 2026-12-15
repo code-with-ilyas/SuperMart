@@ -46,7 +46,7 @@
                         Month <span class="text-rose-500">*</span>
                     </label>
                     <select name="month" id="monthSelect" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                         @foreach($months as $num => $name)
                             <option value="{{ $num }}" {{ old('month', $defaultMonth) == $num ? 'selected' : '' }}>
                                 {{ $name }}
@@ -61,7 +61,7 @@
                         Year <span class="text-rose-500">*</span>
                     </label>
                     <select name="year" id="yearSelect" required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                         @foreach($years as $y)
                             <option value="{{ $y }}" {{ old('year', $defaultYear) == $y ? 'selected' : '' }}>
                                 {{ $y }}
@@ -86,16 +86,16 @@
                     Notes (Optional)
                 </label>
                 <textarea name="notes" rows="3"
-                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     placeholder="Add any notes about this report...">{{ old('notes') }}</textarea>
             </div>
 
             {{-- Info --}}
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 flex gap-3">
-                <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6 flex gap-3">
+                <svg class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <div class="text-xs text-blue-800 space-y-1">
+                <div class="text-xs text-emerald-800 space-y-1">
                     <p><strong>Only one report per month</strong> is allowed.</p>
                     <p>The report captures the full month's stock movement (Opening → In → Out → Closing + Current Stock).</p>
                 </div>
@@ -108,7 +108,7 @@
                     Cancel
                 </a>
                 <button type="submit" id="submitBtn"
-                    class="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-sm font-bold shadow-md transition hover:scale-[1.02]">
+                    class="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-500 hover:to-emerald-500 text-white rounded-xl text-sm font-bold shadow-md transition hover:scale-[1.02]">
                     Generate Report
                 </button>
             </div>

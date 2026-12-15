@@ -7,8 +7,8 @@
     {{-- Page Header --}}
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
-            <div class="bg-indigo-50 rounded-xl p-2.5 border border-indigo-100">
-                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
@@ -19,7 +19,7 @@
         </div>
 
         <a href="{{ route('stock-reports.create') }}"
-           class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-indigo-500/30 hover:scale-105">
+           class="group flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-500 hover:to-emerald-500 text-white rounded-lg transition-all duration-200 text-xs font-semibold shadow-md hover:shadow-emerald-500/30 hover:scale-105">
             <svg class="w-3.5 h-3.5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -27,7 +27,7 @@
         </a>
     </div>
 
-    <div class="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 flex items-center gap-2 text-sm">
+    <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 text-sm">
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
@@ -62,9 +62,9 @@
             <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Purchase Value</p>
             <p class="text-2xl font-bold text-emerald-600 mt-1">Rs {{ number_format($stats['total_purchase'], 2) }}</p>
         </div>
-        <div class="bg-gradient-to-br from-white to-blue-50/40 rounded-2xl border border-blue-100 p-5">
-            <p class="text-xs text-blue-700 font-bold uppercase tracking-wider">Total Sale Value</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1">Rs {{ number_format($stats['total_sale'], 2) }}</p>
+        <div class="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 p-5">
+            <p class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Sale Value</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">Rs {{ number_format($stats['total_sale'], 2) }}</p>
         </div>
     </div>
 
@@ -74,10 +74,10 @@
             <div class="md:col-span-4">
                 <input type="text" name="search" value="{{ request('search') }}"
                     placeholder="Search by report title..."
-                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
             </div>
             <div class="md:col-span-2">
-                <select name="year" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                <select name="year" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     <option value="">All Years</option>
                     @foreach($years as $y)
                         <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -85,7 +85,7 @@
                 </select>
             </div>
             <div class="md:col-span-2">
-                <select name="month" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                <select name="month" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
                     <option value="">All Months</option>
                     @foreach($months as $num => $name)
                         <option value="{{ $num }}" {{ request('month') == $num ? 'selected' : '' }}>{{ $name }}</option>
@@ -114,12 +114,12 @@
     @if($reports->count() > 0)
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach($reports as $report)
-                <div class="bg-white rounded-2xl border border-slate-200 hover:shadow-lg hover:border-indigo-300 transition-all duration-300 overflow-hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 overflow-hidden">
 
                     {{-- Card Header --}}
-                    <div class="bg-gradient-to-r from-indigo-500 to-violet-600 p-4">
+                    <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 p-4">
                         <p class="text-white font-bold text-sm truncate">{{ $report->title }}</p>
-                        <p class="text-indigo-100 text-xs mt-0.5">{{ $report->date_range }}</p>
+                        <p class="text-emerald-100 text-xs mt-0.5">{{ $report->date_range }}</p>
                     </div>
 
                     {{-- Card Body --}}
@@ -142,12 +142,12 @@
                                 <p class="text-sm font-bold text-rose-600">{{ number_format($report->total_stock_out, 2) }}</p>
                             </div>
                             <div>
-                                <p class="text-[10px] text-indigo-700 font-bold uppercase tracking-wider">Closing</p>
-                                <p class="text-sm font-bold text-indigo-600">{{ number_format($report->total_closing, 2) }}</p>
+                                <p class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Closing</p>
+                                <p class="text-sm font-bold text-emerald-600">{{ number_format($report->total_closing, 2) }}</p>
                             </div>
                             <div>
-                                <p class="text-[10px] text-violet-700 font-bold uppercase tracking-wider">Current</p>
-                                <p class="text-sm font-bold text-violet-600">{{ number_format($report->total_current_stock, 2) }}</p>
+                                <p class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Current</p>
+                                <p class="text-sm font-bold text-emerald-600">{{ number_format($report->total_current_stock, 2) }}</p>
                             </div>
                         </div>
 
@@ -158,7 +158,7 @@
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-xs text-slate-500">Sale Value</span>
-                                <span class="text-xs font-semibold text-blue-600">Rs {{ number_format($report->total_sale_value, 2) }}</span>
+                                <span class="text-xs font-semibold text-emerald-600">Rs {{ number_format($report->total_sale_value, 2) }}</span>
                             </div>
                         </div>
 
@@ -171,7 +171,7 @@
                         {{-- Actions --}}
                         <div class="flex items-center gap-2 mt-4">
                             <a href="{{ route('stock-reports.show', $report) }}"
-                               class="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold transition">
+                               class="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold transition">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -207,15 +207,15 @@
         @endif
     @else
         <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center">
-            <div class="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
             <h3 class="text-base font-bold text-slate-900 mb-1">No reports yet</h3>
             <p class="text-sm text-slate-500 mb-4">Generate your first stock report to see it here.</p>
             <a href="{{ route('stock-reports.create') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
+               class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
                 </svg>

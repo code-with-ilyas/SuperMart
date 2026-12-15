@@ -18,11 +18,11 @@
         margin: 0;
     }
     .pro-checkbox:hover {
-        border-color: #0A2540;
+        border-color: #0B1F3A;
     }
     .pro-checkbox:checked {
-        background-color: #0A2540 !important;
-        border-color: #0A2540 !important;
+        background-color: #0B1F3A !important;
+        border-color: #0B1F3A !important;
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
         background-position: center;
         background-repeat: no-repeat;
@@ -36,12 +36,12 @@
         user-select: none;
     }
     .pro-check-tile:hover {
-        border-color: #123A62 !important;
+        border-color: #0E2A4A !important;
     }
     .pro-check-tile:has(.pro-checkbox:checked) {
-        border-color: #0A2540 !important;
-        background-color: rgba(10, 37, 64, 0.06) !important;
-        box-shadow: 0 2px 8px rgba(10, 37, 64, 0.08);
+        border-color: #0B1F3A !important;
+        background-color: rgba(11, 31, 58, 0.06) !important;
+        box-shadow: 0 2px 8px rgba(11, 31, 58, 0.08);
     }
 </style>
 <div class="container-fluid px-0"
@@ -64,7 +64,7 @@
 
     {{-- Modern Hero Banner --}}
     <div class="rounded-4 p-4 mb-4 text-white shadow-sm"
-         style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+         style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-pill mb-2"
@@ -78,7 +78,7 @@
             </div>
             <button type="button" @click="showWizard = !showWizard"
                     class="btn fw-bold text-white px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm"
-                    style="background: #00A651; border-radius: 12px;">
+                    style="background: #10b981; border-radius: 12px;">
                 <i class="fas" :class="showWizard ? 'fa-times' : 'fa-plus-circle'"></i>
                 <span x-text="showWizard ? 'Close Onboarding Wizard' : 'Onboard New Client'"></span>
             </button>
@@ -134,7 +134,7 @@
 
     {{-- 4-Section Transactional Onboarding Wizard --}}
     <div x-show="showWizard" x-transition class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-        <div class="card-header py-3 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0A2540;">
+        <div class="card-header py-3 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0B1F3A;">
             <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">
                 <i class="fas fa-magic me-2 text-success"></i> New Client Onboarding Wizard
             </h5>
@@ -154,8 +154,8 @@
 
             {{-- Section 1 --}}
             <div class="p-3 rounded-4 border mb-3" style="background: #F1F5F9;">
-                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0A2540; font-size: 14px;">
-                    <span class="badge rounded-pill" style="background: #0A2540;">01</span> Organization &amp; Owner Account
+                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 14px;">
+                    <span class="badge rounded-pill" style="background: #0B1F3A;">01</span> Organization &amp; Owner Account
                 </div>
                 <div class="row g-3">
                     <div class="col-md-4">
@@ -199,76 +199,76 @@
 
             {{-- Section 2 & 3 (Two Separate Rows with Primary Checkboxes) --}}
             <div class="p-3 rounded-4 border mb-3" style="background: #F1F5F9;">
-                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0A2540; font-size: 14px;">
-                    <span class="badge rounded-pill" style="background: #123A62;">02</span> Access Mode &amp; Branch Limit
+                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 14px;">
+                    <span class="badge rounded-pill" style="background: #0E2A4A;">02</span> Access Mode &amp; Branch Limit
                 </div>
                 <div class="row g-3 align-items-center">
                     <div class="col-md-4">
                         <label class="pro-check-tile d-flex align-items-center gap-2 p-3 rounded-3 w-100"
-                               :style="mode === 'single' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.05) !important;' : ''"
+                               :style="mode === 'single' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.05) !important;' : ''"
                                style="cursor: pointer;">
-                            <input type="radio" name="mode" value="single" x-model="mode" class="pro-checkbox" style="accent-color: #0A2540;">
+                            <input type="radio" name="mode" value="single" x-model="mode" class="pro-checkbox" style="accent-color: #0B1F3A;">
                             <div>
-                                <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Single Branch</div>
+                                <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Single Branch</div>
                                 <div class="text-muted" style="font-size: 11px;">Locked to 1 primary store</div>
                             </div>
                         </label>
                     </div>
                     <div class="col-md-4">
                         <label class="pro-check-tile d-flex align-items-center gap-2 p-3 rounded-3 w-100"
-                               :style="mode === 'multiple' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.05) !important;' : ''"
+                               :style="mode === 'multiple' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.05) !important;' : ''"
                                style="cursor: pointer;">
-                            <input type="radio" name="mode" value="multiple" x-model="mode" class="pro-checkbox" style="accent-color: #0A2540;">
+                            <input type="radio" name="mode" value="multiple" x-model="mode" class="pro-checkbox" style="accent-color: #0B1F3A;">
                             <div>
-                                <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Multiple Branches</div>
+                                <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Multiple Branches</div>
                                 <div class="text-muted" style="font-size: 11px;">Multi-branch retail chain</div>
                             </div>
                         </label>
                     </div>
                     <div class="col-md-4" x-show="mode === 'multiple'">
-                        <label class="form-label fw-semibold small mb-1" style="color: #0A2540;">Max Branch Limit (blank = unlimited)</label>
+                        <label class="form-label fw-semibold small mb-1" style="color: #0B1F3A;">Max Branch Limit (blank = unlimited)</label>
                         <input type="number" name="branch_limit" value="{{ old('branch_limit') }}" min="1" placeholder="∞" class="form-control bg-white">
                     </div>
                 </div>
             </div>
 
             <div class="p-3 rounded-4 border mb-3" style="background: #F1F5F9;">
-                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0A2540; font-size: 14px;">
-                    <span class="badge rounded-pill" style="background: #00A651;">03</span> Subscription Plan &amp; Expiry
+                <div class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 14px;">
+                    <span class="badge rounded-pill" style="background: #10b981;">03</span> Subscription Plan &amp; Expiry
                 </div>
                 <div class="row g-3 align-items-center">
                     <div class="col-md-3">
                         <label class="pro-check-tile d-flex align-items-center gap-2 p-3 rounded-3 w-100"
-                               :style="subType === 'lifetime' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.05) !important;' : ''"
+                               :style="subType === 'lifetime' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.05) !important;' : ''"
                                style="cursor: pointer;">
-                            <input type="radio" name="subscription_type" value="lifetime" x-model="subType" class="pro-checkbox" style="accent-color: #0A2540;">
+                            <input type="radio" name="subscription_type" value="lifetime" x-model="subType" class="pro-checkbox" style="accent-color: #0B1F3A;">
                             <div>
-                                <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Lifetime</div>
+                                <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Lifetime</div>
                                 <div class="text-muted" style="font-size: 11px;">Never expires</div>
                             </div>
                         </label>
                     </div>
                     <div class="col-md-3">
                         <label class="pro-check-tile d-flex align-items-center gap-2 p-3 rounded-3 w-100"
-                               :style="subType === 'expiring' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.05) !important;' : ''"
+                               :style="subType === 'expiring' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.05) !important;' : ''"
                                style="cursor: pointer;">
-                            <input type="radio" name="subscription_type" value="expiring" x-model="subType" class="pro-checkbox" style="accent-color: #0A2540;">
+                            <input type="radio" name="subscription_type" value="expiring" x-model="subType" class="pro-checkbox" style="accent-color: #0B1F3A;">
                             <div>
-                                <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Expiring Plan</div>
+                                <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Expiring Plan</div>
                                 <div class="text-muted" style="font-size: 11px;">With 7-day grace</div>
                             </div>
                         </label>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label fw-semibold small mb-1" style="color: #0A2540;">Amount (Rs.)</label>
+                        <label class="form-label fw-semibold small mb-1" style="color: #0B1F3A;">Amount (Rs.)</label>
                         <input type="number" step="0.01" name="subscription_amount" value="{{ old('subscription_amount', 0) }}" class="form-control bg-white">
                     </div>
                     <div class="col-md-2" x-show="subType === 'expiring'">
-                        <label class="form-label fw-semibold small mb-1" style="color: #0A2540;">Expiry Date</label>
+                        <label class="form-label fw-semibold small mb-1" style="color: #0B1F3A;">Expiry Date</label>
                         <input type="date" name="subscription_expires_at" value="{{ old('subscription_expires_at', now()->addMonth()->format('Y-m-d')) }}" class="form-control bg-white">
                     </div>
                     <div class="col-md-2" x-show="subType === 'expiring'">
-                        <label class="form-label fw-semibold small mb-1" style="color: #0A2540;">Grace Days</label>
+                        <label class="form-label fw-semibold small mb-1" style="color: #0B1F3A;">Grace Days</label>
                         <input type="number" name="grace_days" value="{{ old('grace_days', 7) }}" min="0" class="form-control bg-white">
                     </div>
                 </div>
@@ -277,13 +277,13 @@
             {{-- Section 4 --}}
             <div class="p-3 rounded-4 border mb-4" style="background: #F1F5F9;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fw-bold d-flex align-items-center gap-2" style="color: #0A2540; font-size: 14px;">
-                        <span class="badge rounded-pill" style="background: #0A2540;">04</span> Enabled Modules &amp; Permissions
+                    <div class="fw-bold d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 14px;">
+                        <span class="badge rounded-pill" style="background: #0B1F3A;">04</span> Enabled Modules &amp; Permissions
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button"
                                 @click="$el.closest('form').querySelectorAll('.wizard-module-cb').forEach(cb => cb.checked = true)"
-                                class="btn btn-sm text-white fw-semibold" style="background: #0A2540;">Select All</button>
+                                class="btn btn-sm text-white fw-semibold" style="background: #0B1F3A;">Select All</button>
                         <button type="button"
                                 @click="$el.closest('form').querySelectorAll('.wizard-module-cb').forEach(cb => cb.checked = false)"
                                 class="btn btn-sm btn-outline-secondary bg-white">Clear All</button>
@@ -293,11 +293,11 @@
                     @foreach($modules as $key => $label)
                         <div class="col-md-3 col-sm-6">
                             <label class="pro-check-tile d-flex align-items-center gap-2 p-2 rounded-3"
-                                   style="font-size: 12px; cursor: pointer; border-color: #0A2540 !important;">
+                                   style="font-size: 12px; cursor: pointer; border-color: #0B1F3A !important;">
                                 <input type="checkbox" name="enabled_modules[]" value="{{ $key }}" checked
                                        class="pro-checkbox wizard-module-cb"
-                                       style="accent-color: #0A2540;">
-                                <span class="fw-medium" style="color: #0A2540;">{{ $label }}</span>
+                                       style="accent-color: #0B1F3A;">
+                                <span class="fw-medium" style="color: #0B1F3A;">{{ $label }}</span>
                             </label>
                         </div>
                     @endforeach
@@ -305,7 +305,7 @@
             </div>
 
             <div class="text-end">
-                <button type="submit" class="btn fw-bold text-white px-5 py-2" style="background: #00A651; border-radius: 10px;">
+                <button type="submit" class="btn fw-bold text-white px-5 py-2" style="background: #10b981; border-radius: 10px;">
                     <i class="fas fa-check-circle me-1"></i> Create Client Workspace
                 </button>
             </div>
@@ -342,8 +342,8 @@
                     <button type="button" @click="statusFilter = '{{ $pillKey }}'"
                             class="btn btn-sm fw-semibold px-3 py-1"
                             :style="statusFilter === '{{ $pillKey }}'
-                                ? 'background: #0A2540; color: #ffffff; border-radius: 999px;'
-                                : 'background: #F1F5F9; color: #0A2540; border-radius: 999px;'">
+                                ? 'background: #0B1F3A; color: #ffffff; border-radius: 999px;'
+                                : 'background: #F1F5F9; color: #0B1F3A; border-radius: 999px;'">
                         {{ $pillLabel }}
                     </button>
                 @endforeach
@@ -366,7 +366,7 @@
 
             {{-- Card Header --}}
             <div class="p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3 text-white"
-                 style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+                 style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
                 <div class="d-flex align-items-center gap-3">
                     @if($avatar)
                         <img src="{{ $avatar }}" alt="{{ $tenant->owner_name }}" class="rounded-circle object-fit-cover"
@@ -381,7 +381,7 @@
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <h5 class="mb-0 fw-bold text-white" style="font-size: 17px;">{{ $tenant->name }}</h5>
                             <span class="badge rounded-pill"
-                                  style="background: {{ in_array($st, ['LIFETIME', 'ACTIVE']) ? '#00A651' : ($st === 'GRACE PERIOD' ? '#d97706' : '#E11D2E') }}; font-size: 10px;">
+                                  style="background: {{ in_array($st, ['LIFETIME', 'ACTIVE']) ? '#10b981' : ($st === 'GRACE PERIOD' ? '#d97706' : '#E11D2E') }}; font-size: 10px;">
                                 {{ $st }}
                             </span>
                         </div>
@@ -407,7 +407,7 @@
                         @csrf
                         @method('PATCH')
                         <button type="submit" class="btn btn-sm fw-semibold text-white px-3"
-                                style="background: {{ $tenant->is_active ? '#E11D2E' : '#00A651' }}; border-radius: 10px;">
+                                style="background: {{ $tenant->is_active ? '#E11D2E' : '#10b981' }}; border-radius: 10px;">
                             {{ $tenant->is_active ? 'Suspend' : 'Activate' }}
                         </button>
                     </form>
@@ -423,8 +423,8 @@
                     @csrf
                     @method('PATCH')
                     <div class="px-4 py-2 d-flex justify-content-between align-items-center border-bottom" style="background: #F1F5F9;">
-                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0A2540; font-size: 13px;">
-                            <i class="fas fa-store" style="color: #0A2540;"></i> Account Details &amp; Branding
+                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 13px;">
+                            <i class="fas fa-store" style="color: #0B1F3A;"></i> Account Details &amp; Branding
                         </span>
                         <span class="text-muted" style="font-size: 11px;">Ye naam poore software aur prints par aayega</span>
                     </div>
@@ -461,7 +461,7 @@
                                 @endif
                             </div>
                             <div class="col-md-4">
-                                <button type="submit" class="btn btn-sm text-white w-100 fw-semibold py-2" style="background: #0A2540; border-radius: 8px;">
+                                <button type="submit" class="btn btn-sm text-white w-100 fw-semibold py-2" style="background: #0B1F3A; border-radius: 8px;">
                                     <i class="fas fa-save me-1"></i> Save Account &amp; Branding
                                 </button>
                             </div>
@@ -476,10 +476,10 @@
                     @csrf
                     @method('PATCH')
                     <div class="px-4 py-2 d-flex justify-content-between align-items-center border-bottom" style="background: #F1F5F9;">
-                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0A2540; font-size: 13px;">
-                            <i class="fas fa-code-branch" style="color: #0A2540;"></i> Access Mode &amp; Branch Limit
+                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 13px;">
+                            <i class="fas fa-code-branch" style="color: #0B1F3A;"></i> Access Mode &amp; Branch Limit
                         </span>
-                        <span class="badge rounded-pill" style="background: #0A2540; font-size: 11px;">
+                        <span class="badge rounded-pill" style="background: #0B1F3A; font-size: 11px;">
                             {{ $tenant->branchLimitLabel() }}
                         </span>
                     </div>
@@ -487,24 +487,24 @@
                         <div class="row g-3 align-items-center">
                             <div class="col-md-4">
                                 <label class="pro-check-tile d-flex align-items-center gap-2 p-2 px-3 rounded-3 w-100"
-                                       :style="cardMode === 'single' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.06);' : 'background: #ffffff;'"
+                                       :style="cardMode === 'single' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.06);' : 'background: #ffffff;'"
                                        style="cursor: pointer;">
                                     <input type="radio" name="mode" value="single" x-model="cardMode"
-                                           class="pro-checkbox" style="accent-color: #0A2540;">
+                                           class="pro-checkbox" style="accent-color: #0B1F3A;">
                                     <div>
-                                        <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Single Branch</div>
+                                        <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Single Branch</div>
                                         <div class="text-muted" style="font-size: 11px;">1 Store Only</div>
                                     </div>
                                 </label>
                             </div>
                             <div class="col-md-4">
                                 <label class="pro-check-tile d-flex align-items-center gap-2 p-2 px-3 rounded-3 w-100"
-                                       :style="cardMode === 'multiple' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.06);' : 'background: #ffffff;'"
+                                       :style="cardMode === 'multiple' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.06);' : 'background: #ffffff;'"
                                        style="cursor: pointer;">
                                     <input type="radio" name="mode" value="multiple" x-model="cardMode"
-                                           class="pro-checkbox" style="accent-color: #0A2540;">
+                                           class="pro-checkbox" style="accent-color: #0B1F3A;">
                                     <div>
-                                        <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Multiple Branches</div>
+                                        <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Multiple Branches</div>
                                         <div class="text-muted" style="font-size: 11px;">Multi-Store Chain</div>
                                     </div>
                                 </label>
@@ -522,7 +522,7 @@
                             <div class="col-md-2">
                                 <label class="form-label d-none d-md-block mb-1" style="font-size: 10px;">&nbsp;</label>
                                 <button type="submit" class="btn btn-sm text-white w-100 fw-semibold py-2"
-                                        style="background: #0A2540; border-radius: 8px;">
+                                        style="background: #0B1F3A; border-radius: 8px;">
                                     <i class="fas fa-save me-1"></i> Save Mode
                                 </button>
                             </div>
@@ -537,10 +537,10 @@
                     @csrf
                     @method('PATCH')
                     <div class="px-4 py-2 d-flex justify-content-between align-items-center border-bottom" style="background: #F1F5F9;">
-                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0A2540; font-size: 13px;">
-                            <i class="fas fa-credit-card" style="color: #00A651;"></i> Subscription Plan &amp; Expiry
+                        <span class="fw-bold d-flex align-items-center gap-2" style="color: #0B1F3A; font-size: 13px;">
+                            <i class="fas fa-credit-card" style="color: #10b981;"></i> Subscription Plan &amp; Expiry
                         </span>
-                        <span class="badge rounded-pill" style="background: {{ $tenant->isLifetime() ? '#00A651' : '#123A62' }}; font-size: 11px;">
+                        <span class="badge rounded-pill" style="background: {{ $tenant->isLifetime() ? '#10b981' : '#0E2A4A' }}; font-size: 11px;">
                             {{ $tenant->isLifetime() ? 'Lifetime Access' : ($tenant->subscription_expires_at ? 'Expires ' . $tenant->subscription_expires_at->format('d M Y') : 'Expiring Plan') }}
                         </span>
                     </div>
@@ -548,24 +548,24 @@
                         <div class="row g-3 align-items-center">
                             <div class="col-md-3">
                                 <label class="pro-check-tile d-flex align-items-center gap-2 p-2 px-3 rounded-3 w-100"
-                                       :style="cardSub === 'lifetime' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.06);' : 'background: #ffffff;'"
+                                       :style="cardSub === 'lifetime' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.06);' : 'background: #ffffff;'"
                                        style="cursor: pointer;">
                                     <input type="radio" name="subscription_type" value="lifetime" x-model="cardSub"
-                                           class="pro-checkbox" style="accent-color: #0A2540;">
+                                           class="pro-checkbox" style="accent-color: #0B1F3A;">
                                     <div>
-                                        <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Lifetime</div>
+                                        <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Lifetime</div>
                                         <div class="text-muted" style="font-size: 11px;">No expiry</div>
                                     </div>
                                 </label>
                             </div>
                             <div class="col-md-3">
                                 <label class="pro-check-tile d-flex align-items-center gap-2 p-2 px-3 rounded-3 w-100"
-                                       :style="cardSub === 'expiring' ? 'border-color: #0A2540 !important; background: rgba(10,37,64,0.06);' : 'background: #ffffff;'"
+                                       :style="cardSub === 'expiring' ? 'border-color: #0B1F3A !important; background: rgba(11,31,58,0.06);' : 'background: #ffffff;'"
                                        style="cursor: pointer;">
                                     <input type="radio" name="subscription_type" value="expiring" x-model="cardSub"
-                                           class="pro-checkbox" style="accent-color: #0A2540;">
+                                           class="pro-checkbox" style="accent-color: #0B1F3A;">
                                     <div>
-                                        <div class="fw-bold" style="color: #0A2540; font-size: 13px;">Expiring Plan</div>
+                                        <div class="fw-bold" style="color: #0B1F3A; font-size: 13px;">Expiring Plan</div>
                                         <div class="text-muted" style="font-size: 11px;">7-day grace</div>
                                     </div>
                                 </label>
@@ -591,7 +591,7 @@
                             <div class="col-md-2">
                                 <label class="form-label d-none d-md-block mb-1" style="font-size: 10px;">&nbsp;</label>
                                 <button type="submit" class="btn btn-sm text-white w-100 fw-semibold py-2"
-                                        style="background: #00A651; border-radius: 8px;">
+                                        style="background: #10b981; border-radius: 8px;">
                                     <i class="fas fa-sync-alt me-1"></i> Update Plan
                                 </button>
                             </div>
@@ -607,8 +607,8 @@
                     <button type="button" @click="activeTab = activeTab === 'modules' ? null : 'modules'"
                             class="btn btn-sm fw-semibold px-3 py-2"
                             :style="activeTab === 'modules'
-                                ? 'background: #0A2540; color: #ffffff; border-radius: 10px;'
-                                : 'background: #F1F5F9; color: #0A2540; border-radius: 10px;'">
+                                ? 'background: #0B1F3A; color: #ffffff; border-radius: 10px;'
+                                : 'background: #F1F5F9; color: #0B1F3A; border-radius: 10px;'">
                         <i class="fas fa-cubes me-1"></i>
                         Assigned Modules ({{ $assignedCount }} / {{ count($modules) }})
                     </button>
@@ -616,8 +616,8 @@
                     <button type="button" @click="activeTab = activeTab === 'users' ? null : 'users'"
                             class="btn btn-sm fw-semibold px-3 py-2"
                             :style="activeTab === 'users'
-                                ? 'background: #123A62; color: #ffffff; border-radius: 10px;'
-                                : 'background: #F1F5F9; color: #0A2540; border-radius: 10px;'">
+                                ? 'background: #0E2A4A; color: #ffffff; border-radius: 10px;'
+                                : 'background: #F1F5F9; color: #0B1F3A; border-radius: 10px;'">
                         <i class="fas fa-users me-1"></i>
                         Users &amp; Branches ({{ $tenant->users_count }} Users, {{ $tenant->branches_count }} Branches)
                     </button>
@@ -627,12 +627,12 @@
                 <div x-show="activeTab === 'users'" x-transition class="mt-3 p-3 rounded-4 border" style="background: #F1F5F9;">
                     <div class="row g-3">
                         <div class="col-lg-8">
-                            <div class="fw-bold mb-2" style="color: #0A2540; font-size: 13px;">
+                            <div class="fw-bold mb-2" style="color: #0B1F3A; font-size: 13px;">
                                 Registered Users ({{ $tenant->users->count() }})
                             </div>
                             <div class="table-responsive bg-white rounded-3 border">
                                 <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12px;">
-                                    <thead style="background: #0A2540; color: #ffffff;">
+                                    <thead style="background: #0B1F3A; color: #ffffff;">
                                         <tr>
                                             <th class="ps-3 py-2">Name</th>
                                             <th class="py-2">Email</th>
@@ -644,7 +644,7 @@
                                     <tbody>
                                         @forelse($tenant->users as $u)
                                             <tr>
-                                                <td class="ps-3 fw-semibold" style="color: #0A2540;">{{ $u->name }}</td>
+                                                <td class="ps-3 fw-semibold" style="color: #0B1F3A;">{{ $u->name }}</td>
                                                 <td>{{ $u->email }}</td>
                                                 <td>{{ ucfirst($u->role) }}</td>
                                                 <td>{{ $u->branch?->name ?? 'Unassigned' }}</td>
@@ -661,12 +661,12 @@
                         </div>
 
                         <div class="col-lg-4">
-                            <div class="fw-bold mb-2" style="color: #0A2540; font-size: 13px;">
+                            <div class="fw-bold mb-2" style="color: #0B1F3A; font-size: 13px;">
                                 Branches ({{ $tenant->branches->count() }})
                             </div>
                             <div class="table-responsive bg-white rounded-3 border">
                                 <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12px;">
-                                    <thead style="background: #123A62; color: #ffffff;">
+                                    <thead style="background: #0E2A4A; color: #ffffff;">
                                         <tr>
                                             <th class="ps-3 py-2">Branch</th>
                                             <th class="py-2">Code</th>
@@ -676,7 +676,7 @@
                                     <tbody>
                                         @forelse($tenant->branches as $b)
                                             <tr>
-                                                <td class="ps-3 fw-semibold" style="color: #0A2540;">
+                                                <td class="ps-3 fw-semibold" style="color: #0B1F3A;">
                                                     {{ $b->name }}{{ $b->is_primary ? ' (Primary)' : '' }}
                                                 </td>
                                                 <td>{{ $b->code ?? 'N/A' }}</td>
@@ -700,11 +700,11 @@
                     @csrf
                     @method('PATCH')
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small fw-bold" style="color: #0A2540;">Assigned &amp; Enabled ERP Modules</span>
+                        <span class="small fw-bold" style="color: #0B1F3A;">Assigned &amp; Enabled ERP Modules</span>
                         <div class="d-flex gap-2">
                             <button type="button"
                                     @click="$el.closest('form').querySelectorAll('.tenant-mod-cb').forEach(cb => cb.checked = true)"
-                                    class="btn btn-sm text-white fw-semibold" style="background: #0A2540;">Select All</button>
+                                    class="btn btn-sm text-white fw-semibold" style="background: #0B1F3A;">Select All</button>
                             <button type="button"
                                     @click="$el.closest('form').querySelectorAll('.tenant-mod-cb').forEach(cb => cb.checked = false)"
                                     class="btn btn-sm btn-outline-secondary bg-white">Clear All</button>
@@ -714,17 +714,17 @@
                         @foreach($modules as $key => $label)
                             <div class="col-md-3 col-sm-6">
                                 <label class="pro-check-tile d-flex align-items-center gap-2 p-2 rounded-3"
-                                       style="font-size: 12px; cursor: pointer; border-color: {{ $tenant->hasModule($key) ? '#0A2540' : '#dee2e6' }} !important;">
+                                       style="font-size: 12px; cursor: pointer; border-color: {{ $tenant->hasModule($key) ? '#0B1F3A' : '#dee2e6' }} !important;">
                                     <input type="checkbox" name="enabled_modules[]" value="{{ $key }}"
                                            {{ $tenant->hasModule($key) ? 'checked' : '' }}
                                            class="pro-checkbox tenant-mod-cb"
-                                           style="accent-color: #0A2540;">
-                                    <span class="fw-medium" style="color: #0A2540;">{{ $label }}</span>
+                                           style="accent-color: #0B1F3A;">
+                                    <span class="fw-medium" style="color: #0B1F3A;">{{ $label }}</span>
                                 </label>
                             </div>
                         @endforeach
                     </div>
-                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background: #0A2540; border-radius: 8px;">
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background: #0B1F3A; border-radius: 8px;">
                         Save Module Permissions
                     </button>
                 </form>

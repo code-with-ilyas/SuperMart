@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid px-0">
     <div class="rounded-4 p-4 mb-4 text-white shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3"
-         style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+         style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
         <div>
             <div class="text-uppercase fw-bold mb-1" style="font-size: 11px; letter-spacing: 1.4px; color: #93c5fd;">
                 SUPPLIER RETURNS
@@ -30,7 +30,7 @@
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+                <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                     <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">New Purchase Return</h5>
                 </div>
                 <form method="POST" action="{{ route('purchase-returns.store') }}" class="card-body p-4">
@@ -89,7 +89,7 @@
                         <label class="form-label fw-semibold small">Reason</label>
                         <textarea name="reason" rows="2" class="form-control"></textarea>
                     </div>
-                    <button type="submit" class="btn fw-semibold text-white w-100 py-2" style="background: #0A2540; border-radius: 10px;">
+                    <button type="submit" class="btn fw-semibold text-white w-100 py-2" style="background: #0B1F3A; border-radius: 10px;">
                         Save Purchase Return
                     </button>
                 </form>
@@ -98,12 +98,12 @@
 
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+                <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                     <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">Purchase Return History</h5>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                        <thead style="background: #F1F5F9; color: #0A2540;">
+                        <thead style="background: #F1F5F9; color: #0B1F3A;">
                             <tr>
                                 <th class="ps-4">Date</th>
                                 <th>Supplier / Product</th>
@@ -118,13 +118,13 @@
                                 <tr>
                                     <td class="ps-4">{{ $r->return_date?->format('d M Y') }}</td>
                                     <td>
-                                        <div class="fw-bold" style="color: #0A2540;">{{ $r->product?->name ?? 'N/A' }}</div>
+                                        <div class="fw-bold" style="color: #0B1F3A;">{{ $r->product?->name ?? 'N/A' }}</div>
                                         <div class="text-muted" style="font-size: 11px;">{{ $r->supplier?->name ?? 'N/A' }} • Purchase #{{ $r->supplier_purchase_id }}</div>
                                     </td>
                                     <td>{{ $r->quantity }} × Rs. {{ number_format((float) $r->price, 2) }}</td>
                                     <td class="fw-bold" style="color: #E11D2E;">Rs. {{ number_format((float) $r->total_amount, 2) }}</td>
                                     <td>
-                                        <span class="badge" style="background: {{ $r->status === 'completed' ? '#00A651' : '#123A62' }};">
+                                        <span class="badge" style="background: {{ $r->status === 'completed' ? '#10b981' : '#0E2A4A' }};">
                                             {{ ucfirst($r->status) }}
                                         </span>
                                     </td>

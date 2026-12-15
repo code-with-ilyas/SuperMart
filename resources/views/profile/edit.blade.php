@@ -12,7 +12,7 @@
 <div class="container-fluid px-0">
     {{-- Profile Hero Banner --}}
     <div class="rounded-4 p-4 mb-4 text-white shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3"
-         style="background: linear-gradient(135deg, #0A2540 0%, #123A62 100%);">
+         style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
         <div class="d-flex align-items-center gap-3">
             @if($user->avatarUrl())
                 <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}"
@@ -30,7 +30,7 @@
                 </div>
                 <h2 class="fw-bold mb-1 text-white" style="font-size: 24px;">{{ $user->name }}</h2>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="badge px-2 py-1" style="background: #00A651; font-size: 11px;">
+                    <span class="badge px-2 py-1" style="background: #10b981; font-size: 11px;">
                         {{ $pillBrand['full_name'] }}
                     </span>
                     <span class="badge px-2 py-1" style="background: rgba(255,255,255,0.16); font-size: 11px;">
@@ -64,32 +64,32 @@
 
     {{-- Account & Login Details Strip --}}
     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-        <div class="card-header py-2 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0A2540;">
+        <div class="card-header py-2 px-4 text-white d-flex justify-content-between align-items-center" style="background: #0B1F3A;">
             <span class="fw-bold" style="font-size: 13px;"><i class="fas fa-id-card me-2"></i> Login &amp; Membership Details</span>
-            <span class="badge" style="background: #00A651; font-size: 11px;">Joined {{ $user->created_at?->format('F Y') ?? 'N/A' }}</span>
+            <span class="badge" style="background: #10b981; font-size: 11px;">Joined {{ $user->created_at?->format('F Y') ?? 'N/A' }}</span>
         </div>
         <div class="card-body p-3 px-4" style="background: #F1F5F9;">
             <div class="row g-3" style="font-size: 13px;">
                 <div class="col-6 col-md-3">
                     <div class="text-muted small fw-semibold">Date of Joining</div>
-                    <div class="fw-bold" style="color: #0A2540;">{{ $user->created_at?->format('d M Y') ?? 'N/A' }}</div>
+                    <div class="fw-bold" style="color: #0B1F3A;">{{ $user->created_at?->format('d M Y') ?? 'N/A' }}</div>
                     <div class="text-muted" style="font-size: 11px;">{{ $user->created_at?->diffForHumans() }}</div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="text-muted small fw-semibold">Login Email</div>
-                    <div class="fw-bold text-truncate" style="color: #0A2540;">{{ $user->email }}</div>
-                    <div style="font-size: 11px; color: {{ $user->email_verified_at ? '#00A651' : '#E11D2E' }};">
+                    <div class="fw-bold text-truncate" style="color: #0B1F3A;">{{ $user->email }}</div>
+                    <div style="font-size: 11px; color: {{ $user->email_verified_at ? '#10b981' : '#E11D2E' }};">
                         {{ $user->email_verified_at ? '✓ Verified (' . $user->email_verified_at->format('d M Y') . ')' : 'Unverified' }}
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="text-muted small fw-semibold">Account Role</div>
-                    <div class="fw-bold" style="color: #123A62;">{{ $isSuper ? 'Super Admin' : ucfirst($user->role) }}</div>
+                    <div class="fw-bold" style="color: #0E2A4A;">{{ $isSuper ? 'Super Admin' : ucfirst($user->role) }}</div>
                     <div class="text-muted" style="font-size: 11px;">{{ $isSuper ? 'Platform SaaS Control' : ($user->tenant?->name ?? 'Client Workspace') }}</div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="text-muted small fw-semibold">Last Updated</div>
-                    <div class="fw-bold" style="color: #0A2540;">{{ $user->updated_at?->format('d M Y') ?? 'N/A' }}</div>
+                    <div class="fw-bold" style="color: #0B1F3A;">{{ $user->updated_at?->format('d M Y') ?? 'N/A' }}</div>
                     <div class="text-muted" style="font-size: 11px;">{{ $user->updated_at?->format('h:i A') }}</div>
                 </div>
             </div>
@@ -100,7 +100,7 @@
         {{-- Left Column: Profile Information --}}
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-                <div class="card-header py-3 px-4 text-white" style="background: #0A2540;">
+                <div class="card-header py-3 px-4 text-white" style="background: #0B1F3A;">
                     <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">
                         <i class="fas fa-user-edit me-2"></i> Profile Information &amp; Photo
                     </h5>
@@ -114,7 +114,7 @@
         {{-- Right Column: Password & Danger Zone --}}
         <div class="col-lg-6 d-flex flex-column gap-4">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header py-3 px-4 text-white" style="background: #123A62;">
+                <div class="card-header py-3 px-4 text-white" style="background: #0E2A4A;">
                     <h5 class="mb-0 fw-bold text-white" style="font-size: 15px;">
                         <i class="fas fa-lock me-2"></i> Update Password
                     </h5>

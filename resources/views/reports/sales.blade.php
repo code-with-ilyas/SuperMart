@@ -5,8 +5,8 @@
 
     <!-- Header -->
     <div class="flex items-center gap-3 mb-6">
-        <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
-            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
             </svg>
         </div>
@@ -22,15 +22,15 @@
             <div>
                 <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">From</label>
                 <input type="date" name="from" value="{{ $from }}"
-                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
             </div>
             <div>
                 <label class="block text-gray-700 mb-1.5 text-xs font-semibold uppercase tracking-wider">To</label>
                 <input type="date" name="to" value="{{ $to }}"
-                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
             </div>
             <button type="submit"
-                class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-md transition">
+                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-md transition">
                 🔍 Filter Report
             </button>
         </form>
@@ -62,8 +62,8 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($orders as $order)
-                    <tr class="hover:bg-blue-50/40 transition">
-                        <td class="px-6 py-3 text-sm font-semibold text-blue-700">#{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }}</td>
+                    <tr class="hover:bg-emerald-50/40 transition">
+                        <td class="px-6 py-3 text-sm font-semibold text-emerald-700">#{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }}</td>
                         <td class="px-6 py-3 text-sm text-gray-700">{{ $order->created_at->format('d M Y') }}</td>
                         <td class="px-6 py-3 text-sm text-right font-bold text-emerald-600">PKR {{ number_format($order->total_amount) }}</td>
                     </tr>
