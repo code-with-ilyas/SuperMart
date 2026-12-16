@@ -13,6 +13,7 @@ class Tenant extends Model
 
     public const AVAILABLE_MODULES = [
         'pos'                => 'Point of Sale (POS)',
+        'pos_discount'       => 'POS Discount (Riaayat)',
         'products'           => 'Products, Categories & Units',
         'stocks'             => 'Stock Management',
         'stock_outs'         => 'Stock Out',
@@ -88,6 +89,16 @@ class Tenant extends Model
         }
 
         return in_array($module, $this->enabled_modules, true);
+    }
+
+    /**
+     * Super Admin per-account switch for the POS bill discount.
+     * On by default (null module list = everything on, and the
+     * 2026_12_20 backfill adds it to explicit lists).
+     */
+    public function discountEnabled(): bool
+    {
+        return $this->hasModule('pos_discount');
     }
 
     public function isLifetime(): bool

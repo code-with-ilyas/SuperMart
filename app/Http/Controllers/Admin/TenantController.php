@@ -121,7 +121,7 @@ class TenantController extends Controller
         DB::transaction(function () use ($validated, $photoPath, $logoPath, $slug) {
 
             $modules = ! empty($validated['enabled_modules'])
-                ? array_values($validated['enabled_modules'])
+                ? array_values(array_intersect($validated['enabled_modules'], array_keys(Tenant::AVAILABLE_MODULES)))
                 : array_keys(Tenant::AVAILABLE_MODULES);
 
             $tenant = Tenant::create([
@@ -270,7 +270,12 @@ class TenantController extends Controller
 
     public function updateModules(Request $request, Tenant $tenant): RedirectResponse
     {
-        $modules = array_values($request->input('enabled_modules', []));
+        // Only known module keys may be stored (includes the
+        // per-account 'pos_discount' switch).
+        $modules = array_values(array_intersect(
+            (array) $request->input('enabled_modules', []),
+            array_keys(Tenant::AVAILABLE_MODULES)
+        ));
         $tenant->update(['enabled_modules' => $modules]);
 
         return back()->with('success', "Updated enabled modules for {$tenant->name}.");
