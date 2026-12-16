@@ -64,21 +64,40 @@
     .pos-search-add { background: linear-gradient(135deg,#10b981,#059669) !important; font-weight: 700; box-shadow: 0 4px 10px rgba(16,185,129,.3); }
     .pos-search-add:hover { background: linear-gradient(135deg,#059669,#047857) !important; }
 
-    /* ===== Top totals strip (Design 3) ===== */
-    .pos-strip-card {
-        background: #ffffff; border: 1px solid #e3ebf2; border-radius: 14px;
-        box-shadow: 0 6px 24px rgba(11, 31, 58, 0.05);
-        padding: 10px 14px; min-width: 0;
+    /* ===== Bottom payment bar (Design 5) ===== */
+    .pos-paybar {
+        background: linear-gradient(90deg, #0B1F3A 0%, #0E2A4A 100%);
+        border-radius: 16px; padding: 12px 16px; color: #ffffff;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px;
+        box-shadow: 0 10px 26px rgba(11, 31, 58, 0.22);
     }
-    .pos-strip-label {
+    .pos-bb-label {
         font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
-        color: #64748b; margin-bottom: 2px;
+        color: #94a3b8; margin-bottom: 2px;
     }
-    .pos-strip-amount { font-size: 24px; font-weight: 800; line-height: 1.15; color: #0B1F3A; white-space: nowrap; }
-    .pos-strip-sub { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 2px; }
-    /* Status line keeps a stable height so the strip never grows/shrinks
+    .pos-bb-amount { font-size: 26px; font-weight: 800; line-height: 1.15; color: #ffffff; white-space: nowrap; }
+    .pos-bb-sub { font-size: 11px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+    /* Due/Change sit on white mini-cards: the payment script paints the
+       inner row light red/green, which stays readable on white. */
+    .pos-bb-card { background: #ffffff; border-radius: 12px; min-width: 158px; }
+    .pos-bb-card-inner { padding: 7px 12px; border-radius: 12px; }
+    .pos-bb-card-label {
+        font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b;
+    }
+    .pos-bb-card-amount { font-size: 22px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .pos-bb-card-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+    .pos-bb-actions { margin-left: auto; }
+    .pos-paybar .pos-btn-complete, .pos-paybar .pos-btn-cash, .pos-paybar .pos-btn-draft {
+        padding: .65rem 1.5rem !important; font-size: 14px !important; border-radius: 11px !important;
+    }
+    .pos-paybar #completeBtn { padding: .65rem 2.4rem !important; font-size: 15px !important; }
+    /* Status line keeps a stable height so the bar never grows/shrinks
        and pushes cart items out of view. */
     #paymentStatusRow { min-height: 30px; display: flex; align-items: center; justify-content: center; }
+    @media (max-width: 1023px) {
+        .pos-bb-actions { margin-left: 0; width: 100%; }
+        .pos-paybar .pos-btn-complete, .pos-paybar .pos-btn-cash, .pos-paybar .pos-btn-draft { flex: 1; }
+    }
 
     /* ===== Cart layout: items must always stay visible =====
        Customer + barcode stack on tall screens; on short screens they sit
@@ -101,96 +120,138 @@
         .pos-item-texts { display: flex; align-items: baseline; gap: 6px; }
         .pos-item-texts p { white-space: nowrap; }
         .pos-qty-btn { width: 1.5rem; height: 1.5rem; font-size: 13px; }
-        .pos-strip-card { padding: 7px 10px; }
-        .pos-strip-amount { font-size: 19px; }
-        .pos-strip-label { margin-bottom: 1px; }
+        .pos-paybar { padding: 8px 12px; gap: 8px 16px; }
+        .pos-bb-amount { font-size: 20px; }
+        .pos-bb-card-amount { font-size: 18px; }
+        .pos-bb-card-inner { padding: 5px 10px; }
         #discountInput, #cashReceivedInput { padding-top: 4px; padding-bottom: 4px; font-size: 16px; }
         .pos-quick { padding: 2px 0; font-size: 10.5px; }
         .pos-recv-caption { display: none; }
         #paymentStatusRow { min-height: 22px; font-size: 10px; }
         .pos-panel-head { padding-top: 5px; padding-bottom: 5px; }
         .pos-items-area { padding: 7px; }
-        .pos-summary-wrap { padding: 8px 10px; }
-        /* Bill summary becomes one compact row of three stats */
-        .pos-summary { display: flex; }
-        .pos-summary > div {
-            flex: 1; flex-direction: column; justify-content: center; gap: 1px;
-            padding: 3px 2px; border-top: none !important; text-align: center;
-        }
-        .pos-summary > div + div { border-left: 1px solid #eef3f7; }
-        .pos-btn-complete, .pos-btn-cash, .pos-btn-draft { padding: .35rem .4rem !important; font-size: 12px !important; }
+        .pos-paybar .pos-btn-complete, .pos-paybar .pos-btn-cash, .pos-paybar .pos-btn-draft { padding: .45rem 1.1rem !important; font-size: 13px !important; }
+        .pos-paybar #completeBtn { padding: .45rem 1.8rem !important; }
         .pos-hint { display: none; }
     }
 </style>
 
 <div class="flex flex-col gap-3 h-full min-h-0" x-data="pos()" x-init="init">
 
-    {{-- ===== TOP TOTALS STRIP: Total / Discount / Received / Due / Change ===== --}}
-    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 shrink-0">
+    <div class="flex flex-col lg:flex-row gap-3 flex-1 min-h-0">
 
-        {{-- Total Bill --}}
-        <div class="pos-strip-card">
-            <div class="pos-strip-label">Total Bill</div>
-            <div class="pos-strip-amount" style="color: #059669;" x-text="'Rs ' + total.toLocaleString()"></div>
-            <div class="pos-strip-sub">
-                Subtotal <span x-text="'Rs ' + subtotal.toLocaleString()"></span><span x-show="discountAmount > 0" x-cloak> − Discount <span style="color: #dc2626;" x-text="'Rs ' + discountAmount.toLocaleString()"></span></span>
-            </div>
-        </div>
+    <!-- LEFT PANEL — Products Catalog (Design 5) -->
+    <div class="flex-1 min-w-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden min-h-0">
 
-        {{-- Bill discount (Phase 4): Rs ya % — amount server khud ginta hai --}}
-        <div class="pos-strip-card">
-            <label for="discountInput" class="pos-strip-label block">Discount (Riaayat)</label>
+        <!-- Header -->
+        <div class="pos-panel-head px-4 py-2 flex justify-between items-center shrink-0">
+            <h2 class="text-white font-bold text-base flex items-center gap-2">
+                <svg class="w-5 h-5" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                Products Catalog
+            </h2>
             <div class="flex items-center gap-2">
-                <div class="flex rounded-lg overflow-hidden border-2 border-gray-200 flex-shrink-0">
-                    <button type="button" @click="discountType = 'amount'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'amount' ? 'background: #0B1F3A; color: #fff;' : 'background: #fff; color: #64748b;'">Rs</button>
-                    <button type="button" @click="discountType = 'percent'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'percent' ? 'background: #0B1F3A; color: #fff;' : 'background: #fff; color: #64748b;'">%</button>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);">
+                    {{ $products->count() }} Items
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: rgba(255,255,255,.1); color: #dbe7f3; border: 1px solid rgba(255,255,255,.25);">Click to add</span>
+            </div>
+        </div>
+
+        {{-- ✅ SEARCHABLE CATEGORY DROPDOWN --}}
+        <div class="p-2 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3 shrink-0">
+            <div class="flex-1 relative" id="categoryDropdown">
+                <button type="button" onclick="toggleCategoryDropdown()" id="categoryTrigger"
+                    class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2 bg-white text-sm font-semibold text-left shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition">
+                    <span id="categoryLabel" class="text-gray-900">
+                        @php
+                            $selectedCategoryName = 'All Categories';
+                            if (request('category_id')) {
+                                $sel = $categories->firstWhere('id', request('category_id'));
+                                if ($sel) $selectedCategoryName = $sel->name;
+                            }
+                        @endphp
+                        {{ $selectedCategoryName }}
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" id="categoryChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <div id="categoryPanel" class="hidden absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
+                    <div class="p-2 border-b border-gray-100">
+                        <div class="relative">
+                            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="categorySearch" placeholder="Search category..." autocomplete="off"
+                                class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-400">
+                        </div>
+                    </div>
+                    <ul id="categoryList" class="max-h-56 overflow-y-auto py-1">
+                        <li data-id="" data-name="All Categories" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition">
+                            All Categories
+                        </li>
+                        @foreach($categories as $category)
+                        <li data-id="{{ $category->id }}" data-name="{{ $category->name }}" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition {{ request('category_id') == $category->id ? 'bg-emerald-50 font-semibold' : '' }}">
+                            {{ $category->name }}
+                        </li>
+                        @endforeach
+                        <li id="categoryNoResult" class="hidden px-4 py-2 text-sm text-gray-400 italic text-center">No categories found</li>
+                    </ul>
                 </div>
-                <div class="relative flex-1 min-w-0">
-                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #dc2626;" x-text="discountType === 'percent' ? '%' : 'Rs'"></span>
-                    <input type="number" id="discountInput" min="0" step="any" placeholder="0" x-model.number="discountValue" @input="recalculate()"
-                        class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-gray-300">
+            </div>
+            <div class="text-xs text-gray-600 flex-shrink-0">
+                <span class="font-semibold">{{ $products->count() }}</span> products
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="flex-1 min-h-0 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                @foreach($products as $product)
+                <div @click="addProduct({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/'.$product->image) : '' }}', {{ $product->stock->current_stock ?? 0 }})"
+                    class="group pos-card bg-white border border-gray-200 overflow-hidden cursor-pointer hover:-translate-y-1 transition-all duration-200 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'opacity-60' : '' }}">
+
+                    <div class="h-14 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+                        @if($product->image && file_exists(storage_path('app/public/'.$product->image)))
+                        <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        @endif
+
+                        @if($product->stock && $product->stock->current_stock <= 0)
+                            <div class="absolute top-1.5 right-1.5 bg-red-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-medium shadow-md">Out of Stock</div>
+                        @elseif($product->stock && $product->stock->current_stock <= $product->min_stock)
+                            <div class="absolute top-1.5 right-1.5 bg-amber-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-medium shadow-md">Low Stock</div>
+                        @endif
+                    </div>
+
+                    <div class="p-1.5">
+                        <h3 class="font-semibold text-gray-900 text-[11px] line-clamp-1 group-hover:text-emerald-700 transition-colors">{{ $product->name }}</h3>
+                        <p class="text-[9px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs font-extrabold" style="color: #059669;">Rs {{ number_format($product->price) }}</span>
+                            <span class="text-[9px] {{ ($product->stock->current_stock ?? 0) <= 0 ? 'text-red-600' : 'text-emerald-600' }} font-semibold">
+                                <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'bg-red-500' : 'bg-emerald-500' }}"></span>
+                                {{ $product->stock->current_stock ?? 0 }}
+                            </span>
+                        </div>
+                        <span class="pos-add-pill">+ Add</span>
+                    </div>
                 </div>
+                @endforeach
             </div>
-            <div class="pos-strip-sub" x-show="discountAmount > 0" x-cloak x-text="'Discount Rs ' + discountAmount.toLocaleString() + ' lag gaya'"></div>
-            <div class="pos-strip-sub" x-show="discountAmount <= 0">Koi discount nahi</div>
-        </div>
-
-        {{-- Received (Wasool) — inline; walk-in change shows in the Change card --}}
-        <div class="pos-strip-card">
-            <label for="cashReceivedInput" class="pos-strip-label block">Received (Wasool)</label>
-            <div class="relative">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #059669;">Rs</span>
-                <input type="number" id="cashReceivedInput" min="0" step="10" placeholder="0"
-                    class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300">
-            </div>
-            <div class="flex gap-1.5 mt-1.5">
-                <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
-                <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
-            </div>
-            <div class="pos-strip-sub pos-recv-caption">Received: <span id="inlineReceived" class="font-extrabold" style="color: #059669;">Rs 0</span></div>
-        </div>
-
-        {{-- Due (Baqaya) --}}
-        <div class="pos-strip-card" id="dueRow">
-            <div class="pos-strip-label" id="dueLabel">Due (Baqaya)</div>
-            <div class="pos-strip-amount" id="dueAmount" style="color: #94a3b8;">Rs 0</div>
-            <div class="pos-strip-sub">Customer se lene wali rakam</div>
-        </div>
-
-        {{-- Change (Wapas) + one clear status line for the cashier --}}
-        <div class="pos-strip-card" id="changeRow">
-            <div class="pos-strip-label" id="changeLabel">Change (Wapas)</div>
-            <div class="pos-strip-amount" id="changeAmount" style="color: #94a3b8;">Rs 0</div>
-            <div id="paymentStatusRow" class="mt-1 rounded-lg px-2 py-1 text-center text-[11px] font-bold leading-tight" style="background: #f1f5f9; color: #64748b;">Items add karen, phir payment karen</div>
         </div>
     </div>
 
-    <div class="flex flex-col lg:flex-row gap-3 flex-1 min-h-0">
-
-    <!-- LEFT PANEL — Current Order (cart) -->
-    <div class="w-full lg:w-[47%] shrink-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden min-h-0">
+    <!-- RIGHT PANEL — Current Order (cart) (Design 5) -->
+    <div class="w-full lg:w-[45%] shrink-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden min-h-0">
 
         <!-- Header - Current Order with Actions -->
         <div class="pos-panel-head px-4 py-2.5 flex items-center justify-between shrink-0">
@@ -345,156 +406,94 @@
             </div>
         </div>
 
-        <!-- Bill summary & action buttons (payment inputs live in the top strip) -->
-        <div class="pos-summary-wrap border-t border-gray-200 p-3 bg-white shrink-0">
-            {{-- Always-visible bill summary: Subtotal / Discount / Total --}}
-            <div class="pos-summary rounded-lg overflow-hidden mb-2" style="border: 1.5px solid #d7e3ee;">
-                <div class="flex justify-between items-center px-3 py-1.5">
-                    <span class="text-xs font-semibold" style="color: #64748b;">Subtotal</span>
-                    <span class="text-sm font-bold" style="color: #64748b;" id="inlineSubtotal">Rs 0</span>
+    </div>
+
+    </div>
+
+    {{-- ===== BOTTOM PAYMENT BAR (Design 5): Total / Discount / Received / Due / Change + actions ===== --}}
+    <div class="pos-paybar shrink-0">
+        <div id="dueCustomerWarning" class="hidden w-full rounded-lg px-3 py-1.5 text-[11px] font-semibold" style="background: #fff7ed; border: 1.5px solid #fed7aa; color: #9a3412;">
+            Due (baqaya) ke liye pehle customer select karen — Walk-In ka due nahi rakha ja sakta.
+        </div>
+
+        {{-- Total Bill --}}
+        <div class="min-w-0">
+            <div class="pos-bb-label">Total Bill</div>
+            <div class="pos-bb-amount" id="inlineTotal" style="color: #34d399;">Rs 0</div>
+            <div class="pos-bb-sub">Subtotal <span id="inlineSubtotal">Rs 0</span><span id="discountRow" style="display: none;"> · <span id="discountLabel">Discount</span> <span id="inlineDiscount" style="color: #fda4af; font-weight: 800;">− Rs 0</span></span></div>
+        </div>
+
+        {{-- Bill discount (Phase 4): Rs ya % — amount server khud ginta hai --}}
+        <div class="min-w-0">
+            <label for="discountInput" class="pos-bb-label block">Discount (Riaayat)</label>
+            <div class="flex items-center gap-2">
+                <div class="flex rounded-lg overflow-hidden border-2 border-gray-200 flex-shrink-0">
+                    <button type="button" @click="discountType = 'amount'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'amount' ? 'background: #10b981; color: #fff;' : 'background: #fff; color: #64748b;'">Rs</button>
+                    <button type="button" @click="discountType = 'percent'; recalculate()" class="px-2.5 py-1.5 text-xs font-extrabold" :style="discountType === 'percent' ? 'background: #10b981; color: #fff;' : 'background: #fff; color: #64748b;'">%</button>
                 </div>
-                <div id="discountRow" class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100" style="display: none; background: #fef2f2;">
-                    <span class="text-xs font-semibold" id="discountLabel" style="color: #b91c1c;">Discount</span>
-                    <span class="text-sm font-extrabold" style="color: #dc2626;" id="inlineDiscount">− Rs 0</span>
-                </div>
-                <div class="flex justify-between items-center px-3 py-1.5 border-t border-gray-100" style="background: #f6f8fb;">
-                    <span class="text-xs font-semibold" style="color: #0B1F3A;">Total Bill</span>
-                    <span class="text-sm font-extrabold" style="color: #0B1F3A;" id="inlineTotal">Rs 0</span>
+                <div class="relative w-[110px]">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #dc2626;" x-text="discountType === 'percent' ? '%' : 'Rs'"></span>
+                    <input type="number" id="discountInput" min="0" step="any" placeholder="0" x-model.number="discountValue" @input="recalculate()"
+                        class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-gray-300">
                 </div>
             </div>
+            <div class="pos-bb-sub" x-show="discountAmount > 0" x-cloak x-text="'Discount Rs ' + discountAmount.toLocaleString() + ' lag gaya'"></div>
+            <div class="pos-bb-sub" x-show="discountAmount <= 0">Koi discount nahi</div>
+        </div>
 
-            <div id="dueCustomerWarning" class="hidden mb-2 rounded-lg px-3 py-1.5 text-[11px] font-semibold" style="background: #fff7ed; border: 1.5px solid #fed7aa; color: #9a3412;">
-                Due (baqaya) ke liye pehle customer select karen — Walk-In ka due nahi rakha ja sakta.
+        {{-- Received (Wasool) — inline; walk-in change shows in the Change card --}}
+        <div class="min-w-0">
+            <label for="cashReceivedInput" class="pos-bb-label block">Received (Wasool)</label>
+            <div class="relative w-[170px] max-w-full">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-sm" style="color: #059669;">Rs</span>
+                <input type="number" id="cashReceivedInput" min="0" step="10" placeholder="0"
+                    class="w-full pl-9 pr-2 py-1.5 text-lg font-extrabold border-2 border-gray-200 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-300">
             </div>
+            <div class="flex gap-1.5 mt-1.5">
+                <button type="button" class="pos-quick" onclick="posQuickCash('exact')">Exact</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(500)">+500</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(1000)">+1000</button>
+                <button type="button" class="pos-quick" onclick="posQuickCash(5000)">+5000</button>
+            </div>
+            <div class="pos-bb-sub pos-recv-caption">Received: <span id="inlineReceived" class="font-extrabold" style="color: #34d399;">Rs 0</span></div>
+        </div>
 
-            {{-- Action buttons: small, text only --}}
+        {{-- Due (Baqaya) --}}
+        <div class="pos-bb-card">
+            <div id="dueRow" class="pos-bb-card-inner">
+                <div class="pos-bb-card-label" id="dueLabel">Due (Baqaya)</div>
+                <div class="pos-bb-card-amount" id="dueAmount" style="color: #94a3b8;">Rs 0</div>
+                <div class="pos-bb-card-sub">Customer se lene wali rakam</div>
+            </div>
+        </div>
+
+        {{-- Change (Wapas) + one clear status line for the cashier --}}
+        <div class="pos-bb-card">
+            <div id="changeRow" class="pos-bb-card-inner">
+                <div class="pos-bb-card-label" id="changeLabel">Change (Wapas)</div>
+                <div class="pos-bb-card-amount" id="changeAmount" style="color: #94a3b8;">Rs 0</div>
+                <div id="paymentStatusRow" class="mt-1 rounded-lg px-2 py-1 text-center text-[11px] font-bold leading-tight" style="background: #f1f5f9; color: #64748b;">Items add karen, phir payment karen</div>
+            </div>
+        </div>
+
+        {{-- Action buttons: small, text only --}}
+        <div class="pos-bb-actions">
             <div class="flex gap-1.5">
-                <button @click="saveDraft()" class="pos-btn pos-btn-draft flex-1 text-white font-bold">
+                <button @click="saveDraft()" class="pos-btn pos-btn-draft text-white font-bold">
                     <span x-show="!savingDraft">Draft</span>
                     <span x-show="savingDraft">Saving…</span>
                 </button>
-                <button @click="processCashPayment()" class="pos-btn pos-btn-cash flex-1 text-white font-bold">
+                <button @click="processCashPayment()" class="pos-btn pos-btn-cash text-white font-bold">
                     <span x-show="!processingCash">Cash</span>
                     <span x-show="processingCash">Processing…</span>
                 </button>
-                <button id="completeBtn" @click="completeOrder()" class="pos-btn pos-btn-complete flex-1 text-white font-bold">
+                <button id="completeBtn" @click="completeOrder()" class="pos-btn pos-btn-complete text-white font-bold">
                     <span x-show="!placingOrder">Complete</span>
                     <span x-show="placingOrder">Processing…</span>
                 </button>
             </div>
-            <div class="pos-hint mt-1.5 text-center text-[10px] text-gray-500">Received likh kar Cash ya Complete dabayen · Enter do dafa = Complete · Draft baad ke liye save hota hai</div>
+            <div class="pos-hint mt-1.5 text-center text-[10px]" style="color: #94a3b8;">Received likh kar Cash ya Complete dabayen · Enter do dafa = Complete · Draft baad ke liye save hota hai</div>
         </div>
-    </div>
-
-    <!-- RIGHT PANEL - Products Catalog -->
-    <div class="flex-1 min-w-0 bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden min-h-0">
-
-        <!-- Header -->
-        <div class="pos-panel-head px-4 py-2 flex justify-between items-center shrink-0">
-            <h2 class="text-white font-bold text-base flex items-center gap-2">
-                <svg class="w-5 h-5" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-                Products Catalog
-            </h2>
-            <div class="flex items-center gap-2">
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1" style="background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45);">
-                    {{ $products->count() }} Items
-                </span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: rgba(255,255,255,.1); color: #dbe7f3; border: 1px solid rgba(255,255,255,.25);">Click to add</span>
-            </div>
-        </div>
-
-        {{-- ✅ SEARCHABLE CATEGORY DROPDOWN --}}
-        <div class="p-2 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3 shrink-0">
-            <div class="flex-1 relative" id="categoryDropdown">
-                <button type="button" onclick="toggleCategoryDropdown()" id="categoryTrigger"
-                    class="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2 bg-white text-sm font-semibold text-left shadow-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition">
-                    <span id="categoryLabel" class="text-gray-900">
-                        @php
-                            $selectedCategoryName = 'All Categories';
-                            if (request('category_id')) {
-                                $sel = $categories->firstWhere('id', request('category_id'));
-                                if ($sel) $selectedCategoryName = $sel->name;
-                            }
-                        @endphp
-                        {{ $selectedCategoryName }}
-                    </span>
-                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" id="categoryChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-
-                <div id="categoryPanel" class="hidden absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
-                    <div class="p-2 border-b border-gray-100">
-                        <div class="relative">
-                            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                            <input type="text" id="categorySearch" placeholder="Search category..." autocomplete="off"
-                                class="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 bg-white text-gray-900 text-sm focus:ring-2 focus:ring-emerald-400 focus:border-transparent placeholder:text-gray-400">
-                        </div>
-                    </div>
-                    <ul id="categoryList" class="max-h-56 overflow-y-auto py-1">
-                        <li data-id="" data-name="All Categories" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition">
-                            All Categories
-                        </li>
-                        @foreach($categories as $category)
-                        <li data-id="{{ $category->id }}" data-name="{{ $category->name }}" class="category-option px-4 py-2 text-sm text-gray-900 cursor-pointer hover:bg-emerald-50 transition {{ request('category_id') == $category->id ? 'bg-emerald-50 font-semibold' : '' }}">
-                            {{ $category->name }}
-                        </li>
-                        @endforeach
-                        <li id="categoryNoResult" class="hidden px-4 py-2 text-sm text-gray-400 italic text-center">No categories found</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="text-xs text-gray-600 flex-shrink-0">
-                <span class="font-semibold">{{ $products->count() }}</span> products
-            </div>
-        </div>
-
-        <!-- Products Grid -->
-        <div class="flex-1 min-h-0 overflow-y-auto p-3 bg-gradient-to-b from-gray-50/50 to-white">
-            <div class="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
-                @foreach($products as $product)
-                <div @click="addProduct({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/'.$product->image) : '' }}', {{ $product->stock->current_stock ?? 0 }})"
-                    class="group pos-card bg-white border border-gray-200 overflow-hidden cursor-pointer hover:-translate-y-1 transition-all duration-200 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'opacity-60' : '' }}">
-
-                    <div class="h-14 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
-                        @if($product->image && file_exists(storage_path('app/public/'.$product->image)))
-                        <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        @else
-                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        @endif
-
-                        @if($product->stock && $product->stock->current_stock <= 0)
-                            <div class="absolute top-1.5 right-1.5 bg-red-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-medium shadow-md">Out of Stock</div>
-                        @elseif($product->stock && $product->stock->current_stock <= $product->min_stock)
-                            <div class="absolute top-1.5 right-1.5 bg-amber-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-medium shadow-md">Low Stock</div>
-                        @endif
-                    </div>
-
-                    <div class="p-1.5">
-                        <h3 class="font-semibold text-gray-900 text-[11px] line-clamp-1 group-hover:text-emerald-700 transition-colors">{{ $product->name }}</h3>
-                        <p class="text-[9px] text-gray-500 font-mono">Barcode: {{ $product->barcode ?? 'N/A' }}</p>
-                        <div class="flex items-center justify-between mt-1">
-                            <span class="text-xs font-extrabold" style="color: #059669;">Rs {{ number_format($product->price) }}</span>
-                            <span class="text-[9px] {{ ($product->stock->current_stock ?? 0) <= 0 ? 'text-red-600' : 'text-emerald-600' }} font-semibold">
-                                <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ ($product->stock->current_stock ?? 0) <= 0 ? 'bg-red-500' : 'bg-emerald-500' }}"></span>
-                                {{ $product->stock->current_stock ?? 0 }}
-                            </span>
-                        </div>
-                        <span class="pos-add-pill">+ Add</span>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
     </div>
 </div>
 
