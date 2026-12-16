@@ -420,10 +420,13 @@
         <div class="min-w-0">
             <div class="pos-bb-label">Total Bill</div>
             <div class="pos-bb-amount" id="inlineTotal" style="color: #34d399;">Rs 0</div>
-            <div class="pos-bb-sub">Subtotal <span id="inlineSubtotal">Rs 0</span><span id="discountRow" style="display: none;"> · <span id="discountLabel">Discount</span> <span id="inlineDiscount" style="color: #fda4af; font-weight: 800;">− Rs 0</span></span></div>
+            <div class="pos-bb-sub">Subtotal <span id="inlineSubtotal">Rs 0</span>@if($discountEnabled ?? true)<span id="discountRow" style="display: none;"> · <span id="discountLabel">Discount</span> <span id="inlineDiscount" style="color: #fda4af; font-weight: 800;">− Rs 0</span></span>@endif</div>
         </div>
 
-        {{-- Bill discount (Phase 4): Rs ya % — amount server khud ginta hai --}}
+        {{-- Bill discount (Phase 4): Rs ya % — amount server khud ginta hai.
+             Super Admin ne account ka 'pos_discount' module off kiya ho to
+             ye poora hissa nazar hi nahi aata (server bhi reject karta hai). --}}
+        @if($discountEnabled ?? true)
         <div class="min-w-0">
             <label for="discountInput" class="pos-bb-label block">Discount (Riaayat)</label>
             <div class="flex items-center gap-2">
@@ -440,6 +443,7 @@
             <div class="pos-bb-sub" x-show="discountAmount > 0" x-cloak x-text="'Discount Rs ' + discountAmount.toLocaleString() + ' lag gaya'"></div>
             <div class="pos-bb-sub" x-show="discountAmount <= 0">Koi discount nahi</div>
         </div>
+        @endif
 
         {{-- Received (Wasool) — inline; walk-in change shows in the Change card --}}
         <div class="min-w-0">
@@ -539,6 +543,10 @@
             maximumFractionDigits: 2
         });
     }
+
+    // Super Admin per-account switch: false ho to discount hamesha 0
+    // rahega (box bhi render nahi hota, server bhi reject karta hai).
+    const POS_DISCOUNT_ENABLED = @json($discountEnabled ?? true);
 
     // ✅ Global variables
     let posCart = [];
@@ -811,7 +819,7 @@
             },
 
             init() {
-                const savedDiscount = localStorage.getItem('pos_discount');
+                const savedDiscount = POS_DISCOUNT_ENABLED ? localStorage.getItem('pos_discount') : null;
                 if (savedDiscount) {
                     try {
                         const d = JSON.parse(savedDiscount);
@@ -843,7 +851,7 @@
                     this.cart = draftData.items;
                     this.customerId = draftData.customer_id || '';
                     this.discountType = draftData.discount_type === 'percent' ? 'percent' : 'amount';
-                    this.discountValue = parseFloat(draftData.discount_value) || 0;
+                    this.discountValue = POS_DISCOUNT_ENABLED ? (parseFloat(draftData.discount_value) || 0) : 0;
                     this.recalculate();
                     this.saveCart();
 
@@ -1120,8 +1128,9 @@
 
                 // Bill discount (Phase 4): % capped at 100, amount capped
                 // at the subtotal — the server recomputes the same way.
+                // Discount module off ho to discount hamesha 0.
                 let dv = parseFloat(this.discountValue) || 0;
-                if (dv < 0) dv = 0;
+                if (dv < 0 || !POS_DISCOUNT_ENABLED) { dv = 0; this.discountValue = 0; }
                 let da = this.discountType === 'percent'
                     ? this.subtotal * Math.min(dv, 100) / 100
                     : dv;

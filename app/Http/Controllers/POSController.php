@@ -19,8 +19,20 @@ use Carbon\Carbon;
 
 class POSController extends Controller
 {
+    /**
+     * Super Admin per-account switch: the POS bill discount only works
+     * when the tenant's 'pos_discount' module is enabled (default on).
+     * Enforced server-side in store()/storeDraft() — hiding the POS
+     * discount box alone would not stop a crafted request.
+     */
+    private function discountEnabled(): bool
+    {
+        return auth()->user()?->tenant?->discountEnabled() ?? true;
+    }
+
     public function index(Request $request)
     {
+        $discountEnabled = $this->discountEnabled();
         $categories = ProductCategory::orderBy('name')->get();
         $customers = Customer::orderBy('name')->get();
 
@@ -47,8 +59,10 @@ class POSController extends Controller
                     'customer_id' => $draft->customer_id,
                     'items' => json_decode($draft->items, true),
                     'total' => $draft->total,
-                    'discount_type' => $draft->discount_type ?? 'amount',
-                    'discount_value' => (float) ($draft->discount_value ?? 0),
+                    // Discount module off: a draft saved earlier must not
+                    // bring its discount back into the bill.
+                    'discount_type' => $discountEnabled ? ($draft->discount_type ?? 'amount') : 'amount',
+                    'discount_value' => $discountEnabled ? (float) ($draft->discount_value ?? 0) : 0.0,
                 ];
 
                 $draft->delete();
@@ -58,7 +72,7 @@ class POSController extends Controller
         // ✅ Pass customer_id to view for pre-selection
         $selectedCustomerId = $request->query('customer_id');
 
-        return view('pos.index', compact('products', 'categories', 'customers', 'draftData', 'selectedCustomerId'));
+        return view('pos.index', compact('products', 'categories', 'customers', 'draftData', 'selectedCustomerId', 'discountEnabled'));
     }
 
     // ✅ Save Draft Order
@@ -86,6 +100,15 @@ class POSController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Selected customer not found for this account.'
+                ], 422);
+            }
+
+            // Discount module off for this account: a draft must not
+            // carry a discount either.
+            if ((float) ($validated['discount_value'] ?? 0) > 0 && ! $this->discountEnabled()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Discount is account ke liye band hai. Super Admin se rabta karen.'
                 ], 422);
             }
 
@@ -246,6 +269,18 @@ class POSController extends Controller
             $subtotal = $billTotal;
             $discountType = $validated['discount_type'] ?? 'amount';
             $discountValue = round((float) ($validated['discount_value'] ?? 0), 2);
+
+            // Super Admin per-account switch: when the 'pos_discount'
+            // module is off for this account, no discount may be
+            // applied — reject instead of silently ignoring it so the
+            // cashier sees why the bill did not change.
+            if ($discountValue > 0 && ! $this->discountEnabled()) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Discount is account ke liye band hai. Super Admin se rabta karen.'
+                ], 422);
+            }
 
             if ($discountType === 'percent' && $discountValue > 100) {
                 DB::rollBack();
