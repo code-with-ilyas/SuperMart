@@ -58,8 +58,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'sku' => ['required', 'string', 'max:255', Rule::unique('products', 'sku')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
-            'barcode' => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'sku' => ['nullable', 'string', 'max:255', Rule::unique('products', 'sku')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'category_id' => ['required', 'integer', Rule::exists('product_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'unit_id' => ['required', 'integer', Rule::exists('product_units', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'price' => 'required|numeric|min:0',
@@ -97,6 +96,13 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
+        if (empty(trim((string) ($validated['sku'] ?? '')))) {
+            $validated['sku'] = $this->generateNextSku();
+        }
+        // Barcode field removed from product pages: SKU is the single code,
+        // mirrored so existing scan lookups keep working unchanged.
+        $validated['barcode'] = $validated['sku'];
+
         $product = Product::create($validated);
 
         // ✅ If we came from the purchase form, go back there with the new product preselected
@@ -124,8 +130,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'sku' => ['required', 'string', 'max:255', Rule::unique('products', 'sku')->ignore($product->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
-            'barcode' => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->ignore($product->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
+            'sku' => ['nullable', 'string', 'max:255', Rule::unique('products', 'sku')->ignore($product->id)->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'category_id' => ['required', 'integer', Rule::exists('product_categories', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'unit_id' => ['required', 'integer', Rule::exists('product_units', 'id')->where(fn ($q) => $q->where('tenant_id', auth()->user()?->tenant_id))],
             'price' => 'required|numeric|min:0',
@@ -163,6 +168,11 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($oldImage);
             }
         }
+
+        if (empty(trim((string) ($validated['sku'] ?? '')))) {
+            $validated['sku'] = $product->sku;
+        }
+        $validated['barcode'] = $validated['sku'];
 
         $product->update($validated);
 
@@ -203,6 +213,25 @@ class ProductController extends Controller
         return redirect()
             ->route('products.index')
             ->with('success', 'Product deleted successfully');
+    }
+
+    private function generateNextSku(): string
+    {
+        $tenantId = auth()->user()?->tenant_id;
+        $max = Product::where('tenant_id', $tenantId)
+            ->pluck('sku')
+            ->filter(fn ($sku) => ctype_digit((string) $sku))
+            ->map(fn ($sku) => (int) $sku)
+            ->max() ?? 0;
+
+        do {
+            $max++;
+            $sku = str_pad((string) $max, 3, '0', STR_PAD_LEFT);
+        } while (Product::where('tenant_id', $tenantId)
+            ->where(fn ($q) => $q->where('sku', $sku)->orWhere('barcode', $sku))
+            ->exists());
+
+        return $sku;
     }
 
     public function lookupByBarcode(Request $request)
