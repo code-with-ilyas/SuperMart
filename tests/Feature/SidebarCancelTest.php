@@ -16,20 +16,27 @@ class SidebarCancelTest extends TestCase
         $this->assertStringContainsString('nav.scrollTop = parseInt(saved, 10)', $layout);
     }
 
-    public function test_sidebar_dropdowns_open_by_default_without_scroll_jump(): void
+    public function test_selected_dropdown_all_links_visible_without_scrolling(): void
     {
         $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
 
-        // Products Management, Expenses aur Reports — teeno default open,
-        // saaray links pehle se nazar ayen (server-rendered open class).
-        $this->assertSame(3, substr_count($layout, 'x-data="{ open: true }"'));
-        $this->assertSame(3, substr_count($layout, 'class="dropdown-content open"'));
-        $this->assertSame(3, substr_count($layout, 'data-sidebar-dropdown>'));
-        // Dropdown click par sidebar scroll wahin rahe, top par jump na ho.
+        // Teen dropdowns: Products, Expenses, Reports.
+        $this->assertSame(1, substr_count($layout, 'data-sidebar-dropdown="products"'));
+        $this->assertSame(1, substr_count($layout, 'data-sidebar-dropdown="expenses"'));
+        $this->assertSame(1, substr_count($layout, 'data-sidebar-dropdown="reports"'));
+
+        // Sirf select kiye hue link wala dropdown server se khula aye.
+        $this->assertStringContainsString('$openDropdown = match (true)', $layout);
+        $this->assertStringContainsString("request()->routeIs('reports.sales', 'reports.stock', 'reports.profit') => 'reports'", $layout);
+        $this->assertSame(3, substr_count($layout, 'dropdown-content{{ $openDropdown ==='));
+
+        // Accordion: ek khule to baqi band, aur poora group screen par
+        // fit ho taake links dekhne ke liye scroll na karna pare.
+        $this->assertStringContainsString('const fitGroup = (group) => {', $layout);
+        $this->assertStringContainsString("groups.forEach(other => setOpen(other, other === group && willOpen));", $layout);
+        $this->assertStringContainsString("const activeGroup = nav.querySelector('a.active')?.closest('[data-sidebar-dropdown]');", $layout);
+        $this->assertStringContainsString('requestAnimationFrame(() => fitGroup(activeGroup));', $layout);
         $this->assertStringContainsString('overflow-anchor: none', $layout);
-        $this->assertStringContainsString("nav.querySelectorAll('[data-sidebar-dropdown] .dropdown-btn')", $layout);
-        $this->assertStringContainsString('const top = nav.scrollTop;', $layout);
-        $this->assertStringContainsString('nav.scrollTop = top;', $layout);
     }
 
     public function test_every_create_form_has_a_cancel_button(): void
