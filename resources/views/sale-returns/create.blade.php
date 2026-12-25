@@ -176,6 +176,14 @@
                 <span class="text-xl font-bold text-rose-600" x-text="'Rs ' + total.toLocaleString()"></span>
             </div>
 
+            <a href="{{ route('sale-returns.index') }}"
+                class="w-full mb-2 bg-white hover:bg-gray-50 text-gray-700 py-2 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 border border-gray-200 shadow-sm">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Cancel
+            </a>
+
             <button @click="processReturn"
                 class="w-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white py-2 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 shadow-md hover:shadow-rose-500/30 border border-rose-400/20">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
