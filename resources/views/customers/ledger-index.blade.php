@@ -63,7 +63,7 @@
          x-data="{
             q: '',
             filter: 'all',
-            meta: {{ Illuminate\Support\Js::from($rows->map(fn ($r) => ['name' => strtolower($r['name']), 'phone' => strtolower($r['phone']), 'baqaya' => $r['baqaya']])) }},
+            meta: {{ Illuminate\Support\Js::from(collect($rows->items())->map(fn ($r) => ['name' => strtolower($r['name']), 'phone' => strtolower($r['phone']), 'baqaya' => $r['baqaya']])->values()) }},
             match(i) {
                 const m = this.meta[i];
                 if (this.filter === 'baqaya' && !(m.baqaya > 0)) return false;
@@ -96,7 +96,7 @@
                 </div>
             </div>
             <div class="mt-2" style="font-size: 12.5px; color: #64748b;">
-                Showing <span class="fw-bold" style="color: #0B1F3A;" x-text="visible">{{ $totalCustomers }}</span>
+                Showing <span class="fw-bold" style="color: #0B1F3A;">{{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }}</span>
                 of {{ $totalCustomers }} {{ $totalCustomers === 1 ? 'customer' : 'customers' }}
             </div>
         </div>
@@ -105,7 +105,8 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr style="background: #f8fafc;">
-                        <th class="ps-4 py-3 text-uppercase" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Customer</th>
+                        <th class="ps-4 py-3 text-uppercase" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">S.No</th>
+                        <th class="py-3 text-uppercase" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Customer</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Total Sales</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Returns</th>
                         <th class="py-3 text-uppercase text-end" style="font-size: 11px; letter-spacing: 0.8px; color: #64748b;">Received</th>
@@ -117,7 +118,8 @@
                 <tbody>
                     @forelse($rows as $row)
                         <tr data-row x-show="match({{ $loop->index }})">
-                            <td class="ps-4 py-3">
+                            <td class="ps-4 py-3 text-muted">{{ $rows->firstItem() + $loop->index }}</td>
+                            <td class="py-3">
                                 <div class="fw-bold" style="color: #0B1F3A; font-size: 14px;">{{ $row['name'] }}</div>
                                 <div style="font-size: 12px; color: #94a3b8;">{{ $row['phone'] ?: '—' }} · {{ $row['orders_count'] }} {{ $row['orders_count'] === 1 ? 'order' : 'orders' }}</div>
                             </td>
@@ -143,7 +145,7 @@
                     @empty
                     @endforelse
                     <tr x-show="visible === 0" x-cloak>
-                        <td colspan="7" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <div style="font-size: 30px; color: #cbd5e1;"><i class="fas fa-magnifying-glass"></i></div>
                             <div class="fw-bold mt-2" style="color: #0B1F3A;">Koi customer nahi mila</div>
                             <div style="font-size: 13px; color: #94a3b8;">Search ya filter badal kar dobara dekhen.</div>
@@ -153,5 +155,7 @@
             </table>
         </div>
     </div>
+    <div class="mt-4">{{ $rows->links('pagination::tailwind') }}</div>
+
 </div>
 @endsection

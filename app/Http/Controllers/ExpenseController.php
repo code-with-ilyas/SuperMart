@@ -15,11 +15,16 @@ class ExpenseController extends Controller
         return auth()->id() ?? User::where('email', 'admin@example.com')->first()->id;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $expenses = Expense::with(['category', 'user'])
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('description', 'like', '%'.$request->search.'%')
+                ->orWhere('vendor_name', 'like', '%'.$request->search.'%')
+                ->orWhere('reference_no', 'like', '%'.$request->search.'%')
+                ->orWhereHas('category', fn ($c) => $c->where('name', 'like', '%'.$request->search.'%'))))
             ->orderBy('expense_date', 'desc')
-            ->get();
+            ->paginate(100)->withQueryString();
 
         return view('expenses.index', compact('expenses'));
     }

@@ -13,9 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class StockOutController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $stockOuts = StockOut::with(['product', 'user'])->latest()->paginate(15);
+        $stockOuts = StockOut::with(['product', 'user'])
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('product', fn ($p) => $p
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('sku', 'like', '%'.$request->search.'%')
+                ->orWhere('barcode', 'like', '%'.$request->search.'%')))
+            ->latest()->paginate(100)->withQueryString();
 
         // Overall statistics (not filtered by pagination)
         $totalRecords = StockOut::count();

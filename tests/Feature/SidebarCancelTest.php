@@ -16,6 +16,22 @@ class SidebarCancelTest extends TestCase
         $this->assertStringContainsString('nav.scrollTop = parseInt(saved, 10)', $layout);
     }
 
+    public function test_sidebar_dropdowns_open_by_default_without_scroll_jump(): void
+    {
+        $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+
+        // Products Management, Expenses aur Reports — teeno default open,
+        // saaray links pehle se nazar ayen (server-rendered open class).
+        $this->assertSame(3, substr_count($layout, 'x-data="{ open: true }"'));
+        $this->assertSame(3, substr_count($layout, 'class="dropdown-content open"'));
+        $this->assertSame(3, substr_count($layout, 'data-sidebar-dropdown>'));
+        // Dropdown click par sidebar scroll wahin rahe, top par jump na ho.
+        $this->assertStringContainsString('overflow-anchor: none', $layout);
+        $this->assertStringContainsString("nav.querySelectorAll('[data-sidebar-dropdown] .dropdown-btn')", $layout);
+        $this->assertStringContainsString('const top = nav.scrollTop;', $layout);
+        $this->assertStringContainsString('nav.scrollTop = top;', $layout);
+    }
+
     public function test_every_create_form_has_a_cancel_button(): void
     {
         $forms = [

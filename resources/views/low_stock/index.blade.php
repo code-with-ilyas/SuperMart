@@ -22,7 +22,7 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
-            {{ $lowStocks->count() }} {{ Str::plural('item', $lowStocks->count()) }} need restocking
+            {{ $lowStocks->total() }} {{ Str::plural('item', $lowStocks->total()) }} need restocking
         </span>
         @endif
     </div>
@@ -62,7 +62,7 @@
                                 $severity = $current <= 0 ? 'out' : ($current <= ($min / 2) ? 'critical' : 'low');
                             @endphp
                             <tr class="hover:bg-red-50/40 transition duration-200">
-                                <td class="px-6 py-3 text-sm text-gray-500">{{ $loop->iteration }}</td>
+                                <td class="px-6 py-3 text-sm text-gray-500">{{ $lowStocks->firstItem() + $loop->index }}</td>
                                 <td class="px-6 py-3">
                                     <span class="font-semibold text-gray-900">{{ $product->name }}</span>
                                 </td>
@@ -91,9 +91,11 @@
             </div>
         </div>
 
+
+    <div class="mt-4">{{ $lowStocks->links('pagination::tailwind') }}</div>
         {{-- Footer note --}}
         <p class="text-xs text-gray-400 text-center mt-4">
-            Showing {{ $lowStocks->count() }} {{ Str::plural('product', $lowStocks->count()) }} below minimum stock level.
+            Showing {{ $lowStocks->firstItem() ?? 0 }}–{{ $lowStocks->lastItem() ?? 0 }} of {{ $lowStocks->total() }} {{ Str::plural('product', $lowStocks->count()) }} below minimum stock level.
         </p>
     @endif
 </div>

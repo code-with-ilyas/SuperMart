@@ -10,9 +10,15 @@ use Illuminate\Validation\Rule;
 class RecurringExpenseController extends Controller
 {
     // List all recurring expenses
-    public function index()
+    public function index(Request $request)
     {
-        $recurringExpenses = RecurringExpense::with('category')->orderBy('start_date', 'desc')->get();
+        $recurringExpenses = RecurringExpense::with('category')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('description', 'like', '%'.$request->search.'%')
+                ->orWhere('vendor_name', 'like', '%'.$request->search.'%')
+                ->orWhere('reference_no', 'like', '%'.$request->search.'%')
+                ->orWhereHas('category', fn ($c) => $c->where('name', 'like', '%'.$request->search.'%'))))
+            ->orderBy('start_date', 'desc')->paginate(100)->withQueryString();
         return view('recurring-expenses.index', compact('recurringExpenses'));
     }
 

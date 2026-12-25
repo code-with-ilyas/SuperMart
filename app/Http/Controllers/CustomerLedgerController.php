@@ -78,8 +78,18 @@ class CustomerLedgerController extends Controller
             ];
         })->sortByDesc('baqaya')->values();
 
+        // 100 per page; summary cards still cover every customer.
+        $page = max(1, (int) request('page', 1));
+        $pagedRows = new \Illuminate\Pagination\LengthAwarePaginator(
+            $rows->forPage($page, 100)->values(),
+            $rows->count(),
+            100,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
         return view('customers.ledger-index', [
-            'rows'             => $rows,
+            'rows'             => $pagedRows,
             'totalBaqaya'      => round($rows->where('baqaya', '>', 0)->sum('baqaya'), 2),
             'totalAdvance'     => round($rows->sum('advance'), 2),
             'baqayaCount'      => $rows->where('baqaya', '>', 0)->count(),

@@ -26,7 +26,7 @@ class StockReportController extends Controller
             $query->whereMonth('from_date', $request->month);
         }
 
-        $reports = $query->paginate(12)->withQueryString();
+        $reports = $query->paginate(100)->withQueryString();
 
         $stats = [
             'total_reports' => StockReport::count(),

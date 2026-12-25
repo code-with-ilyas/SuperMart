@@ -42,13 +42,13 @@ class ShortExpiryController extends Controller
             $batches = (clone $base)
                 ->expired()
                 ->orderBy('expiry_date', 'desc')  // most recently expired first
-                ->paginate(20)
+                ->paginate(100)
                 ->withQueryString();
         } else {
             $batches = (clone $base)
                 ->expiringWithin($days)
                 ->orderBy('expiry_date', 'asc')   // soonest first
-                ->paginate(20)
+                ->paginate(100)
                 ->withQueryString();
         }
 

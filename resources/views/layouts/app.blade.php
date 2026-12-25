@@ -161,6 +161,8 @@
             gap: 3px;
             overflow-y: auto;
             overflow-x: hidden;
+            overflow-anchor: none;
+            scroll-behavior: auto;
         }
 
         .sidebar-nav::-webkit-scrollbar { width: 4px; }
@@ -963,13 +965,13 @@
                 @if($showInventory)
                 <div class="nav-section-label">Inventory</div>
 
-                <div x-data="{ open: {{ request()->is('product-categories*') || request()->is('product-units*') || request()->is('products*') || request()->is('stocks*') || request()->routeIs('stock_outs.*') || request()->routeIs('stock_adjustments.*') || request()->routeIs('low_stock.*') || request()->routeIs('short-expiry.*') ? 'true' : 'false' }} }" class="relative">
-                    <button @click="open = !open" class="dropdown-btn" :class="{'dropdown-open': open}">
+                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
+                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
                         <span class="dropdown-icon"><i class="fas fa-boxes"></i></span>
                         <span class="dropdown-label">Products Management</span>
-                        <span class="arrow" :class="{'rotated': open}">▾</span>
+                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
                     </button>
-                    <div class="dropdown-content" :class="{'open': open}">
+                    <div class="dropdown-content open" :class="{'open': open}">
                         @if($can('products') && $mod('products'))
                         <a href="{{ url('/product-categories') }}" class="{{ request()->is('product-categories*') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-tags"></i></span> Categories
@@ -1019,13 +1021,13 @@
                 @if($showFinance)
                 <div class="nav-section-label">Finance</div>
 
-                <div x-data="{ open: {{ request()->routeIs('expense-categories.*') || request()->routeIs('expenses.*') || request()->routeIs('reports.expenses') || request()->routeIs('recurring-expenses.*') ? 'true' : 'false' }} }" class="relative">
-                    <button @click="open = !open" class="dropdown-btn" :class="{'dropdown-open': open}">
+                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
+                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
                         <span class="dropdown-icon"><i class="fas fa-receipt"></i></span>
                         <span class="dropdown-label">Expenses</span>
-                        <span class="arrow" :class="{'rotated': open}">▾</span>
+                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
                     </button>
-                    <div class="dropdown-content" :class="{'open': open}">
+                    <div class="dropdown-content open" :class="{'open': open}">
                         @if($can('expenses') && $mod('expenses'))
                         <a href="{{ route('expense-categories.index') }}" class="{{ request()->routeIs('expense-categories.*') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-folder-open"></i></span> Expense Categories
@@ -1051,13 +1053,13 @@
                 @if($showAnalytics)
                 <div class="nav-section-label">Analytics</div>
 
-                <div x-data="{ open: {{ request()->routeIs('reports.sales') || request()->routeIs('reports.stock') || request()->routeIs('reports.profit') ? 'true' : 'false' }} }" class="relative">
-                    <button @click="open = !open" class="dropdown-btn" :class="{'dropdown-open': open}">
+                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
+                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
                         <span class="dropdown-icon"><i class="fas fa-chart-line"></i></span>
                         <span class="dropdown-label">Reports</span>
-                        <span class="arrow" :class="{'rotated': open}">▾</span>
+                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
                     </button>
-                    <div class="dropdown-content" :class="{'open': open}">
+                    <div class="dropdown-content open" :class="{'open': open}">
                         <a href="{{ route('reports.sales') }}" class="{{ request()->routeIs('reports.sales') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-cart-shopping"></i></span> Sales Report
                         </a>
@@ -1245,7 +1247,112 @@
             }
             const save = () => { try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {} };
             nav.addEventListener('scroll', save, { passive: true });
+            // Dropdowns are open by default (all links shown). Toggling one
+            // must not move the sidebar: keep the exact scroll position so
+            // it never jumps to the top on dropdown click.
+            nav.querySelectorAll('[data-sidebar-dropdown] .dropdown-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const top = nav.scrollTop;
+                    requestAnimationFrame(() => {
+                        nav.scrollTop = top;
+                        requestAnimationFrame(() => { nav.scrollTop = top; save(); });
+                    });
+                });
+            });
             nav.querySelectorAll('a').forEach(a => a.addEventListener('click', save));
+        })();
+
+
+        // Live search on every index/list page: type (or scan a barcode)
+        // and results update automatically — no Search/Filter button.
+        (function () {
+            const path = window.location.pathname.replace(/\/+$/, '') || '/';
+            const serverPaths = new Set([
+                '/customers', '/suppliers', '/team', '/product-categories',
+                '/product-units', '/products', '/stocks', '/low-stock',
+                '/supplier-purchases', '/supplier-payments', '/purchase-returns',
+                '/sale-returns', '/expenses', '/expense-categories',
+                '/recurring-expenses', '/stock-outs', '/stock-adjustments',
+                '/mart-records', '/stock-reports', '/short-expiry',
+                '/reports/sales', '/reports/stock', '/pos/history', '/pos/drafts'
+            ]);
+            const clientPaths = new Set(['/trading-report', '/reports/expenses', '/expense-report']);
+            const isServer = serverPaths.has(path);
+            const isClient = clientPaths.has(path);
+            if (!isServer && !isClient) return;
+            const content = document.querySelector('.page-content');
+            if (!content) return;
+            // Pages that already have their own live search keep it.
+            if (content.querySelector('#liveSearch, #ledger-search, input[x-model="search"], input[x-model="q"]')) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const goSearch = (value) => {
+                const next = new URLSearchParams(window.location.search);
+                if (value.trim()) next.set('search', value.trim()); else next.delete('search');
+                next.delete('page');
+                const qs = next.toString();
+                window.location.assign(window.location.pathname + (qs ? '?' + qs : ''));
+            };
+
+            // Existing server search field (mart records, stock reports,
+            // short expiry): make it live with a short debounce.
+            const existing = content.querySelector('input[name="search"]');
+            if (existing) {
+                let timer;
+                existing.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => goSearch(existing.value), 450);
+                });
+                existing.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); goSearch(existing.value); }
+                });
+                if (params.has('search')) {
+                    existing.focus();
+                    existing.setSelectionRange(existing.value.length, existing.value.length);
+                }
+                return;
+            }
+
+            const table = content.querySelector('table');
+            if (!table) return;
+            const wrap = document.createElement('div');
+            wrap.setAttribute('data-live-search', '');
+            wrap.style.cssText = 'margin:0 0 14px 0;position:relative;max-width:520px;';
+            const productPage = ['/products', '/stocks', '/low-stock', '/short-expiry'].includes(path);
+            wrap.innerHTML = '<i class="fas fa-magnifying-glass" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>'
+                + '<input type="search" autocomplete="off" value="" '
+                + 'placeholder="' + (productPage ? 'Search by name, SKU or scan barcode…' : 'Live search — type to filter…') + '" '
+                + 'style="width:100%;padding:11px 14px 11px 42px;border:1px solid #dbe4ef;border-radius:12px;font-size:14px;background:#fff;">';
+            const anchor = table.closest('.bg-white, .card, .stat-card, .table-responsive') || table;
+            anchor.parentNode.insertBefore(wrap, anchor);
+            const input = wrap.querySelector('input');
+            input.value = params.get('search') || '';
+
+            if (isClient) {
+                const rows = Array.from(content.querySelectorAll('tbody tr'));
+                input.addEventListener('input', () => {
+                    const q = input.value.trim().toLowerCase();
+                    rows.forEach(row => {
+                        row.style.display = (!q || row.textContent.toLowerCase().includes(q)) ? '' : 'none';
+                    });
+                });
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+                return;
+            }
+
+            let timer;
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => goSearch(input.value), 450);
+            });
+            // Barcode scanners send Enter after the code: search at once.
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); goSearch(input.value); }
+            });
+            if (params.has('search')) {
+                input.focus();
+                input.setSelectionRange(input.value.length, input.value.length);
+            }
         })();
 
         function toggleSidebar() {

@@ -93,7 +93,7 @@ class MartRecordController extends Controller
         // Paginated records — 12 per page
         $records = $query->orderBy('year', 'desc')
                          ->orderBy('month', 'desc')
-                         ->paginate(12)
+                         ->paginate(100)
                          ->withQueryString();
 
         // Years dropdown

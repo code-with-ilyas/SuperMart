@@ -60,7 +60,7 @@
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
 
                         <td class="px-2 py-2 text-xs text-gray-500 align-top truncate">
-                            @if($itemIndex === 0) {{ $loop->parent->iteration }} @endif
+                            @if($itemIndex === 0) {{ $purchases->firstItem() + $loop->parent->index }} @endif
                         </td>
 
                         <td class="px-2 py-2 text-xs text-gray-900 align-top truncate">

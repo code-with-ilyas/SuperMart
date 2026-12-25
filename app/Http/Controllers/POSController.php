@@ -664,14 +664,22 @@ class POSController extends Controller
     // ✅ POS History (unchanged — still provides drafts for backward compatibility)
     public function history(Request $request)
     {
-        $perPage = $request->get('per_page', 20);
+        $perPage = 100;
 
         // Get completed orders (last 20)
         $orders = Order::with('customer', 'user', 'items.product')
             ->withSum('completedSaleReturns as returned_amount', 'total_amount')
             ->where('status', 'completed')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('id', 'like', '%'.$request->search.'%')
+                ->orWhereHas('customer', fn ($c) => $c
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('phone', 'like', '%'.$request->search.'%'))
+                ->orWhereHas('items.product', fn ($p) => $p
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('barcode', 'like', '%'.$request->search.'%'))))
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)->withQueryString();
 
         // Get draft orders
         $drafts = DraftOrder::with('customer', 'user')
@@ -704,13 +712,18 @@ class POSController extends Controller
      */
     public function drafts(Request $request)
     {
-        $perPage = $request->get('per_page', 20);
+        $perPage = 100;
 
         $drafts = DraftOrder::with('customer', 'user')
             ->where('user_id', auth()->id())
             ->where('status', 'draft')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('id', 'like', '%'.$request->search.'%')
+                ->orWhereHas('customer', fn ($c) => $c
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('phone', 'like', '%'.$request->search.'%'))))
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)->withQueryString();
 
         $draftCount = DraftOrder::where('user_id', auth()->id())->where('status', 'draft')->count();
         $totalDraftValue = DraftOrder::where('user_id', auth()->id())->where('status', 'draft')->sum('total');

@@ -15,7 +15,7 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <span class="badge px-3 py-2" style="background: linear-gradient(135deg,#10b981,#059669); font-size: 12px;">
-                {{ $users->count() }} Staff
+                {{ $users->total() }} Staff
             </span>
             <span class="badge px-3 py-2" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); font-size: 12px;">
                 {{ $roles->count() }} Roles • {{ $branches->count() }} {{ $branches->count() === 1 ? 'Branch' : 'Branches' }}
@@ -168,7 +168,8 @@
                     <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
                         <thead>
                             <tr>
-                                <th class="ps-4">Name</th>
+                                <th class="ps-4">S.No</th>
+                                <th>Name</th>
                                 <th>Email</th>
                                 <th>Role</th>
                                 <th>Branch</th>
@@ -178,7 +179,8 @@
                         <tbody>
                             @foreach($users as $u)
                                 <tr>
-                                    <td class="ps-4">
+                                    <td class="ps-4 text-muted">{{ $users->firstItem() + $loop->index }}</td>
+                                    <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="d-inline-flex align-items-center justify-content-center fw-bold text-white"
                                                   style="width: 30px; height: 30px; border-radius: 50%; font-size: 11px; background: linear-gradient(135deg,#10b981,#0E2A4A);">
@@ -215,7 +217,7 @@
                                     </td>
                                 </tr>
                                 <tr class="collapse" id="editUser{{ $u->id }}">
-                                    <td colspan="5" style="background: #f8fbf9;">
+                                    <td colspan="6" style="background: #f8fbf9;">
                                         <form method="POST" action="{{ route('team.users.update', $u) }}" class="row g-2 align-items-end py-1">
                                             @csrf
                                             @method('PATCH')
@@ -249,6 +251,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="p-3">{{ $users->links('pagination::tailwind') }}</div>
             </div>
 
             {{-- Roles list --}}

@@ -41,6 +41,7 @@
             <table class="min-w-full divide-y divide-gray-100">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">S.No</th>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">📅 Date</th>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Category</th>
                         <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">Amount</th>
@@ -55,6 +56,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($expenses as $expense)
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
+                        <td class="px-4 py-3 text-sm text-gray-500">{{ $expenses->firstItem() + $loop->index }}</td>
                         <td class="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
                             {{ \Carbon\Carbon::parse($expense->expense_date)->format('d M Y') }}
                         </td>
@@ -124,7 +126,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="10" class="px-6 py-10 text-center text-gray-500">
                             <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
                             </svg>
@@ -137,5 +139,7 @@
             </table>
         </div>
     </div>
+    <div class="mt-4">{{ $expenses->links('pagination::tailwind') }}</div>
+
 </div>
 @endsection

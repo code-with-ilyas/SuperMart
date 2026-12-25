@@ -10,9 +10,14 @@ use Illuminate\Validation\Rule;
 
 class SupplierPaymentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $payments = SupplierPayment::with('supplier')->latest('payment_date')->paginate(20);
+        $payments = SupplierPayment::with('supplier')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('reference_no', 'like', '%'.$request->search.'%')
+                ->orWhere('payment_method', 'like', '%'.$request->search.'%')
+                ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', '%'.$request->search.'%'))))
+            ->latest('payment_date')->paginate(100)->withQueryString();
         $suppliers = Supplier::orderBy('name')->get();
         $totalPaid = SupplierPayment::sum('amount');
 

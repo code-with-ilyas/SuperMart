@@ -14,11 +14,15 @@ use Illuminate\Validation\ValidationException;
 
 class StockController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $stocks = Stock::with('product')
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('product', fn ($p) => $p
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('sku', 'like', '%'.$request->search.'%')
+                ->orWhere('barcode', 'like', '%'.$request->search.'%')))
             ->latest()
-            ->paginate(2);
+            ->paginate(100)->withQueryString();
 
         return view('stocks.index', compact('stocks'));
     }

@@ -55,6 +55,7 @@
             <table class="w-full divide-y divide-gray-100">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">S.No</th>
                         <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Order ID</th>
                         <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Date</th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Total</th>
@@ -63,13 +64,14 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($orders as $order)
                     <tr class="hover:bg-emerald-50/40 transition">
+                        <td class="px-6 py-3 text-sm text-gray-500">{{ $orders->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-3 text-sm font-semibold text-emerald-700">#{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }}</td>
                         <td class="px-6 py-3 text-sm text-gray-700">{{ $order->created_at->format('d M Y') }}</td>
                         <td class="px-6 py-3 text-sm text-right font-bold text-emerald-600">PKR {{ number_format($order->total_amount) }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="3" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="4" class="px-6 py-10 text-center text-gray-500">
                             <p class="text-sm font-medium">No sales found</p>
                             <p class="text-xs text-gray-400 mt-1">Try adjusting the date range above</p>
                         </td>

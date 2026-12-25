@@ -22,6 +22,7 @@
             <table class="w-full divide-y divide-gray-100">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">S.No</th>
                         <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Product</th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Quantity</th>
                         <th class="px-6 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
@@ -30,6 +31,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($stocks as $stock)
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
+                        <td class="px-6 py-3 text-sm text-gray-500">{{ $stocks->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-3">
                             <span class="font-semibold text-gray-900 text-sm">{{ $stock->product->name ?? 'N/A' }}</span>
                         </td>
@@ -50,7 +52,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="3" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="4" class="px-6 py-10 text-center text-gray-500">
                             <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"></path>
                             </svg>

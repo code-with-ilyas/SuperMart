@@ -16,11 +16,17 @@ use Illuminate\Validation\ValidationException;
 
 class PurchaseReturnController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $returns = PurchaseReturn::with(['supplier', 'product', 'supplierPurchase'])
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->whereHas('supplier', fn ($s) => $s->where('name', 'like', '%'.$request->search.'%'))
+                ->orWhereHas('product', fn ($p) => $p
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('sku', 'like', '%'.$request->search.'%')
+                    ->orWhere('barcode', 'like', '%'.$request->search.'%'))))
             ->latest('return_date')
-            ->paginate(20);
+            ->paginate(100)->withQueryString();
         // Only received purchases hold stock that can be returned.
         $purchases = SupplierPurchase::with('supplier')->where('status', 'received')->latest()->limit(100)->get();
         $suppliers = Supplier::orderBy('name')->get();
