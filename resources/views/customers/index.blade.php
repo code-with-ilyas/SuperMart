@@ -45,7 +45,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($customers as $customer)
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
-                        <td class="px-6 py-4 text-sm text-gray-500">{{ $loop->iteration }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ $customers->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-4 font-semibold text-gray-900 text-sm">{{ $customer->name }}</td>
                         <td class="px-6 py-4 text-gray-700 text-sm">{{ $customer->phone }}</td>
                         <td class="px-6 py-4 text-gray-700 text-sm">{{ $customer->email }}</td>
@@ -119,6 +119,8 @@
             </table>
         </div>
     </div>
+
+    <div class="mt-4">{{ $customers->links('pagination::tailwind') }}</div>
 
 </div>
 @endsection

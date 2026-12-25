@@ -88,7 +88,8 @@
                     <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
                         <thead style="background: #F1F5F9; color: #0B1F3A;">
                             <tr>
-                                <th class="ps-4">Date</th>
+                                <th class="ps-4">S.No</th>
+                                <th>Date</th>
                                 <th>Supplier</th>
                                 <th>Method / Ref</th>
                                 <th>Amount</th>
@@ -98,7 +99,8 @@
                         <tbody>
                             @forelse($payments as $p)
                                 <tr>
-                                    <td class="ps-4">{{ \Carbon\Carbon::parse($p->payment_date)->format('d M Y') }}</td>
+                                    <td class="ps-4 text-muted">{{ $payments->firstItem() + $loop->index }}</td>
+                                <td class="ps-4">{{ \Carbon\Carbon::parse($p->payment_date)->format('d M Y') }}</td>
                                     <td class="fw-bold" style="color: #0B1F3A;">{{ $p->supplier?->name ?? 'N/A' }}</td>
                                     <td>{{ $p->payment_method ?? 'Cash' }} @if($p->reference_no) • {{ $p->reference_no }} @endif</td>
                                     <td class="fw-bold" style="color: #10b981;">Rs. {{ number_format((float) $p->amount, 2) }}</td>
@@ -111,7 +113,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="text-center py-4 text-muted">No supplier payments recorded yet.</td></tr>
+                                <tr><td colspan="6" class="text-center py-4 text-muted">No supplier payments recorded yet.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

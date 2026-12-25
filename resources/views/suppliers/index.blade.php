@@ -45,7 +45,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($suppliers as $supplier)
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
-                        <td class="px-6 py-4 text-sm text-gray-500">{{ $loop->iteration }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ $suppliers->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-4 font-semibold text-gray-900 text-sm">{{ $supplier->name }}</td>
                         <td class="px-6 py-4 text-gray-700 text-sm">{{ $supplier->contact_person }}</td>
                         <td class="px-6 py-4 text-gray-700 text-sm">{{ $supplier->email }}</td>

@@ -9,7 +9,7 @@ class ProductUnitController extends Controller
 {
      public function index(Request $request)
     {
-        $perPage = $request->get('per_page', 1);
+        $perPage = 100;
         
         $query = ProductUnit::query();
         

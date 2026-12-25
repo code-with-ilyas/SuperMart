@@ -368,6 +368,7 @@
             <div class="p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3 text-white"
                  style="background: linear-gradient(135deg, #0B1F3A 0%, #0E2A4A 100%);">
                 <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-light text-dark">S.No {{ $tenants->firstItem() + $loop->index }}</span>
                     @if($avatar)
                         <img src="{{ $avatar }}" alt="{{ $tenant->owner_name }}" class="rounded-circle object-fit-cover"
                              style="width: 48px; height: 48px; border: 2px solid rgba(255,255,255,0.4);">
@@ -735,5 +736,6 @@
             No client organizations found.
         </div>
     @endforelse
+    <div class="mt-4">{{ $tenants->links('pagination::tailwind') }}</div>
 </div>
 @endsection

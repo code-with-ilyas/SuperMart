@@ -18,7 +18,7 @@ class DashboardReportController extends Controller
     public function dashboard(Request $request)
     {
         // Get pagination per page value from request (default: 10)
-        $perPage = $request->get('per_page', 10);
+        $perPage = 100;
 
         // ✅ Get total returns amount
         $totalReturns = SaleReturn::where('status', 'completed')->sum('total_amount') ?? 0;
@@ -261,7 +261,7 @@ class DashboardReportController extends Controller
     // 📉 EXPENSE REPORT
     public function expenseReport(Request $request)
     {
-        $perPage = $request->get('per_page', 10);
+        $perPage = 100;
 
         $expenses = Expense::with(['category', 'user'])
             ->when($request->from, fn($q) =>

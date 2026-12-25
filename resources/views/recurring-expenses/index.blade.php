@@ -54,7 +54,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($recurringExpenses as $rec)
                     <tr class="hover:bg-emerald-50/40 transition duration-200">
-                        <td class="px-6 py-4 text-sm text-gray-500">{{ $loop->iteration }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ $recurringExpenses->firstItem() + $loop->index }}</td>
                         <td class="px-6 py-4">
                             <span class="font-semibold text-gray-900 text-sm">{{ $rec->category->name ?? 'N/A' }}</span>
                         </td>
@@ -123,6 +123,8 @@
             </table>
         </div>
     </div>
+
+    <div class="mt-4">{{ $recurringExpenses->links('pagination::tailwind') }}</div>
 
 </div>
 @endsection

@@ -10,9 +10,14 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Supplier::latest()->get();
+        $suppliers = Supplier::when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('contact_person', 'like', '%'.$request->search.'%')
+                ->orWhere('phone', 'like', '%'.$request->search.'%')
+                ->orWhere('email', 'like', '%'.$request->search.'%')))
+            ->latest()->paginate(100)->withQueryString();
         return view('suppliers.index', compact('suppliers'));
     }
 

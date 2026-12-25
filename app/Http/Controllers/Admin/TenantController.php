@@ -54,7 +54,7 @@ class TenantController extends Controller
             }
         }
 
-        $tenants = $query->get();
+        $tenants = $query->paginate(100)->withQueryString();
         $modules = Tenant::AVAILABLE_MODULES;
 
         // Current per-tenant branding values for the account edit form.

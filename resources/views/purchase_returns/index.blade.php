@@ -105,7 +105,8 @@
                     <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
                         <thead style="background: #F1F5F9; color: #0B1F3A;">
                             <tr>
-                                <th class="ps-4">Date</th>
+                                <th class="ps-4">S.No</th>
+                                <th>Date</th>
                                 <th>Supplier / Product</th>
                                 <th>Qty × Price</th>
                                 <th>Total</th>
@@ -116,7 +117,8 @@
                         <tbody>
                             @forelse($returns as $r)
                                 <tr>
-                                    <td class="ps-4">{{ $r->return_date?->format('d M Y') }}</td>
+                                    <td class="ps-4 text-muted">{{ $returns->firstItem() + $loop->index }}</td>
+                                <td class="ps-4">{{ $r->return_date?->format('d M Y') }}</td>
                                     <td>
                                         <div class="fw-bold" style="color: #0B1F3A;">{{ $r->product?->name ?? 'N/A' }}</div>
                                         <div class="text-muted" style="font-size: 11px;">{{ $r->supplier?->name ?? 'N/A' }} • Purchase #{{ $r->supplier_purchase_id }}</div>
@@ -140,7 +142,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="text-center py-4 text-muted">No purchase returns recorded yet.</td></tr>
+                                <tr><td colspan="7" class="text-center py-4 text-muted">No purchase returns recorded yet.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

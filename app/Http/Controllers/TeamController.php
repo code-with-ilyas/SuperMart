@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 
 class TeamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $tenant = auth()->user()->tenant;
 
@@ -26,9 +26,13 @@ class TeamController extends Controller
 
         $users = User::with(['branch', 'tenantRole'])
             ->where('tenant_id', $tenant->id)
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('email', 'like', '%'.$request->search.'%')
+                ->orWhere('role', 'like', '%'.$request->search.'%')))
             ->orderBy('role')
             ->orderBy('name')
-            ->get();
+            ->paginate(100)->withQueryString();
 
         $roles = TenantRole::withCount('users')
             ->where('tenant_id', $tenant->id)

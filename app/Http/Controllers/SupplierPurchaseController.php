@@ -20,11 +20,18 @@ class SupplierPurchaseController extends Controller
 {
     public function __construct(private SupplierPurchaseSyncService $sync) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $purchases = SupplierPurchase::with(['supplier', 'items.product'])
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('invoice_no', 'like', '%'.$request->search.'%')
+                ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', '%'.$request->search.'%'))
+                ->orWhereHas('items.product', fn ($p) => $p
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('sku', 'like', '%'.$request->search.'%')
+                    ->orWhere('barcode', 'like', '%'.$request->search.'%'))))
             ->latest()
-            ->paginate(20);
+            ->paginate(100)->withQueryString();
 
         return view('supplier_purchases.index', compact('purchases'));
     }

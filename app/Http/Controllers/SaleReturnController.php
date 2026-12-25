@@ -28,7 +28,7 @@ class SaleReturnController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('id', 'LIKE', "%{$search}%")
                     ->orWhereHas('product', function ($pq) use ($search) {
-                        $pq->where('name', 'LIKE', "%{$search}%");
+                        $pq->where('name', 'LIKE', "%{$search}%")->orWhere('sku', 'LIKE', "%{$search}%")->orWhere('barcode', 'LIKE', "%{$search}%");
                     });
             });
         }
@@ -61,7 +61,7 @@ class SaleReturnController extends Controller
         }
 
         // ✅ Get results with pagination
-        $perPage = $request->get('per_page', 4);
+        $perPage = 100;
         $returns = $query->latest()->paginate($perPage);
 
         // ✅ Statistics

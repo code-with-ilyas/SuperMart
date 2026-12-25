@@ -30,8 +30,16 @@ class ReportController extends Controller
 
         $orders = (clone $base)
             ->with('items.product')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('id', 'like', '%'.$request->search.'%')
+                ->orWhereHas('customer', fn ($c) => $c
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('phone', 'like', '%'.$request->search.'%'))
+                ->orWhereHas('items.product', fn ($p) => $p
+                    ->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('barcode', 'like', '%'.$request->search.'%'))))
             ->latest()
-            ->paginate(20);
+            ->paginate(100)->withQueryString();
 
         return view('reports.sales', compact(
             'orders',
@@ -42,9 +50,14 @@ class ReportController extends Controller
     }
 
     // 📌 STOCK REPORT
-    public function stock()
+    public function stock(Request $request)
     {
-        $stocks = Stock::with('product')->paginate(25);
+        $stocks = Stock::with('product')
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('product', fn ($p) => $p
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('sku', 'like', '%'.$request->search.'%')
+                ->orWhere('barcode', 'like', '%'.$request->search.'%')))
+            ->paginate(100)->withQueryString();
         return view('reports.stock', compact('stocks'));
     }
 }

@@ -53,7 +53,7 @@
                 <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($categories as $category)
                         <tr class="hover:bg-emerald-50/40 transition duration-200">
-                            <td class="px-6 py-4 text-sm text-gray-500">{{ $loop->iteration }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ $categories->firstItem() + $loop->index }}</td>
                             <td class="px-6 py-4 font-semibold text-gray-900 text-sm">{{ $category->name }}</td>
                             <td class="px-6 py-4 text-sm text-gray-700">{{ $category->code ?? '-' }}</td>
                             <td class="px-6 py-4 text-sm text-gray-700">{{ $category->parent?->name ?? '-' }}</td>

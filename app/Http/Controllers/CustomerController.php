@@ -7,11 +7,15 @@ use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $customers = Customer::withSum('orders as baqaya_sum', 'remaining_balance')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('phone', 'like', '%'.$request->search.'%')
+                ->orWhere('email', 'like', '%'.$request->search.'%')))
             ->latest()
-            ->get();
+            ->paginate(100)->withQueryString();
 
         // Phase 2: net baqaya subtracts advance sale-return credit.
         if (\Illuminate\Support\Facades\Schema::hasColumn('customer_payments', 'type')) {

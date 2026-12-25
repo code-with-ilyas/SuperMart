@@ -141,7 +141,7 @@ class ExpenseReportController extends Controller
             }
         }
 
-        $orders = $ordersQuery->latest()->paginate(10);
+        $orders = $ordersQuery->latest()->paginate(100);
 
         // ============ TOP CUSTOMERS ============
         $topCustomersQuery = Customer::select('customers.*', DB::raw('SUM(orders.total_amount) as total_spent'))
@@ -246,7 +246,7 @@ class ExpenseReportController extends Controller
             }
         }
 
-        $orders = $ordersQuery->latest()->paginate(10);
+        $orders = $ordersQuery->latest()->paginate(100);
 
         return response()->json([
             'html' => view('reports.partials.orders_table', compact('orders'))->render(),

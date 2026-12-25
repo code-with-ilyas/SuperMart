@@ -11,10 +11,13 @@ class ProductCategoryController extends Controller
     public function index(Request $request)
     {
         // ✅ Get per_page from request or default to 15
-        $perPage = $request->get('per_page', 2);
+        $perPage = 100;
 
         // ✅ Get categories with pagination
         $categories = ProductCategory::with('parent')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('code', 'like', '%'.$request->search.'%')))
             ->latest()
             ->paginate($perPage);
 

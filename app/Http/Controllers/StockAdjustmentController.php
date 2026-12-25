@@ -13,9 +13,14 @@ use Illuminate\Validation\ValidationException;
 class StockAdjustmentController extends Controller
 {
     // List all adjustments
-    public function index()
+    public function index(Request $request)
     {
-        $adjustments = StockAdjustment::with('product')->latest()->paginate(10);
+        $adjustments = StockAdjustment::with('product')
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('product', fn ($p) => $p
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('sku', 'like', '%'.$request->search.'%')
+                ->orWhere('barcode', 'like', '%'.$request->search.'%')))
+            ->latest()->paginate(100)->withQueryString();
         
         // Overall statistics
         $totalAdjustments = StockAdjustment::count();

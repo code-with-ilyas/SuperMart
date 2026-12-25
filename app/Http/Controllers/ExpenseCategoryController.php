@@ -9,9 +9,12 @@ use Illuminate\Http\Request;
 
 class ExpenseCategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = ExpenseCategory::latest()->get();
+        $categories = ExpenseCategory::when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('code', 'like', '%'.$request->search.'%')))
+            ->latest()->paginate(100)->withQueryString();
         return view('expense-categories.index', compact('categories'));
     }
 
