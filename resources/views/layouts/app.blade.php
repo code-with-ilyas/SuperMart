@@ -101,7 +101,7 @@
         }
 
         .sidebar-header {
-            padding: 20px 18px 16px 18px;
+            padding: 14px 18px 12px 18px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -155,7 +155,7 @@
 
         .sidebar-nav {
             flex: 1;
-            padding: 14px 12px 12px 12px;
+            padding: 10px 12px 10px 12px;
             display: flex;
             flex-direction: column;
             gap: 3px;
@@ -176,7 +176,7 @@
             font-weight: 700;
             letter-spacing: 1.8px;
             text-transform: uppercase;
-            padding: 18px 12px 7px 12px;
+            padding: 12px 12px 5px 12px;
             margin-top: 2px;
             position: relative;
             display: flex;
@@ -209,8 +209,8 @@
         .sidebar-nav a {
             display: flex;
             align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
+            gap: 10px;
+            padding: 7px 12px;
             color: rgba(255, 255, 255, 0.78);
             text-decoration: none;
             border-radius: 10px;
@@ -223,9 +223,9 @@
         }
 
         .sidebar-nav a .nav-icon {
-            font-size: 13px;
-            width: 30px;
-            height: 30px;
+            font-size: 12px;
+            width: 26px;
+            height: 26px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -295,7 +295,7 @@
             justify-content: space-between;
             align-items: center;
             width: 100%;
-            padding: 10px 12px;
+            padding: 7px 12px;
             background: transparent;
             border: 1px solid transparent;
             color: rgba(255, 255, 255, 0.78);
@@ -309,9 +309,9 @@
         }
 
         .dropdown-btn .dropdown-icon {
-            font-size: 13px;
-            width: 30px;
-            height: 30px;
+            font-size: 12px;
+            width: 26px;
+            height: 26px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -353,7 +353,7 @@
         @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
         .dropdown-content a {
-            padding: 8px 12px;
+            padding: 5px 12px;
             font-size: 12.5px;
             color: rgba(255, 255, 255, 0.72);
             border-radius: 8px;
@@ -367,9 +367,9 @@
         }
 
         .dropdown-content a .sub-icon {
-            font-size: 11px;
-            width: 22px;
-            height: 22px;
+            font-size: 10px;
+            width: 20px;
+            height: 20px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -405,7 +405,7 @@
         .nav-divider { height: 1px; background: linear-gradient(to right, rgba(255, 255, 255, 0.14), transparent); margin: 6px 12px; }
 
         .sidebar-footer {
-            padding: 14px 16px 16px 16px;
+            padding: 10px 16px 12px 16px;
             border-top: 1px solid rgba(255, 255, 255, 0.10);
             background: rgba(0, 0, 0, 0.16);
         }
@@ -414,8 +414,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 10px;
-            margin-bottom: 10px;
+            padding: 7px 10px;
+            margin-bottom: 8px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 12px;
@@ -461,7 +461,7 @@
             background: rgba(225, 29, 46, 0.16);
             border: 1px solid rgba(225, 29, 46, 0.40);
             color: #ffffff;
-            padding: 9px 14px;
+            padding: 7px 14px;
             border-radius: 10px;
             cursor: pointer;
             font-size: 13px;
@@ -874,6 +874,15 @@
                     $showAnalytics = $can('reports') && $mod('reports');
                     $showMartRecords = $can('reports') && ($mod('mart_records') || $mod('stock_reports'));
                     $showRelations = ($can('customers') && $mod('customers')) || ($can('suppliers') && $mod('suppliers')) || $can('team');
+                    // Sirf woh dropdown khula rahe jis ka link select hai, baqi
+                    // band — taake us ke saaray links bina scroll nazar ayen.
+                    $openDropdown = match (true) {
+                        request()->is('product-categories*', 'product-units*', 'products*', 'stocks*', 'low-stock*', 'short-expiry*')
+                            || request()->routeIs('stock_outs.*', 'stock_adjustments.*', 'low_stock.*', 'short-expiry.*') => 'products',
+                        request()->routeIs('expense-categories.*', 'expenses.*', 'reports.expenses', 'recurring-expenses.*') => 'expenses',
+                        request()->routeIs('reports.sales', 'reports.stock', 'reports.profit') => 'reports',
+                        default => null,
+                    };
                 @endphp
 
                 <div class="nav-section-label">Main</div>
@@ -965,13 +974,13 @@
                 @if($showInventory)
                 <div class="nav-section-label">Inventory</div>
 
-                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
-                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
+                <div class="relative" data-sidebar-dropdown="products">
+                    <button type="button" class="dropdown-btn{{ $openDropdown === 'products' ? ' dropdown-open' : '' }}" aria-expanded="{{ $openDropdown === 'products' ? 'true' : 'false' }}">
                         <span class="dropdown-icon"><i class="fas fa-boxes"></i></span>
                         <span class="dropdown-label">Products Management</span>
-                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
+                        <span class="arrow{{ $openDropdown === 'products' ? ' rotated' : '' }}">▾</span>
                     </button>
-                    <div class="dropdown-content open" :class="{'open': open}">
+                    <div class="dropdown-content{{ $openDropdown === 'products' ? ' open' : '' }}">
                         @if($can('products') && $mod('products'))
                         <a href="{{ url('/product-categories') }}" class="{{ request()->is('product-categories*') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-tags"></i></span> Categories
@@ -1021,13 +1030,13 @@
                 @if($showFinance)
                 <div class="nav-section-label">Finance</div>
 
-                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
-                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
+                <div class="relative" data-sidebar-dropdown="expenses">
+                    <button type="button" class="dropdown-btn{{ $openDropdown === 'expenses' ? ' dropdown-open' : '' }}" aria-expanded="{{ $openDropdown === 'expenses' ? 'true' : 'false' }}">
                         <span class="dropdown-icon"><i class="fas fa-receipt"></i></span>
                         <span class="dropdown-label">Expenses</span>
-                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
+                        <span class="arrow{{ $openDropdown === 'expenses' ? ' rotated' : '' }}">▾</span>
                     </button>
-                    <div class="dropdown-content open" :class="{'open': open}">
+                    <div class="dropdown-content{{ $openDropdown === 'expenses' ? ' open' : '' }}">
                         @if($can('expenses') && $mod('expenses'))
                         <a href="{{ route('expense-categories.index') }}" class="{{ request()->routeIs('expense-categories.*') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-folder-open"></i></span> Expense Categories
@@ -1053,13 +1062,13 @@
                 @if($showAnalytics)
                 <div class="nav-section-label">Analytics</div>
 
-                <div x-data="{ open: true }" class="relative" data-sidebar-dropdown>
-                    <button type="button" @click="open = !open" class="dropdown-btn dropdown-open" :class="{'dropdown-open': open}" :aria-expanded="open">
+                <div class="relative" data-sidebar-dropdown="reports">
+                    <button type="button" class="dropdown-btn{{ $openDropdown === 'reports' ? ' dropdown-open' : '' }}" aria-expanded="{{ $openDropdown === 'reports' ? 'true' : 'false' }}">
                         <span class="dropdown-icon"><i class="fas fa-chart-line"></i></span>
                         <span class="dropdown-label">Reports</span>
-                        <span class="arrow rotated" :class="{'rotated': open}">▾</span>
+                        <span class="arrow{{ $openDropdown === 'reports' ? ' rotated' : '' }}">▾</span>
                     </button>
-                    <div class="dropdown-content open" :class="{'open': open}">
+                    <div class="dropdown-content{{ $openDropdown === 'reports' ? ' open' : '' }}">
                         <a href="{{ route('reports.sales') }}" class="{{ request()->routeIs('reports.sales') ? 'active' : '' }}">
                             <span class="sub-icon"><i class="fas fa-cart-shopping"></i></span> Sales Report
                         </a>
@@ -1247,18 +1256,43 @@
             }
             const save = () => { try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {} };
             nav.addEventListener('scroll', save, { passive: true });
-            // Dropdowns are open by default (all links shown). Toggling one
-            // must not move the sidebar: keep the exact scroll position so
-            // it never jumps to the top on dropdown click.
-            nav.querySelectorAll('[data-sidebar-dropdown] .dropdown-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const top = nav.scrollTop;
-                    requestAnimationFrame(() => {
-                        nav.scrollTop = top;
-                        requestAnimationFrame(() => { nav.scrollTop = top; save(); });
-                    });
+
+            // Sirf ek dropdown khula rahe — jis ka link select hai — aur
+            // poora group (button + saaray links) screen par fit ho, taake
+            // links dekhne ke liye scroll na karna pare.
+            const groups = Array.from(nav.querySelectorAll('[data-sidebar-dropdown]'));
+            const setOpen = (group, open) => {
+                group.querySelector('.dropdown-content')?.classList.toggle('open', open);
+                const btn = group.querySelector('.dropdown-btn');
+                btn?.classList.toggle('dropdown-open', open);
+                btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn?.querySelector('.arrow')?.classList.toggle('rotated', open);
+            };
+            const fitGroup = (group) => {
+                const navRect = nav.getBoundingClientRect();
+                const rect = group.getBoundingClientRect();
+                if (rect.height >= navRect.height - 16 || rect.top < navRect.top + 8) {
+                    nav.scrollTop += rect.top - navRect.top - 8;
+                } else if (rect.bottom > navRect.bottom - 8) {
+                    nav.scrollTop += rect.bottom - navRect.bottom + 8;
+                }
+                save();
+            };
+            groups.forEach(group => {
+                group.querySelector('.dropdown-btn')?.addEventListener('click', () => {
+                    const willOpen = !group.querySelector('.dropdown-content')?.classList.contains('open');
+                    groups.forEach(other => setOpen(other, other === group && willOpen));
+                    if (willOpen) requestAnimationFrame(() => fitGroup(group));
+                    else save();
                 });
             });
+            // Page khulne par select kiye hue link wala poora dropdown
+            // nazar aye — user ko scroll karke links na dhoondne paren.
+            const activeGroup = nav.querySelector('a.active')?.closest('[data-sidebar-dropdown]');
+            if (activeGroup) {
+                groups.forEach(other => setOpen(other, other === activeGroup));
+                requestAnimationFrame(() => fitGroup(activeGroup));
+            }
             nav.querySelectorAll('a').forEach(a => a.addEventListener('click', save));
         })();
 
