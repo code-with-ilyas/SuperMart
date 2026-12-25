@@ -44,7 +44,6 @@
                         <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">S.No</th>
                         <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Name</th>
                         <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">SKU</th>
-                        <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Barcode</th>
                         <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Category</th>
                         <th class="px-2 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Unit</th>
                         <th class="px-2 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Price</th>
@@ -65,7 +64,6 @@
                             {{ \Illuminate\Support\Str::limit($product->name, 12) }}
                         </td>
                         <td class="px-2 py-2 text-sm text-gray-700">{{ $product->sku }}</td>
-                        <td class="px-2 py-2 text-sm text-gray-700">{{ $product->barcode ?? '-' }}</td>
                         <td class="px-2 py-2 text-sm text-gray-700">
                             {{ \Illuminate\Support\Str::limit($product->category->name ?? '-', 10) }}
                         </td>
@@ -116,7 +114,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="14" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="13" class="px-6 py-10 text-center text-gray-500">
                             <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                             </svg>
