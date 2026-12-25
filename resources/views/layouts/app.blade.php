@@ -833,7 +833,7 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" id="sidebarNav">
 
                 @php $user = auth()->user(); @endphp
 
@@ -1220,11 +1220,33 @@
     {{-- Alpine is provided by the Vite bundle (resources/js/app.js); no CDN copy needed. --}}
 
     <script>
-        // Keep the active menu item visible when a submenu makes the nav taller
-        document.addEventListener('DOMContentLoaded', function () {
-            const active = document.querySelector('.sidebar-nav a.active');
-            if (active) active.scrollIntoView({ block: 'nearest' });
-        });
+        // Sidebar apni jagah tehry: scroll position yaad rakho, naya page
+        // khulne par wahi position wapas lao (top par jump nahi).
+        (function () {
+            const nav = document.getElementById('sidebarNav');
+            if (!nav) return;
+            const KEY = 'supermart-sidebar-scroll';
+            let saved = null;
+            try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+            if (saved !== null && !isNaN(parseInt(saved, 10))) {
+                nav.scrollTop = parseInt(saved, 10);
+            } else {
+                // Pehli dafa: active link nazar aye, sirf nav scroll ho (page nahi)
+                const active = nav.querySelector('a.active');
+                if (active) {
+                    const navRect = nav.getBoundingClientRect();
+                    const linkRect = active.getBoundingClientRect();
+                    if (linkRect.bottom > navRect.bottom) {
+                        nav.scrollTop += linkRect.bottom - navRect.bottom + 12;
+                    } else if (linkRect.top < navRect.top) {
+                        nav.scrollTop -= navRect.top - linkRect.top + 12;
+                    }
+                }
+            }
+            const save = () => { try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {} };
+            nav.addEventListener('scroll', save, { passive: true });
+            nav.querySelectorAll('a').forEach(a => a.addEventListener('click', save));
+        })();
 
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
